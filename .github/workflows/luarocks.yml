@@ -1,0 +1,24 @@
+---
+name: "Push to LuaRocks"
+on:
+  push:
+    tags:
+      - "*"
+  workflow_dispatch:
+
+jobs:
+  luarocks-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Lux
+        uses: lumen-oss/gh-actions-lux@v1
+        with:
+          version: 0.43.5
+
+      - name: Upload
+        run: lx --nvim upload
+        env:
+          LUX_API_KEY: ${{ secrets.LUAROCKS_API_KEY }}
