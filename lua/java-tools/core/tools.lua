@@ -115,7 +115,8 @@ function M.all()
     local ok, tool = pcall(require, 'java-tools.tools.' .. name)
 
     if not ok then
-      vim.notify(('java-tools: tool %s failed to load: %s'):format(name, tool), vim.log.levels.ERROR)
+      -- One broken tool must not take the others or the FileType event down with it.
+      require('java-tools.core.util').error(('tool %s failed to load: %s'):format(name, tool))
     elseif type(tool) == 'table' then
       tool.name = name
       by_name[name] = tool
@@ -150,7 +151,7 @@ function M.each(field, fn)
       local ok, err = pcall(fn, tool, value)
 
       if not ok then
-        vim.notify(('java-tools: %s.%s: %s'):format(tool.name, field, err), vim.log.levels.ERROR)
+        require('java-tools.core.util').error(('%s.%s: %s'):format(tool.name, field, err))
       end
     end
   end

@@ -7,6 +7,7 @@
 ---  lombok       Lombok agent, so jdtls sees generated getters, builders and the rest
 ---  java_debug   Debug adapter bundle from vscode-java-debug
 ---  java_test    Test runner bundle from vscode-java-test
+---  lemminx      XML language server, for schema-aware pom.xml, Spring XML and other XML
 ---  spring_boot  Spring Boot Language Server and its jdtls bundle, from vscode-spring-boot
 ---
 ---Each one goes to `install.dir/<name>/<version>/`. Versions are pinned and can
@@ -28,8 +29,10 @@ local M = {}
 ---@field latest fun(cb: fun(version: string|nil))
 ---@field fetch fun(version: string, dest: string, cb: fun(err: string|nil))
 ---@field check fun(dir: string): boolean True when the install looks complete.
+---@field on_demand? boolean Installed the first time a tool needs it, not on the first Java buffer.
 
 local OPENVSX = 'https://open-vsx.org/api/'
+local LEMMINX = 'https://repo.eclipse.org/content/repositories/lemminx-releases/org/eclipse/lemminx/'
 
 ---Unpacks the `extension/` folder of a .vsix (a zip) into `dest`.
 local function fetch_vsix(publisher, name)
@@ -175,8 +178,30 @@ M.components = {
     end,
   },
   {
+    name = 'lemminx',
+    desc = 'LemMinX XML Language Server',
+    on_demand = true,
+    version = '0.40.0',
+    latest = function(cb)
+      util.http(LEMMINX .. 'org.eclipse.lemminx/maven-metadata.xml', function(body)
+        cb(body and body:match('<release>([^<]+)</release>'))
+      end)
+    end,
+    fetch = function(version, dest, cb)
+      vim.fn.mkdir(dest, 'p')
+      local url = ('%sorg.eclipse.lemminx/%s/org.eclipse.lemminx-%s-uber.jar'):format(LEMMINX, version, version)
+      util.http(url, function(_, err)
+        cb(err)
+      end, { output = vim.fs.joinpath(dest, 'lemminx.jar') })
+    end,
+    check = function(dir)
+      return util.exists(vim.fs.joinpath(dir, 'lemminx.jar'))
+    end,
+  },
+  {
     name = 'spring_boot',
     desc = 'Spring Boot Language Server (vscode-spring-boot)',
+    on_demand = true,
     version = '2.4.1',
     latest = latest_vsix('VMware', 'vscode-spring-boot'),
     fetch = fetch_vsix('VMware', 'vscode-spring-boot'),
@@ -247,12 +272,13 @@ function M.java_extensions(name)
   return jars
 end
 
+---@param all? boolean Include components installed on demand.
 ---@return string[] names of components that are not installed
-function M.missing()
+function M.missing(all)
   local names = {}
 
   for _, c in ipairs(M.components) do
-    if not M.path(c.name) then
+    if not M.path(c.name) and (all or not c.on_demand) then
       table.insert(names, c.name)
     end
   end
@@ -338,6 +364,22 @@ function M.ensure(names, cb)
       end
     end)
   end
+end
+
+---Calls `cb` with the path of a component, installing it first when it is missing.
+---Tools use it for servers they only need sometimes.
+---@param name string
+---@param cb fun(path: string|nil)
+function M.with(name, cb)
+  local path = M.path(name)
+
+  if path then
+    return cb(path)
+  end
+
+  M.install_one(name, M.wanted(name), function(err)
+    cb(not err and M.path(name) or nil)
+  end)
 end
 
 ---Moves every component, or the named ones, to its latest release.
