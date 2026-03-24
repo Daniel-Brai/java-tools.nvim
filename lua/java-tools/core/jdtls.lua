@@ -521,8 +521,10 @@ function M.enable()
     on_init = function(client)
       set_status(client, 'starting')
 
+      -- before_init fills config.settings after the client copied it, so copy it again:
       -- jdtls asks for settings through workspace/configuration too.
-      client:notify('workspace/didChangeConfiguration', { settings = client.settings or client.config.settings })
+      client.settings = client.config.settings
+      client:notify('workspace/didChangeConfiguration', { settings = client.settings })
     end,
     on_attach = function(client, buf)
       require('java-tools.core.tools').each('on_attach', function(_, fn)

@@ -161,6 +161,11 @@ function M.runtimes()
   return list
 end
 
+---Forgets the JDKs found, after one was installed.
+function M.clear()
+  cache = nil
+end
+
 ---The JDK for a major version, or the newest one.
 ---@param major? integer
 ---@return java-tools.Jdk|nil
