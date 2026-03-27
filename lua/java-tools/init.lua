@@ -88,6 +88,22 @@ function M.attach(buf)
   })
 
   require('java-tools.core.commands').set_keys(buf)
+
+  -- Warm the project index in the background, so the first JPQL, Spring or Thymeleaf
+  -- completion already has entities and controllers. It reads files in small slices.
+  if ft == 'java' then
+    vim.defer_fn(function()
+      if not vim.api.nvim_buf_is_valid(buf) then
+        return
+      end
+
+      local p = require('java-tools.core.project').of(buf)
+
+      if p.uses.jpa or p.uses.thymeleaf or p.uses.spring_boot then
+        require('java-tools.java.index').get(p.root)
+      end
+    end, 300)
+  end
 end
 
 ---Loads a `jdt://` URI or a `.class` file into `buf` as decompiled source.

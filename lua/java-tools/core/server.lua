@@ -379,8 +379,9 @@ function M.enable()
       end
     end,
     -- One server for every project. Providers find the root of each buffer themselves.
-    reuse_client = function()
-      return true
+    -- Neovim asks this about every running client, so it must check the name.
+    reuse_client = function(client)
+      return client.name == M.NAME
     end,
   })
   -- Enabling also attaches to buffers that are already open.
