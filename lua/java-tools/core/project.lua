@@ -31,6 +31,7 @@ M.FEATURES = {
   jpa = { 'spring-boot-starter-data-jpa', 'jakarta.persistence', 'hibernate-core', 'javax.persistence' },
   jdbc = { 'spring-boot-starter-jdbc', 'spring-jdbc', 'spring-boot-starter-data-jdbc' },
   flyway = { 'flyway' },
+  redis = { 'spring-boot-starter-data-redis', 'spring-data-redis', 'jedis', 'lettuce' },
   liquibase = { 'liquibase' },
   thymeleaf = { 'thymeleaf' },
   lombok = { 'lombok' },
