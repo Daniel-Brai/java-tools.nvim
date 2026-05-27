@@ -283,9 +283,20 @@ function M.bundles()
   local jars = {}
   local seen = {}
 
+  -- A jar jdtls already ships (the test runner brings org.objectweb.asm) makes jdtls try
+  -- to refresh its own core bundle, and then it drops every extension. Skip those.
+  local home = require('java-tools.core.install').path('jdtls')
+  local shipped = {}
+
+  if home then
+    for name in vim.fs.dir(vim.fs.joinpath(home, 'plugins')) do
+      shipped[name] = true
+    end
+  end
+
   require('java-tools.core.tools').each('bundles', function(_, fn)
     for _, jar in ipairs(fn() or {}) do
-      if not seen[jar] then
+      if not seen[jar] and not shipped[vim.fs.basename(jar)] then
         seen[jar] = true
         table.insert(jars, jar)
       end
@@ -470,6 +481,11 @@ function M.enable()
   end
 
   M.enabled = true
+
+  -- jdtls asks the client which extra bundles to reload. Ours are fixed at start.
+  vim.lsp.commands['_java.reloadBundles.command'] = function()
+    return {}
+  end
 
   local all_handlers = vim.deepcopy(handlers)
 

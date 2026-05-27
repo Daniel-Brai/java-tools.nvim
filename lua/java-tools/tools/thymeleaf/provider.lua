@@ -513,8 +513,6 @@ function M.completion(ctx)
 
   local kinds = vim.lsp.protocol.CompletionItemKind
   local items = {}
-  local word = ctx.before:match('[%w_%-%.:/]*$') or ''
-
   local function range_for(w)
     return { start = lsputil.pos(ctx.lines, ctx.row, ctx.col - #w), ['end'] = lsputil.pos(ctx.lines, ctx.row, ctx.col) }
   end

@@ -90,7 +90,8 @@ end
 ---@param kts boolean Kotlin DSL
 ---@return string text, string what changed
 function M.gradle(text, version, kts)
-  local n, total = 0, 0
+  local total = 0
+  local n
 
   text, n = text:gsub('(JavaLanguageVersion%.of%()%s*%d+%s*(%))', '%1' .. version .. '%2')
   total = total + n

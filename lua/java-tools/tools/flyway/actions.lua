@@ -277,7 +277,7 @@ function M.run(root, goal)
     return
   end
 
-  local args = {}
+  local args
   local props = {
     url = schema_mod.app_property(root, 'spring.flyway.url') or schema_mod.app_property(root, 'spring.datasource.url'),
     user = schema_mod.app_property(root, 'spring.flyway.user')

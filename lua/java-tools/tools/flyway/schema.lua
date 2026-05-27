@@ -694,7 +694,6 @@ local function apply(schema, st, origin_of)
 
       local stop = i
       local a = st[s]
-      local b = st[s + 1]
 
       if a.u == 'ADD' then
         local k = s + 1

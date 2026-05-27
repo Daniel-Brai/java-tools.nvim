@@ -19,3 +19,7 @@ read_globals = {
 globals = {
   
 }
+-- Empty branches that only hold a comment document cases we skip on purpose.
+ignore[#ignore + 1] = "542"
+-- `not (a == b)` reads better than `a ~= b` in a few long conditions.
+ignore[#ignore + 1] = "581"

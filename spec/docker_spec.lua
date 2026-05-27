@@ -1,0 +1,52 @@
+local templates = require('java-tools.tools.docker.templates')
+
+describe('Dockerfile template', function()
+  it('builds a Maven Spring Boot project in layers on its Java version', function()
+    local text = templates.dockerfile { build = 'maven', java_version = '25', uses = { spring_boot = true } }
+    assert.truthy(text:find('FROM eclipse-temurin:25-jdk AS build', 1, true))
+    assert.truthy(text:find('./mvnw -q package -DskipTests', 1, true))
+    assert.truthy(text:find('jarmode=tools', 1, true))
+    assert.truthy(text:find('FROM eclipse-temurin:25-jre', 1, true))
+  end)
+
+  it('builds a plain Gradle project with a fat jar', function()
+    local text = templates.dockerfile { build = 'gradle', java_version = '17', kotlin_dsl = true, uses = {} }
+    assert.truthy(text:find('settings.gradle.kts build.gradle.kts', 1, true))
+    assert.truthy(text:find('ENTRYPOINT ["java", "-jar", "app.jar"]', 1, true))
+    assert.falsy(text:find('jarmode', 1, true))
+  end)
+end)
+
+describe('compose services', function()
+  it('creates a compose file', function()
+    local text = templates.add_services('', { 'redis' })
+    assert.truthy(text:find('^services:\n  redis:\n    image: redis:7'))
+  end)
+
+  it('adds services and volumes to an existing file', function()
+    local text = templates.add_services('services:\n  redis:\n    image: redis:7\n', { 'postgres', 'redis' })
+    local _, count = text:gsub('\n  redis:', '')
+    assert.equal(1, count)
+    assert.truthy(text:find('  postgres:\n    image: postgres:17', 1, true))
+    assert.truthy(text:find('\nvolumes:\n  postgres%-data:'))
+  end)
+
+  it('keeps services before a volumes block', function()
+    local text = templates.add_services('services:\n  a:\n    image: a\nvolumes:\n  old:\n', { 'mysql' })
+    local services_at = text:find('  mysql:', 1, true)
+    local volumes_at = text:find('\nvolumes:', 1, true)
+    assert.truthy(services_at < volumes_at)
+    assert.truthy(text:find('  mysql%-data:'))
+    assert.truthy(text:find('  old:', 1, true))
+  end)
+end)
+
+describe('docker compose ps output', function()
+  local panel = require('java-tools.tools.docker.panel')
+
+  it('reads JSON lines and arrays', function()
+    assert.equal(2, #panel.parse('{"Service":"a"}\n{"Service":"b"}\n'))
+    assert.equal(1, #panel.parse('[{"Service":"a"}]'))
+    assert.same({}, panel.parse(''))
+  end)
+end)

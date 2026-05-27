@@ -78,7 +78,7 @@ function M.find(text)
       local native = t.v == 'NativeQuery' or t.v == 'NamedNativeQuery'
       local j = i + 2
       local strings = {}
-      local close = j
+      local close
 
       -- Named arguments or a single value.
       if toks[j] and toks[j].t == 'ident' and toks[j + 1] and toks[j + 1].v == '=' then

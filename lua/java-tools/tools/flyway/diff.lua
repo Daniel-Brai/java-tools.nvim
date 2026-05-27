@@ -459,10 +459,8 @@ end
 function M.diff(model, schema, dialect)
   local changes = {}
   local expected = M.expected(model, dialect)
-  local wanted = {}
 
   for _, tbl in ipairs(expected) do
-    wanted[tbl.name:lower()] = true
     local have = schema.tables[tbl.name:lower()]
 
     if not have then

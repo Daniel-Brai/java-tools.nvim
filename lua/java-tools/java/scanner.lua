@@ -300,10 +300,6 @@ function M.scan(text)
 
   local result = { package = nil, imports = {}, static_imports = {}, types = {}, all_types = {} }
 
-  local function tok(k)
-    return toks[p + (k or 0)]
-  end
-
   local function is(v, k)
     local t = toks[p + (k or 0)]
     return t ~= nil and t.v == v and (t.t == 'op' or t.t == 'ident')
