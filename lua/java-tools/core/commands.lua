@@ -378,9 +378,56 @@ function M.key_list()
   return list
 end
 
+---Names of the key groups, by the first key after the prefix. which-key shows them.
+M.GROUPS = {
+  b = 'Spring Boot',
+  d = 'Debug',
+  D = 'Docker',
+  f = 'Format',
+  g = 'Generate',
+  h = 'Thymeleaf',
+  k = 'JDK',
+  l = 'Lombok',
+  L = 'Logging',
+  m = 'Maven/Gradle',
+  n = 'New project',
+  p = 'JPA',
+  q = 'Database',
+  r = 'Refactor',
+  s = 'Search',
+  t = 'Test',
+  w = 'Flyway',
+  x = 'Run and apps',
+}
+
+local groups_added = false
+
+local function add_groups()
+  if groups_added or not config.keymaps then
+    return
+  end
+
+  groups_added = true
+  local ok, wk = pcall(require, 'which-key')
+
+  if not ok or not wk.add then
+    return
+  end
+
+  local prefix = config.keymaps.prefix or '<leader>j'
+  local spec = { { prefix, group = 'Java' } }
+
+  for key, name in pairs(M.GROUPS) do
+    table.insert(spec, { prefix .. key, group = name })
+  end
+
+  pcall(wk.add, spec)
+end
+
 ---Sets the buffer keys that apply to `buf`'s filetype.
 ---@param buf integer
 function M.set_keys(buf)
+  add_groups()
   local ft = vim.bo[buf].filetype
 
   for _, k in ipairs(M.key_list()) do
