@@ -27,6 +27,7 @@ local ns = vim.api.nvim_create_namespace('java-tools.initializr')
 ---@field meta table
 ---@field req java-tools.initializr.Request
 ---@field filter string
+---@field name_width? integer Width of the longest dependency name.
 ---@field only_selected boolean
 ---@field rows table<integer, { kind: 'field'|'dep'|'group', key?: string, dep?: table, group?: string }>
 ---@field buf integer
@@ -99,6 +100,51 @@ local function matches(dep, filter)
   end
 
   return true
+end
+
+---How well a dependency matches the filter, so the cursor lands on the best one.
+---`h2` should find H2 Database before OAuth2 Client.
+---@param dep table
+---@param filter string
+---@return integer
+local function score(dep, filter)
+  local f = vim.trim(filter:lower())
+  local name, id = (dep.name or ''):lower(), (dep.id or ''):lower()
+
+  if f == '' then
+    return 0
+  elseif id == f or name == f then
+    return 4
+  elseif vim.startswith(name, f) or vim.startswith(id, f) then
+    return 3
+  elseif (' ' .. name):find(' ' .. f, 1, true) or ('-' .. id):find('-' .. f, 1, true) then
+    return 2
+  elseif name:find(f, 1, true) then
+    return 1
+  end
+
+  return 0
+end
+
+---Width of the longest dependency name, so descriptions line up with a gap after it.
+---@param s java-tools.initializr.State
+---@return integer
+local function name_width(s)
+  if s.name_width then
+    return s.name_width
+  end
+
+  local width = 0
+
+  for _, group in ipairs(s.meta.dependencies.values) do
+    for _, d in ipairs(group.values) do
+      width = math.max(width, vim.fn.strdisplaywidth(d.name or ''))
+    end
+  end
+
+  s.name_width = width
+
+  return width
 end
 
 ---@param s java-tools.initializr.State
@@ -184,7 +230,8 @@ local function render(s)
       for _, d in ipairs(shown) do
         local is_sel = vim.list_contains(s.req.dependencies, d.id)
         local box = is_sel and '[x]' or '[ ]'
-        local name = ('    %s %-34s'):format(box, d.name)
+        local gap = name_width(s) - vim.fn.strdisplaywidth(d.name) + 3
+        local name = ('    %s %s'):format(box, d.name) .. string.rep(' ', gap)
         local desc = (d.description or ''):gsub('\n', ' ')
         add(name .. desc, { kind = 'dep', dep = d }, {
           { 4, 7, is_sel and 'DiagnosticOk' or 'Comment' },
@@ -437,12 +484,21 @@ function M.open(meta, opts)
         s.filter = v
         render(s)
 
-        -- Land on the first match.
+        -- Land on the best match, the topmost one on a tie.
+        local best, best_score
+
         for row, r in pairs(s.rows) do
           if r.kind == 'dep' then
-            vim.api.nvim_win_set_cursor(win, { row, 0 })
-            break
+            local sc = score(r.dep, v)
+
+            if not best or sc > best_score or (sc == best_score and row < best) then
+              best, best_score = row, sc
+            end
           end
+        end
+
+        if best then
+          vim.api.nvim_win_set_cursor(win, { best, 0 })
         end
       end
     end)

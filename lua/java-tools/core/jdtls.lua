@@ -167,6 +167,9 @@ function M.cmd(root)
     '-Dosgi.configuration.cascaded=true',
     '-Dlog.level=ALL',
     '-Xms1g',
+    -- The JVM keeps loaded classes in this archive and maps it on the next start.
+    '-XX:+AutoCreateSharedArchive',
+    '-XX:SharedArchiveFile=' .. vim.fs.joinpath(own, 'jdtls.jsa'),
     '-XX:+UseParallelGC',
     '-XX:GCTimeRatio=4',
     '-XX:AdaptiveSizePolicyWeight=90',
@@ -182,7 +185,12 @@ function M.cmd(root)
     local lombok = install.path('lombok')
 
     if lombok then
-      table.insert(cmd, '-javaagent:' .. vim.fs.joinpath(lombok, 'lombok.jar'))
+      -- The class archive refuses to be written while an agent runs, unless allowed.
+      vim.list_extend(cmd, {
+        '-XX:+UnlockDiagnosticVMOptions',
+        '-XX:+AllowArchivingWithJavaAgent',
+        '-javaagent:' .. vim.fs.joinpath(lombok, 'lombok.jar'),
+      })
     end
   end
 
@@ -318,7 +326,8 @@ M.extended_capabilities = {
   overrideMethodsPromptSupport = true,
   executeClientCommandSupport = true,
   actionableRuntimeNotificationSupport = true,
-  progressReportProvider = true,
+  -- Standard $/progress instead of jdtls' own report, so fidget and status lines show it.
+  progressReportProvider = false,
   shouldLanguageServerExitOnShutdown = true,
   advancedGenerateAccessorsSupport = true,
   advancedUpgradeGradleSupport = true,
@@ -351,7 +360,31 @@ local function set_status(client, text)
   end
 end
 
-local progress_tokens = {} ---@type table<string, any>
+---Full progress messages, newest last, for `:Java progress`.
+---@type string[]
+M.progress_log = {}
+
+---@param text string
+function M.remember(text)
+  table.insert(M.progress_log, os.date('%H:%M:%S ') .. text)
+
+  if #M.progress_log > 500 then
+    table.remove(M.progress_log, 1)
+  end
+end
+
+---Replaces URLs and long paths in a message with their last part.
+---`https://repo.maven.apache.org/.../json-path-3.0.0.pom` becomes `json-path-3.0.0.pom`.
+---@param text string
+---@return string
+function M.shorten(text)
+  text = text:gsub('%a[%w+.-]*://[^%s%)]+', function(url)
+    return url:match('([^/]+)/?$') or url
+  end)
+  text = text:gsub('/[^%s%)]*/([^/%s%)]+)', '%1')
+
+  return text
+end
 
 ---@type table<string, lsp.Handler>
 local handlers = {
@@ -374,23 +407,25 @@ local handlers = {
     end
   end,
 
-  ['language/progressReport'] = function(_, result)
-    local progress = require('java-tools.core.progress')
-    local id = result.id or 'jdtls'
+  -- jdtls puts whole download URLs and file paths in its progress. fidget and status
+  -- lines get the file name only, and `:Java progress` shows the full text.
+  ['$/progress'] = function(err, result, ctx)
+    local value = result and result.value
 
-    if result.complete then
-      progress.finish(progress_tokens[id], result.task or 'done')
-      progress_tokens[id] = nil
-    elseif not progress_tokens[id] then
-      progress_tokens[id] = progress.begin((result.task or 'Working') .. ' ' .. (result.status or ''))
-    else
-      local pct = result.workDone
-          and result.totalWork
-          and result.totalWork > 0
-          and math.floor(result.workDone / result.totalWork * 100)
-        or nil
-      progress.report(progress_tokens[id], (result.task or '') .. ' ' .. (result.status or ''), pct)
+    if type(value) == 'table' then
+      for _, field in ipairs { 'title', 'message' } do
+        if type(value[field]) == 'string' then
+          local full = value[field]
+          value[field] = M.shorten(full)
+
+          if field == 'message' and full ~= value[field] then
+            M.remember(full)
+          end
+        end
+      end
     end
+
+    return vim.lsp.handlers['$/progress'](err, result, ctx)
   end,
 
   ['language/actionableNotification'] = function(_, result)

@@ -12,8 +12,16 @@ M.sep = M.is_win and ';' or ':'
 ---@param msg string
 ---@param level? integer
 function M.notify(msg, level)
+  level = level or vim.log.levels.INFO
+
   vim.schedule(function()
-    vim.notify(msg, level or vim.log.levels.INFO, { title = 'Java' })
+    -- A prompt that just closed still holds the command line. Without a redraw the
+    -- message lands under it and Neovim stops on "Press ENTER". Info messages stay one line.
+    if level < vim.log.levels.WARN and not msg:find('\n') then
+      vim.cmd.redraw()
+    end
+
+    vim.notify(msg, level, { title = 'Java' })
   end)
 end
 

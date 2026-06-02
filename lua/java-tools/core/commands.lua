@@ -88,6 +88,14 @@ M.core = {
       end
     end,
   },
+  progress = {
+    desc = 'Full text of recent jdtls progress, with the URLs and paths',
+    impl = function()
+      local log = require('java-tools.core.jdtls').progress_log
+      util.scratch('java-tools://progress', #log > 0 and log or { 'No progress yet' })
+      vim.cmd('normal! G')
+    end,
+  },
   info = {
     desc = 'Servers, versions, JDKs and tools in use',
     impl = function()

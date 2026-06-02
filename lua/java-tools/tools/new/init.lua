@@ -51,7 +51,7 @@ function M.open_project(dir)
     vim.cmd.edit(vim.fn.fnameescape(dir))
   end
 
-  util.notify('Opened ' .. vim.fn.fnamemodify(dir, ':~') .. '. jdtls is importing it.')
+  util.notify('Opened ' .. vim.fs.basename(dir) .. '. jdtls is importing it.')
 end
 
 ---A folder with src/Main.java, run with `java src/Main.java`.

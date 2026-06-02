@@ -61,6 +61,9 @@ local function cmd()
   local c = {
     java,
     '-XX:TieredStopAtLevel=1',
+    '-XX:+AutoCreateSharedArchive',
+    '-XX:SharedArchiveFile='
+      .. vim.fs.joinpath(vim.fn.stdpath('cache') --[[@as string]], 'java-tools', 'spring-boot.jsa'),
     '-Xmx' .. (opts.memory or '1G'),
     '-XX:+UseZGC',
     '-Djdk.util.zip.disableZip64ExtraFieldValidation=true',
