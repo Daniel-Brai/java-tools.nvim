@@ -458,10 +458,6 @@ local handlers = {
     vim.api.nvim_exec_autocmds('User', { pattern = 'JavaToolsEvent', data = result })
   end,
 
-  ['$/progress'] = function(err, result, ctx)
-    return vim.lsp.handlers['$/progress'](err, result, ctx)
-  end,
-
   ['workspace/executeClientCommand'] = function(_, params, ctx)
     local client = vim.lsp.get_client_by_id(ctx.client_id)
     local fn = (client and client.commands or {})[params.command] or vim.lsp.commands[params.command]
