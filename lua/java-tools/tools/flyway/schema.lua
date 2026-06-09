@@ -1103,6 +1103,14 @@ end
 ---@param root string
 ---@return java-tools.sql.Schema
 function M.get(root)
+  -- A Liquibase project builds its schema from changelogs. JPA checks and SQL
+  -- completion read it through here either way.
+  local liquibase = require('java-tools.core.tools').get('liquibase')
+
+  if liquibase and liquibase.active(root) then
+    return liquibase.schema(root)
+  end
+
   local migrations = M.migrations(root)
   local files = vim.tbl_map(function(m)
     return m.path

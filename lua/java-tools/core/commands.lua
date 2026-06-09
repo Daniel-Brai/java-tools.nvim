@@ -391,6 +391,7 @@ M.GROUPS = {
   b = 'Spring Boot',
   d = 'Debug',
   D = 'Docker',
+  E = 'Entity designer',
   f = 'Format',
   g = 'Generate',
   h = 'Thymeleaf',
@@ -405,6 +406,7 @@ M.GROUPS = {
   s = 'Search',
   t = 'Test',
   w = 'Flyway',
+  W = 'Liquibase',
   x = 'Run and apps',
 }
 
