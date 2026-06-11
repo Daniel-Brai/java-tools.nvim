@@ -58,6 +58,16 @@ local function package_dir(sample_path, sample_pkg, pkg)
   return vim.fs.joinpath(dir, (pkg:gsub('%.', '/')))
 end
 
+---Package names that hold entities, whose generated neighbours go next to them.
+local ENTITY_PACKAGES = {
+  entity = true,
+  entities = true,
+  model = true,
+  models = true,
+  domain = true,
+  persistence = true,
+}
+
 ---Package for a new file of a kind: where others of the kind live, or a sibling of the entity package.
 ---@param m java-tools.index.Model
 ---@param ent java-tools.index.Entity
@@ -85,9 +95,16 @@ local function package_for(m, ent, kind)
     end
   end
 
-  local parent = entity_pkg:match('^(.*)%.[^.]+$') or entity_pkg
+  -- Entities in `….entity` or `….model` get a sibling package. Entities in the base
+  -- package, like `com.example.shop.Book`, get a subpackage, not `com.example.repository`.
+  local last = entity_pkg:match('([^.]+)$') or ''
+  local base = entity_pkg
 
-  return parent ~= '' and (parent .. '.' .. kind) or kind
+  if ENTITY_PACKAGES[last] then
+    base = entity_pkg:match('^(.*)%.[^.]+$') or ''
+  end
+
+  return base ~= '' and (base .. '.' .. kind) or kind
 end
 
 ---Writes a new Java file and opens it. Refuses to overwrite.

@@ -239,6 +239,32 @@ function M.snake(name)
   return s:lower()
 end
 
+local IRREGULAR = { person = 'people', child = 'children', man = 'men', woman = 'women', index = 'indexes' }
+
+---English plural of a word, for table and collection names.
+---`book` gives `books`, `category` gives `categories`, `address` gives `addresses`.
+---@param s string
+---@return string
+function M.plural(s)
+  local lower = s:lower()
+
+  for word, plural in pairs(IRREGULAR) do
+    if lower == word or lower:match('_' .. word .. '$') then
+      return s:sub(1, #s - #word) .. plural
+    end
+  end
+
+  if s:match('[^aeiouAEIOU][yY]$') then
+    return s:sub(1, -2) .. 'ies'
+  end
+
+  if s:match('[sxzSXZ]$') or s:match('[cCsS][hH]$') then
+    return s .. 'es'
+  end
+
+  return s .. 's'
+end
+
 ---`order_line` gives `orderLine`.
 ---@param name string
 ---@return string

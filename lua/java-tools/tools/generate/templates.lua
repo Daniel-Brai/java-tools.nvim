@@ -5,6 +5,8 @@
 ---so the specs can check every template.
 ---@brief ]]
 
+local util = require('java-tools.core.util')
+
 local M = {}
 
 ---@class java-tools.generate.Opts
@@ -63,7 +65,8 @@ function M.parse_name(input, current)
     return nil, nil
   end
 
-  return pkg, input
+  -- Class names start with a capital, so `book` makes `Book`.
+  return pkg, util.upper_first(input)
 end
 
 ---Package of a Java source file from its path, using the src/<set>/java convention.
@@ -288,7 +291,7 @@ M.kinds = {
 
     imports(lines, imps)
     table.insert(lines, '@Entity')
-    table.insert(lines, '@Table(name = "' .. require('java-tools.core.util').snake(o.cls) .. 's")')
+    table.insert(lines, '@Table(name = "' .. util.plural(util.snake(o.cls)) .. '")')
 
     local inner = {
       '@Id',

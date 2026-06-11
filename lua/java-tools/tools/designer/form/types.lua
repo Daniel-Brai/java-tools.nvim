@@ -26,19 +26,7 @@ M.JAVA = {
 M.RELATIONS = { 'ManyToOne', 'OneToMany', 'OneToOne', 'ManyToMany' }
 
 ---A plural field name: `order` gives `orders`, `category` gives `categories`.
----@param s string
----@return string
-function M.plural(s)
-  if s:match('[^aeiou]y$') then
-    return s:sub(1, -2) .. 'ies'
-  end
-
-  if s:match('s$') or s:match('x$') or s:match('ch$') or s:match('sh$') then
-    return s .. 'es'
-  end
-
-  return s .. 's'
-end
+M.plural = require('java-tools.core.util').plural
 
 ---Imports for a type: a JDK type, or a project type in another package.
 ---@param model java-tools.index.Model
