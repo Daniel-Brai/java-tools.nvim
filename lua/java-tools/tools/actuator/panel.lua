@@ -544,7 +544,7 @@ local function setup()
 
   map('r', M.refresh, 'Refresh')
   map('/', function()
-    vim.ui.input({ prompt = 'Filter: ', default = state.filter or '' }, function(input)
+    require('java-tools.core.ui').prompt({ prompt = 'Filter: ', default = state.filter or '' }, function(input)
       state.filter = input ~= '' and input or nil
       M.refresh()
     end)

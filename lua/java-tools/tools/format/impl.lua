@@ -225,7 +225,7 @@ function M.pick_style(path, profile)
 
   vim.ui.select(found, { prompt = 'Code style file' }, function(choice)
     if choice == 'Other file...' then
-      vim.ui.input({ prompt = 'Path to formatter XML: ', completion = 'file' }, apply)
+      require('java-tools.core.ui').prompt({ prompt = 'Path to formatter XML: ', completion = 'file' }, apply)
     else
       apply(choice)
     end

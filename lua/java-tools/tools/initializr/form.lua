@@ -332,7 +332,7 @@ local function edit_field(s, key)
       return v.name .. (v.id == s.meta[key].default and '  (default)' or '')
     end)
   else
-    vim.ui.input({ prompt = key .. ': ', default = s.req[key] }, function(v)
+    require('java-tools.core.ui').prompt({ prompt = key .. ': ', default = s.req[key] }, function(v)
       if v and v ~= '' then
         s.req[key] = v
 
@@ -479,7 +479,7 @@ function M.open(meta, opts)
     end
   end, 'Toggle dependency')
   map('/', function()
-    vim.ui.input({ prompt = 'Filter dependencies: ', default = s.filter }, function(v)
+    require('java-tools.core.ui').prompt({ prompt = 'Filter dependencies: ', default = s.filter }, function(v)
       if v then
         s.filter = v
         render(s)

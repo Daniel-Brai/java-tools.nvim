@@ -27,53 +27,56 @@ local function generate(state)
   local util = require('java-tools.core.util')
   local req = state.req
 
-  vim.ui.input({ prompt = 'Create in folder: ', default = vim.fn.getcwd(), completion = 'dir' }, function(parent)
-    if not parent or parent == '' then
-      return
-    end
-
-    parent = vim.fn.fnamemodify(vim.fn.expand(parent), ':p'):gsub('/$', '')
-    local dest = vim.fs.joinpath(parent, req.artifactId)
-
-    if util.exists(dest) then
-      util.error(dest .. ' already exists')
-      return
-    end
-
-    vim.fn.mkdir(parent, 'p')
-
-    local zip = vim.fn.tempname() .. '.zip'
-    local progress = require('java-tools.core.progress')
-    local token = progress.begin('Generating ' .. req.artifactId)
-
-    util.http(metadata.zip_url(req), function(_, err)
-      if err then
-        progress.finish(token, 'Initializr: ' .. err, true)
-        util.error('Initializr failed: ' .. err)
+  require('java-tools.core.ui').prompt(
+    { prompt = 'Create in folder: ', default = vim.fn.getcwd(), completion = 'dir' },
+    function(parent)
+      if not parent or parent == '' then
         return
       end
 
-      vim.system({ 'unzip', '-q', zip, '-d', parent }, {}, function(res)
-        os.remove(zip)
-        vim.schedule(function()
-          if res.code ~= 0 then
-            progress.finish(token, 'unzip failed', true)
-            util.error('unzip failed: ' .. (res.stderr or ''))
-            return
-          end
+      parent = vim.fn.fnamemodify(vim.fn.expand(parent), ':p'):gsub('/$', '')
+      local dest = vim.fs.joinpath(parent, req.artifactId)
 
-          progress.finish(token, req.artifactId .. ' generated')
+      if util.exists(dest) then
+        util.error(dest .. ' already exists')
+        return
+      end
 
-          -- Close the form, then open the project.
-          if vim.api.nvim_buf_is_valid(state.buf) then
-            pcall(vim.cmd, 'tabclose')
-          end
+      vim.fn.mkdir(parent, 'p')
 
-          require('java-tools.tools.new').open_project(dest)
+      local zip = vim.fn.tempname() .. '.zip'
+      local progress = require('java-tools.core.progress')
+      local token = progress.begin('Generating ' .. req.artifactId)
+
+      util.http(metadata.zip_url(req), function(_, err)
+        if err then
+          progress.finish(token, 'Initializr: ' .. err, true)
+          util.error('Initializr failed: ' .. err)
+          return
+        end
+
+        vim.system({ 'unzip', '-q', zip, '-d', parent }, {}, function(res)
+          os.remove(zip)
+          vim.schedule(function()
+            if res.code ~= 0 then
+              progress.finish(token, 'unzip failed', true)
+              util.error('unzip failed: ' .. (res.stderr or ''))
+              return
+            end
+
+            progress.finish(token, req.artifactId .. ' generated')
+
+            -- Close the form, then open the project.
+            if vim.api.nvim_buf_is_valid(state.buf) then
+              pcall(vim.cmd, 'tabclose')
+            end
+
+            require('java-tools.tools.new').open_project(dest)
+          end)
         end)
-      end)
-    end, { output = zip })
-  end)
+      end, { output = zip })
+    end
+  )
 end
 
 ---Adds the starters of a generated build file that the project lacks.

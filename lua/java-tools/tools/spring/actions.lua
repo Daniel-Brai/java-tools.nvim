@@ -181,11 +181,14 @@ function M.profile(root, name)
     { prompt = 'Active profile (now: ' .. (vim.env.SPRING_PROFILES_ACTIVE or 'none') .. ')' },
     function(p)
       if p == 'type several, comma separated' then
-        vim.ui.input({ prompt = 'Profiles: ', default = vim.env.SPRING_PROFILES_ACTIVE }, function(v)
-          if v then
-            set(v)
+        require('java-tools.core.ui').prompt(
+          { prompt = 'Profiles: ', default = vim.env.SPRING_PROFILES_ACTIVE },
+          function(v)
+            if v then
+              set(v)
+            end
           end
-        end)
+        )
       elseif p then
         set(p)
       end

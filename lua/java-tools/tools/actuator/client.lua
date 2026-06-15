@@ -172,7 +172,7 @@ function M.with_port(port, cb)
     return
   end
 
-  vim.ui.input({ prompt = 'Port of the app: ', default = '8080' }, function(input)
+  require('java-tools.core.ui').prompt({ prompt = 'Port of the app: ', default = '8080' }, function(input)
     if tonumber(input) then
       cb(tonumber(input) --[[@as integer]])
     end

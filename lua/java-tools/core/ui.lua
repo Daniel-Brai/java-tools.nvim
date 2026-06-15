@@ -18,6 +18,12 @@ local async = require('java-tools.core.async')
 
 local M = {}
 
+---The smallest width of a floating box: half the editor, at least 60 columns.
+---@return integer
+function M.min_width()
+  return math.min(math.max(60, math.floor(vim.o.columns * 0.5)), vim.o.columns - 8)
+end
+
 ---Picks one item. Returns it right away when there is only one and `auto` is set.
 ---@generic T
 ---@param items T[]
@@ -56,14 +62,15 @@ function M.checklist(items, prompt, format, selected, cb)
   local buf = vim.api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = 'wipe'
   local labels = {}
-  local width = vim.fn.strdisplaywidth(prompt) + 4
+  local footer = ' <Space> toggle  a all  <CR> accept  q cancel '
+  local width = math.max(vim.fn.strdisplaywidth(prompt), vim.fn.strdisplaywidth(footer)) + 4
 
   for i, item in ipairs(items) do
     labels[i] = format(item)
     width = math.max(width, vim.fn.strdisplaywidth(labels[i]) + 6)
   end
 
-  width = math.min(width, math.floor(vim.o.columns * 0.8))
+  width = math.min(math.max(width, M.min_width()), math.floor(vim.o.columns * 0.8))
 
   local function render()
     local lines = {}
@@ -87,7 +94,8 @@ function M.checklist(items, prompt, format, selected, cb)
 
   render()
 
-  local height = math.min(#items, math.floor(vim.o.lines * 0.7))
+  -- Room for a few rows even with one item, so the box doesn't feel cramped.
+  local height = math.min(math.max(#items, 6), math.floor(vim.o.lines * 0.7))
   local win = vim.api.nvim_open_win(buf, true, {
     relative = 'editor',
     style = 'minimal',
@@ -98,7 +106,7 @@ function M.checklist(items, prompt, format, selected, cb)
     col = math.floor((vim.o.columns - width) / 2),
     title = ' ' .. prompt .. ' ',
     title_pos = 'center',
-    footer = ' <Space> toggle  a all  <CR> accept  q cancel ',
+    footer = footer,
     footer_pos = 'center',
   })
   vim.wo[win].cursorline = true
@@ -189,6 +197,95 @@ function M.pick_many(items, prompt, format, selected)
   return async.await(M.checklist, items, prompt, format or tostring, selected or function()
     return true
   end)
+end
+
+---Whether `vim.ui.input` is still Neovim's own, which asks in the command line.
+---@return boolean
+local function builtin_input()
+  local info = debug.getinfo(vim.ui.input, 'S')
+  return info ~= nil and info.source:find('vim/ui.lua', 1, true) ~= nil
+end
+
+---Asks for a line of text in a floating box, with the same arguments as |vim.ui.input()|.
+---
+---A plugin that replaced `vim.ui.input` (dressing, snacks) gets the call instead, so
+---prompts look like the rest of your setup.
+---@param opts { prompt?: string, default?: string }
+---@param on_confirm fun(value: string|nil)
+function M.prompt(opts, on_confirm)
+  if not builtin_input() then
+    return vim.ui.input(opts, on_confirm)
+  end
+
+  local title = vim.trim((opts.prompt or 'Input'):gsub(':%s*$', ''))
+  local default = opts.default or ''
+  local width = math.min(
+    math.max(M.min_width(), vim.fn.strdisplaywidth(title) + 8, vim.fn.strdisplaywidth(default) + 8),
+    vim.o.columns - 8
+  )
+
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.bo[buf].bufhidden = 'wipe'
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, { default })
+
+  local win = vim.api.nvim_open_win(buf, true, {
+    relative = 'editor',
+    style = 'minimal',
+    border = 'rounded',
+    width = width,
+    height = 1,
+    row = math.floor(vim.o.lines * 0.35),
+    col = math.floor((vim.o.columns - width) / 2),
+    title = ' ' .. title .. ' ',
+    title_pos = 'center',
+    footer = ' <CR> accept  <Esc> cancel ',
+    footer_pos = 'center',
+  })
+
+  local done = false
+
+  local function finish(value)
+    if done then
+      return
+    end
+
+    done = true
+    vim.cmd.stopinsert()
+    pcall(vim.api.nvim_win_close, win, true)
+
+    vim.schedule(function()
+      on_confirm(value)
+    end)
+  end
+
+  local function accept()
+    finish(vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] or '')
+  end
+
+  for _, mode in ipairs { 'i', 'n' } do
+    vim.keymap.set(mode, '<CR>', accept, { buffer = buf, nowait = true })
+  end
+
+  vim.keymap.set('n', '<Esc>', function()
+    finish(nil)
+  end, { buffer = buf, nowait = true })
+  vim.keymap.set('n', 'q', function()
+    finish(nil)
+  end, { buffer = buf, nowait = true })
+  vim.keymap.set('i', '<C-c>', function()
+    finish(nil)
+  end, { buffer = buf, nowait = true })
+
+  vim.api.nvim_create_autocmd('WinLeave', {
+    buffer = buf,
+    once = true,
+    callback = function()
+      finish(nil)
+    end,
+  })
+
+  -- Insert mode at the end of the default, so typing adds to it or <C-u> clears it.
+  vim.cmd.startinsert { bang = true }
 end
 
 ---Asks for a line of text.

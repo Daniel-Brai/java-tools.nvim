@@ -102,7 +102,7 @@ end
 ---@param opts table
 ---@return string|nil
 function M.input(opts)
-  return M.await(vim.ui.input, opts)
+  return M.await(require('java-tools.core.ui').prompt, opts)
 end
 
 ---Waits `ms` milliseconds inside a coroutine.
