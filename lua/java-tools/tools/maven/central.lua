@@ -72,7 +72,136 @@ function M.encode(s)
   end))
 end
 
----Searches Central. `q` can be a word, `g:group`, `a:artifact` or `group:artifact`.
+---Sorts search results so the artifact you most likely meant comes first: every word
+---in it, the group named by the first word, no test or sample artifacts, shorter names.
+---@param results java-tools.Artifact[]
+---@param words string[]
+function M.rank(results, words)
+  local function score(r)
+    local coord = (r.g .. ':' .. r.a):lower()
+    local s = 0
+
+    if r.a:lower() == table.concat(words, '-') then
+      s = s + 30
+    end
+
+    for _, w in ipairs(words) do
+      if coord:find(w, 1, true) then
+        s = s + 10
+      end
+    end
+
+    -- The project's own group, like org.springdoc for springdoc, beats forks.
+    local group = r.g:lower()
+
+    if group:match('^%a+%.' .. words[1] .. '$') then
+      s = s + 20
+    elseif group == words[1] or group:match('%.' .. words[1] .. '$') or group:match('^' .. words[1] .. '%.') then
+      s = s + 15
+    elseif group:find(words[1], 1, true) then
+      s = s + 5
+    end
+
+    -- Current releases beat abandoned lines: springdoc 3.x over the old 1.x core.
+    local major = tonumber((r.v or ''):match('^(%d+)')) or 0
+    s = s + math.min(major, 3)
+
+    -- Real projects own short groups. Repackages and personal forks live in long ones.
+    if group:match('^io%.github%.') or group:match('^com%.github%.') then
+      s = s - 8
+    end
+
+    -- A plugin's repackaged copy is never the dependency you want.
+    if group:find('plugin', 1, true) then
+      s = s - 20
+    end
+
+    s = s - #group / 8
+
+    if r.a:find('starter', 1, true) then
+      s = s + 2
+    end
+
+    if r.a:match('%-tests?$') or r.a:match('%-samples?$') or r.a:match('%-demo$') then
+      s = s - 20
+    end
+
+    return s - #r.a / 10
+  end
+
+  for _, r in ipairs(results) do
+    r.score = score(r)
+  end
+
+  table.sort(results, function(x, y)
+    return x.score > y.score
+  end)
+end
+
+---Runs one Solr query, from the day-long cache when it's there.
+---@param query string
+---@param rows integer
+---@param cb fun(results: java-tools.Artifact[], err: string|nil)
+local function fetch(query, rows, cb)
+  local key = 'search-' .. query .. '-' .. rows
+  local hit = cached(key, DAY)
+
+  if hit then
+    return cb(vim.deepcopy(hit))
+  end
+
+  local url = ('%s?q=%s&rows=%d&wt=json'):format(M.SEARCH, M.encode(query), rows)
+
+  util.http(url, function(body, err)
+    if err then
+      return cb({}, err)
+    end
+
+    local out = {}
+
+    for _, d in ipairs(vim.tbl_get(util.json(body) or {}, 'response', 'docs') or {}) do
+      table.insert(out, { g = d.g, a = d.a, v = d.latestVersion or d.v, p = d.p })
+    end
+
+    store(key, out)
+    cb(vim.deepcopy(out))
+  end)
+end
+
+---The Solr queries for what a person typed.
+---@param q string
+---@return string[] queries, string[] words
+local function queries_for(q)
+  -- `group:artifact` typed by a person, but not a Solr field query like `g:x` or `a:*y*`.
+  local g, a = q:match('^([%w._-]+):([%w._-]*)$')
+
+  if g and not vim.list_contains({ 'g', 'a', 'p', 'v', 'id' }, g) then
+    return { 'g:' .. g .. (a ~= '' and (' AND a:' .. a .. '*') or '') }, {}
+  end
+
+  if q:find(':', 1, true) then
+    return { q }, {}
+  end
+
+  local words = {}
+
+  for w in q:lower():gmatch('[^%s%-]+') do
+    table.insert(words, w)
+  end
+
+  -- Central answers 400 to several words and nothing to hyphenated names, so
+  -- `springdoc webmvc` becomes an artifact wildcard.
+  if #words > 1 then
+    return { 'a:*' .. table.concat(words, '*') .. '*' }, words
+  end
+
+  -- One word: exact artifact names find org.postgresql:postgresql, the plain
+  -- query finds everything related.
+  return { 'a:' .. words[1], words[1] }, words
+end
+
+---Searches Central. `q` can be words, `g:group`, `a:artifact` or `group:artifact`.
+---Results are ranked so the artifact you most likely meant comes first.
 ---@param q string
 ---@param cb fun(results: java-tools.Artifact[], err: string|nil)
 ---@param opts? { rows?: integer, packaging?: string }
@@ -84,46 +213,39 @@ function M.search(q, cb, opts)
     return cb {}
   end
 
-  local query = q
-  -- `group:artifact` typed by a person, but not a Solr field query like `g:x` or `a:*y*`.
-  local g, a = q:match('^([%w._-]+):([%w._-]*)$')
+  local queries, words = queries_for(q)
+  local rows = opts.rows or 30
+  local left = #queries
+  local merged, seen, failure = {}, {}, nil
 
-  if g and (g == 'g' or g == 'a' or g == 'p' or g == 'v' or g == 'id') then
-    g = nil
-  end
-
-  if g then
-    query = 'g:' .. g .. (a ~= '' and (' AND a:' .. a .. '*') or '')
-  end
-
-  if opts.packaging then
-    query = 'p:' .. opts.packaging .. ' AND ' .. query
-  end
-
-  local key = 'search-' .. query .. '-' .. (opts.rows or 30)
-  local hit = cached(key, DAY)
-
-  if hit then
-    return cb(hit)
-  end
-
-  local url = ('%s?q=%s&rows=%d&wt=json'):format(M.SEARCH, M.encode(query), opts.rows or 30)
-
-  util.http(url, function(body, err)
-    if err then
-      return cb({}, err)
+  for _, query in ipairs(queries) do
+    if opts.packaging then
+      query = 'p:' .. opts.packaging .. ' AND ' .. query
     end
 
-    local data = util.json(body)
-    local out = {}
+    fetch(query, rows, function(results, err)
+      failure = failure or err
 
-    for _, d in ipairs(vim.tbl_get(data or {}, 'response', 'docs') or {}) do
-      table.insert(out, { g = d.g, a = d.a, v = d.latestVersion or d.v, p = d.p })
-    end
+      for _, r in ipairs(results) do
+        local id = r.g .. ':' .. r.a
 
-    store(key, out)
-    cb(out)
-  end)
+        if not seen[id] then
+          seen[id] = true
+          table.insert(merged, r)
+        end
+      end
+
+      left = left - 1
+
+      if left == 0 then
+        if #words > 0 then
+          M.rank(merged, words)
+        end
+
+        cb(merged, #merged == 0 and failure or nil)
+      end
+    end)
+  end
 end
 
 ---Whether a version looks like a pre-release or snapshot.
@@ -416,33 +538,25 @@ function M.pick(initial)
   local async = require('java-tools.core.async')
   local ui = require('java-tools.core.ui')
 
-  local q = initial and initial ~= '' and initial or ui.input('Search Maven Central')
+  local width = 50
 
-  if not q then
-    return nil
-  end
-
-  local results, err = async.await(M.search, q)
-
-  if err then
-    util.error('Maven Central search failed: ' .. err)
-    return nil
-  end
-
-  if #results == 0 then
-    util.warn('Nothing on Maven Central matches ' .. q)
-    return nil
-  end
-
-  local width = 0
-
-  for _, r in ipairs(results) do
-    width = math.max(width, #(r.g .. ':' .. r.a))
-  end
-
-  local art = ui.pick_one(results, 'Artifact', function(r)
-    local id = r.g .. ':' .. r.a
-    return id .. string.rep(' ', width - #id + 2) .. (r.v or '')
+  -- Live search in a floating picker: results follow what you type.
+  local art = async.await(function(done)
+    require('java-tools.core.picker').live {
+      title = 'Maven Central',
+      default = initial,
+      fetch = function(query, cb)
+        M.search(query, cb)
+      end,
+      format = function(r)
+        local id = r.g .. ':' .. r.a
+        return id .. string.rep(' ', math.max(width - #id, 2)) .. (r.v or '')
+      end,
+      on_select = done,
+      on_cancel = function()
+        done(nil)
+      end,
+    }
   end)
 
   if not art then

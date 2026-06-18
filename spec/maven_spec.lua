@@ -217,3 +217,37 @@ describe('dependency:tree parsing', function()
     assert.are.same({ '2.0', '3.0' }, conflicts[1].versions)
   end)
 end)
+
+describe('Maven Central ranking', function()
+  local function top(results, words)
+    central.rank(results, words)
+    return results[1].g .. ':' .. results[1].a
+  end
+
+  it('ranks test artifacts and plugin repackages last', function()
+    assert.equal(
+      'org.projectlombok:lombok',
+      top({
+        { g = 'name.remal.gradle-plugins.lombok', a = 'lombok', v = '3.2.0' },
+        { g = 'org.projectlombok', a = 'lombok', v = '1.18.48' },
+      }, { 'lombok' })
+    )
+    assert.equal(
+      'org.springdoc:springdoc-openapi-starter-webmvc-ui',
+      top({
+        { g = 'org.springdoc', a = 'springdoc-openapi-actuator-webmvc-tests', v = '3.0.0' },
+        { g = 'org.springdoc', a = 'springdoc-openapi-starter-webmvc-ui', v = '3.2.1' },
+      }, { 'springdoc', 'webmvc' })
+    )
+  end)
+
+  it("prefers the project's own group over forks", function()
+    assert.equal(
+      'org.jsoup:jsoup',
+      top({
+        { g = 'com.github.hazendaz.jsoup', a = 'jsoup', v = '1.15.1' },
+        { g = 'org.jsoup', a = 'jsoup', v = '1.24.1' },
+      }, { 'jsoup' })
+    )
+  end)
+end)
