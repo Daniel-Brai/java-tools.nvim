@@ -78,7 +78,7 @@ local function package_for(m, ent, kind)
 
   if kind == 'repository' then
     for _, r in ipairs(m.repositories) do
-      if r.file.package then
+      if r.file.package and util.exists(r.path) then
         return r.file.package
       end
     end
@@ -88,8 +88,10 @@ local function package_for(m, ent, kind)
   for _, list in pairs(m.types) do
     for _, t in ipairs(list) do
       local pkg = t.file.package or ''
+      local named = pkg:match('%.' .. kind .. '$') or pkg:match('%.' .. kind .. 's$')
 
-      if pkg:match('%.' .. kind .. '$') or pkg:match('%.' .. kind .. 's$') then
+      -- A file deleted a moment ago can still be in the index.
+      if named and util.exists(t.path) then
         return pkg
       end
     end

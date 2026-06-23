@@ -816,6 +816,15 @@ end
 function M.model(root)
   local idx = M.get(root)
 
+  -- Files added or deleted outside Neovim show up within a few seconds of use. The
+  -- refresh only compares mtimes and runs in slices, so it costs nothing visible.
+  local now = vim.uv.now()
+
+  if idx.built and not idx.building and now - (idx.checked or 0) > 5000 then
+    idx.checked = now
+    build(idx)
+  end
+
   if not idx.model or idx.model_gen ~= idx.generation then
     idx.model = compute(idx)
     idx.model_gen = idx.generation
