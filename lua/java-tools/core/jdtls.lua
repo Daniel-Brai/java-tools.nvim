@@ -512,6 +512,7 @@ function M.enable()
   end
 
   M.enabled = true
+  M.watch_saves()
 
   -- jdtls asks the client which extra bundles to reload. Ours are fixed at start.
   vim.lsp.commands['_java.reloadBundles.command'] = function()
@@ -678,6 +679,66 @@ function M.execute(command, arguments, cb, buf)
       util.error(command .. ': ' .. (err.message or vim.inspect(err)))
     end
   end, buf)
+end
+
+---Tells jdtls about saved files it isn't attached to, like migrations and
+---application.properties, so they reach target/classes before the next run.
+---
+---Neovim's own file watching would start one inotify process per pattern jdtls asks
+---for, which can hit the system's inotify limit. One notification per save can't.
+function M.watch_saves()
+  local existed = {} ---@type table<integer, boolean>
+  local group = vim.api.nvim_create_augroup('java-tools.jdtls.saves', { clear = true })
+
+  vim.api.nvim_create_autocmd('BufWritePre', {
+    group = group,
+    callback = function(args)
+      existed[args.buf] = util.exists(vim.api.nvim_buf_get_name(args.buf))
+    end,
+  })
+
+  vim.api.nvim_create_autocmd('BufWritePost', {
+    group = group,
+    callback = function(args)
+      local path = vim.api.nvim_buf_get_name(args.buf)
+
+      if path == '' or vim.lsp.get_clients({ bufnr = args.buf, name = M.NAME })[1] then
+        return
+      end
+
+      for _, c in ipairs(vim.lsp.get_clients { name = M.NAME }) do
+        if c.root_dir and vim.startswith(path, c.root_dir .. '/') then
+          -- 1 is Created, 2 is Changed.
+          local change = { uri = vim.uri_from_fname(path), type = existed[args.buf] and 2 or 1 }
+          c:notify('workspace/didChangeWatchedFiles', { changes = { change } })
+        end
+      end
+
+      existed[args.buf] = nil
+    end,
+  })
+end
+
+---Builds the workspace incrementally, so a launch uses current classes and resources.
+---Must run inside |java-tools.async| `run`.
+---@param client vim.lsp.Client
+---@return boolean ok false only when the build failed outright
+function M.build(client)
+  local async = require('java-tools.core.async')
+  local err, status = async.request(client, 'java/buildWorkspace', false, M.client_buf(client))
+
+  if err then
+    util.warn('Build failed: ' .. (err.message or ''))
+    return true
+  end
+
+  -- 0 is FAILED. 2 means compile errors elsewhere, which shouldn't stop a launch.
+  if status == 0 then
+    util.error('The build failed. Fix the errors first.')
+    return false
+  end
+
+  return true
 end
 
 ---Applies a workspace edit from jdtls.

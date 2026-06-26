@@ -222,8 +222,12 @@ function M.diagnostics(ctx)
 
   if file then
     s = s or schema(ctx.root)
-    local dialect = require('java-tools.tools.flyway.schema').dialect(ctx.root)
-    local found = require('java-tools.tools.jpa.inspect').file(m, file, { schema = s, dialect = dialect })
+    local flyway_schema = require('java-tools.tools.flyway.schema')
+    local found = require('java-tools.tools.jpa.inspect').file(m, file, {
+      schema = s,
+      dialect = flyway_schema.dialect(ctx.root),
+      dialects = flyway_schema.dialects(ctx.root),
+    })
     vim.list_extend(out, lsputil.diagnostics(ctx.lines, found, 'jpa'))
   end
 
@@ -476,14 +480,15 @@ end
 
 ---@param ctx java-tools.server.Ctx
 ---@return lsp.CodeAction[]|nil
-function M.code_actions(ctx)
+function M.code_actions(ctx, range)
   if ctx.filetype ~= 'java' or not enabled(ctx) then
     return nil
   end
 
   local m = model(ctx)
   local file = index().file(ctx.path)
-  local actions = {}
+  local dialects = require('java-tools.tools.flyway.schema').dialects(ctx.root)
+  local actions = require('java-tools.tools.jpa.fixes').reserved_columns(ctx, m, range, dialects)
 
   for _, t in ipairs(file and file.all_types or {}) do
     local ent = m.entities[t.name]

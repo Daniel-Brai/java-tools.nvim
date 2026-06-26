@@ -965,6 +965,25 @@ function M.dialect(root)
   return found
 end
 
+---Every database the project runs against: the main one, plus the embedded database
+---that @DataJpaTest swaps in when H2, HSQLDB or Derby is on the classpath.
+---@param root string
+---@return string[]
+function M.dialects(root)
+  local main = M.dialect(root)
+  local list = { main }
+  local text = require('java-tools.core.project').get(root).text:lower()
+
+  local embedded = (text:find('com.h2database', 1, true) or text:find('<artifactid>h2</artifactid>', 1, true)) and 'h2'
+    or (text:find('hsqldb', 1, true) and 'hsqldb')
+
+  if embedded and embedded ~= main then
+    table.insert(list, embedded)
+  end
+
+  return list
+end
+
 ---Folders that hold the project's Flyway migrations.
 ---@param root string
 ---@return string[]

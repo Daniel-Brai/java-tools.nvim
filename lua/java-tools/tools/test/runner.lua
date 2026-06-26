@@ -588,6 +588,12 @@ function M.start(spec, client)
     return
   end
 
+  -- Tests run from target/classes, so changed sources and resources must be built first.
+  if not jdtls.build(client) then
+    run.finished = true
+    return
+  end
+
   local args = launch_args(client, spec.items, spec.level, spec.buf)
 
   if not args then

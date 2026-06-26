@@ -358,6 +358,17 @@ function M.create_table(tbl, dialect)
     lines[#lines + 1] = ''
   end
 
+  local reserved = require('java-tools.sql.reserved')
+
+  for _, c in ipairs(tbl.columns) do
+    if #reserved.rejected_by(c.name, { dialect }) > 0 then
+      lines[#lines + 1] = ('-- %s is a reserved word in %s. Rename or quote it in the entity, or this fails.'):format(
+        c.name,
+        reserved.NAMES[dialect] or dialect
+      )
+    end
+  end
+
   lines[#lines + 1] = ('CREATE TABLE %s ('):format(tbl.name)
   local items = {}
   local pk = {}

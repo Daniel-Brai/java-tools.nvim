@@ -185,3 +185,18 @@ describe('entity inspections', function()
     assert.is_true(codes['jpa.lombok'])
   end)
 end)
+
+describe('reserved column names', function()
+  local reserved = require('java-tools.sql.reserved')
+
+  it('flags a name only on the databases that reject it', function()
+    assert.same({ 'H2' }, reserved.rejected_by('year', { 'postgresql', 'h2' }))
+    assert.same({}, reserved.rejected_by('year', { 'postgresql' }))
+    assert.same({ 'PostgreSQL', 'H2' }, reserved.rejected_by('user', { 'postgresql', 'h2' }))
+  end)
+
+  it('leaves quoted names and ordinary words alone', function()
+    assert.same({}, reserved.rejected_by('"year"', { 'h2' }))
+    assert.same({}, reserved.rejected_by('title', { 'h2', 'postgresql', 'mysql', 'oracle', 'sqlserver' }))
+  end)
+end)

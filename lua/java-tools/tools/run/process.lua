@@ -317,26 +317,6 @@ function M.show(app)
   vim.cmd('wincmd p')
 end
 
----Builds the workspace first when the config asks for it. Must run inside async.run.
----@param client vim.lsp.Client
----@return boolean ok
-local function build_first(client)
-  local err, status = async.request(client, 'java/buildWorkspace', false, jdtls.client_buf(client))
-
-  -- 1 is SUCCEED; 2 (with errors) still runs, like IntelliJ asking is too slow here.
-  if err then
-    util.warn('Build failed: ' .. (err.message or ''))
-    return true
-  end
-
-  if status == 0 then
-    util.error('The build failed. Fix the errors or turn off "build before launch".')
-    return false
-  end
-
-  return true
-end
-
 ---Starts a config. Must run inside async.run.
 ---@param cfg java-tools.run.Config
 ---@param root string
@@ -369,7 +349,7 @@ function M.start(cfg, root, opts)
   if cfg.runner == 'build' or not client then
     cmd = M.build_command(cfg, root)
   else
-    if cfg.build_before ~= false and not build_first(client) then
+    if cfg.build_before ~= false and not jdtls.build(client) then
       return
     end
 

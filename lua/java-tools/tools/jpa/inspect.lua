@@ -14,6 +14,7 @@
 ---  - with migrations: tables and columns the schema does not have
 ---@brief ]]
 
+local reserved = require('java-tools.sql.reserved')
 local scanner = require('java-tools.java.scanner')
 
 local M = {}
@@ -34,7 +35,7 @@ end
 ---Diagnostics for the entities declared in one file.
 ---@param model java-tools.index.Model
 ---@param file java-tools.java.File
----@param opts { schema?: java-tools.sql.Schema, dialect?: string, lombok?: boolean }
+---@param opts { schema?: java-tools.sql.Schema, dialect?: string, dialects?: string[], lombok?: boolean }
 ---@return { row: integer, col: integer, end_col: integer, severity: integer, message: string, code?: string }[]
 function M.file(model, file, opts)
   local d = {}
@@ -294,6 +295,26 @@ function M.file(model, file, opts)
                 WARN,
                 'ORDINAL enums break when constants are reordered. Use EnumType.STRING.',
                 'jpa.ordinal'
+              )
+            end
+          end
+
+          -- A column named like a reserved word breaks every query on that database.
+          if attr.column and attr.kind ~= 'transient' and opts.dialects then
+            local rejected = reserved.rejected_by(attr.column, opts.dialects)
+
+            if #rejected > 0 then
+              push(
+                d,
+                f.row,
+                f.col,
+                #f.name,
+                ERROR,
+                ("Column '%s' is a reserved word in %s, so queries on it fail. Rename the column or quote it."):format(
+                  attr.column,
+                  table.concat(rejected, ' and ')
+                ),
+                'jpa.reserved-column'
               )
             end
           end
