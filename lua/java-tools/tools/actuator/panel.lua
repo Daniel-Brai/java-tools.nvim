@@ -68,8 +68,26 @@ local function draw(lines, hls)
     head[2] = 'filter: ' .. state.filter
   end
 
+  -- The panel is often narrow, so a long hint wraps instead of running off the edge.
+  local error_rows = {}
+
   if state.last_error then
-    table.insert(head, state.last_error)
+    local panel_win = vim.fn.bufwinid(state.buf)
+    local width = math.max(30, (panel_win ~= -1 and vim.api.nvim_win_get_width(panel_win) or 80) - 2)
+    local line = ''
+
+    for word in state.last_error:gmatch('%S+') do
+      if line ~= '' and #line + 1 + #word > width then
+        table.insert(head, line)
+        table.insert(error_rows, #head - 1)
+        line = word
+      else
+        line = line == '' and word or (line .. ' ' .. word)
+      end
+    end
+
+    table.insert(head, line)
+    table.insert(error_rows, #head - 1)
   end
 
   local all = vim.list_extend(head, lines)
@@ -80,8 +98,8 @@ local function draw(lines, hls)
   vim.api.nvim_buf_clear_namespace(state.buf, ns, 0, -1)
   vim.api.nvim_buf_set_extmark(state.buf, ns, 0, 0, { end_col = #all[1], hl_group = 'Title' })
 
-  if state.last_error then
-    vim.api.nvim_buf_set_extmark(state.buf, ns, 2, 0, { end_col = #all[3], hl_group = 'DiagnosticError' })
+  for _, row in ipairs(error_rows) do
+    vim.api.nvim_buf_set_extmark(state.buf, ns, row, 0, { end_col = #all[row + 1], hl_group = 'DiagnosticError' })
   end
 
   for _, h in ipairs(hls or {}) do
@@ -201,7 +219,7 @@ local function render_metrics()
         )
       elseif r and r.code == 404 and m.key == 'heap_used' then
         state.last_error =
-          'No metrics endpoint. Expose it: management.endpoints.web.exposure.include=health,info,metrics,env,beans,mappings,loggers'
+          'Metrics are not exposed over HTTP. Add management.endpoints.web.exposure.include=* to application.properties, then restart the app.'
       end
     end
 

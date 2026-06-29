@@ -46,6 +46,8 @@ function M.terminal(cmd, cwd, title)
   vim.keymap.set('n', 'q', '<cmd>close<cr>', { buffer = buf, nowait = true })
   vim.cmd('normal! G')
   vim.cmd('wincmd p')
+  -- A TermOpen autocmd may have started insert mode. The code window must not keep it.
+  vim.cmd.stopinsert()
 end
 
 ---The compose file of a project, existing or the one to create.

@@ -315,6 +315,8 @@ function M.show(app)
   vim.api.nvim_win_set_height(0, math.max(10, math.floor(vim.o.lines * 0.3)))
   vim.cmd('normal! G')
   vim.cmd('wincmd p')
+  -- A TermOpen autocmd may have started insert mode. The code window must not keep it.
+  vim.cmd.stopinsert()
 end
 
 ---Starts a config. Must run inside async.run.
