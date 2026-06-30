@@ -55,6 +55,17 @@ vim.api.nvim_create_autocmd('BufReadCmd', {
   end,
 })
 
+-- Starting a project happens before any Java buffer exists, so these two keys are
+-- global. They only run a command, so nothing loads until they're pressed.
+local keymaps = vim.g.java_tools and type(vim.g.java_tools) == 'table' and vim.g.java_tools.keymaps
+
+if keymaps ~= false then
+  local prefix = type(keymaps) == 'table' and keymaps.prefix or '<leader>j'
+
+  vim.keymap.set('n', prefix .. 'nn', '<cmd>Java initializr new<cr>', { desc = 'Java: New Spring Boot project' })
+  vim.keymap.set('n', prefix .. 'nN', '<cmd>Java new project<cr>', { desc = 'Java: New project' })
+end
+
 vim.api.nvim_create_user_command('Java', function(opts)
   require('java-tools.core.commands').run(opts)
 end, {
