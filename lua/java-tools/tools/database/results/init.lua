@@ -28,6 +28,7 @@ local ns = vim.api.nvim_create_namespace('java-tools.database.results')
 ---@field buf integer
 ---@field root string
 ---@field src java-tools.db.Source
+---@field cancelled? boolean The user cancelled the running query.
 ---@field sql string
 ---@field columns { name: string, type: string, table?: string, column?: string }[]
 ---@field pages any[][][]
@@ -157,6 +158,11 @@ local function set_summary(st, res)
     table.insert(parts, res.ms .. ' ms')
   end
 
+  -- Some databases end a cancelled call normally (MySQL's SLEEP returns 1), so say it.
+  if res and res.cancelled then
+    table.insert(parts, 'cancelled')
+  end
+
   table.insert(parts, st.src.name)
 
   if next(st.changed) then
@@ -199,339 +205,11 @@ local function value(st, r, c)
   return rows(st)[r][c]
 end
 
-local function yank(text, what)
-  vim.fn.setreg('"', text)
-  pcall(vim.fn.setreg, '+', text)
-  util.notify('Yanked ' .. what)
-end
-
----The table a result comes from, when every column names the same one.
----@param st java-tools.db.Results
----@return string|nil
-local function source_table(st)
-  local name
-
-  for _, c in ipairs(st.columns or {}) do
-    local t = c.table ~= '' and c.table or nil
-
-    if not t or (name and t:lower() ~= name:lower()) then
-      return nil
-    end
-
-    name = t
-  end
-
-  if not name then
-    -- Fall back to the FROM of a simple query.
-    name = st.sql:match('^%s*[Ss][Ee][Ll][Ee][Cc][Tt].-%s[Ff][Rr][Oo][Mm]%s+([%w_."`]+)')
-  end
-
-  return name and name:gsub('["`]', '') or nil
-end
-
----Applies edited cells as UPDATE statements after showing them.
----@param st java-tools.db.Results
-local function save(st)
-  if not next(st.changed) then
-    return
-  end
-
-  local tbl = source_table(st)
-
-  if not tbl then
-    util.warn('Edits only work on results of a single table')
-    return
-  end
-
-  local info = jdbc.connected(st.root, st.src.id)
-  local scope = require('java-tools.tools.database.catalog').scope(info or {})
-  local bare = tbl:match('([^.]+)$')
-
-  jdbc.meta(st.root, st.src, 'keys', vim.tbl_extend('force', scope, { table = bare }), function(res)
-    local pk = {}
-
-    for _, k in ipairs(res.ok and res.primary or {}) do
-      table.insert(pk, tostring(k.column_name))
-    end
-
-    -- Some databases store unquoted names in upper or lower case.
-    if #pk == 0 then
-      jdbc.meta(st.root, st.src, 'keys', vim.tbl_extend('force', scope, { table = bare:upper() }), function(r2)
-        for _, k in ipairs(r2.ok and r2.primary or {}) do
-          table.insert(pk, tostring(k.column_name))
-        end
-
-        M.confirm_updates(st, tbl, pk)
-      end)
-    else
-      M.confirm_updates(st, tbl, pk)
-    end
-  end)
-end
-
----@param st java-tools.db.Results
----@param tbl string
----@param pk string[]
-function M.confirm_updates(st, tbl, pk)
-  local all = {}
-
-  for _, p in ipairs(st.pages) do
-    vim.list_extend(all, p)
-  end
-
-  local stmts, err = grid.updates(tbl, st.columns, all, st.changed, pk)
-
-  if not stmts then
-    util.error(err --[[@as string]])
-    return
-  end
-
-  local preview = vim.tbl_map(function(s)
-    return s .. ';'
-  end, stmts)
-
-  -- The statements show in a float while the choice is open.
-  local _, preview_win = vim.lsp.util.open_floating_preview(preview, 'sql', {
-    border = 'rounded',
-    title = ' These statements will run ',
-    max_width = math.floor(vim.o.columns * 0.9),
-    focus_id = 'java-tools-db-updates',
-  })
-
-  vim.ui.select({ 'Run ' .. #stmts .. ' UPDATE statement(s)', 'Cancel' }, {
-    prompt = 'Save edits to ' .. tbl,
-  }, function(choice)
-    pcall(vim.api.nvim_win_close, preview_win, true)
-
-    if not choice or choice == 'Cancel' then
-      return
-    end
-
-    local i = 0
-    local failed
-
-    local function step()
-      i = i + 1
-
-      if i > #stmts then
-        if not failed then
-          st.changed = {}
-          util.notify(('Updated %d row(s)'):format(#stmts))
-
-          if st.rerun then
-            st.rerun()
-          end
-        end
-
-        return
-      end
-
-      jdbc.query(st.root, st.src, stmts[i], 1, function(res)
-        if not res.ok then
-          failed = true
-          util.error(('UPDATE failed: %s\n%s'):format(res.error, stmts[i]))
-          return
-        end
-
-        step()
-      end)
-    end
-
-    step()
-  end)
-end
-
----@param st java-tools.db.Results
-local function show_cell(st)
-  local r, c = cell_at_cursor(st)
-
-  if not r then
-    return
-  end
-
-  local v = value(st, r, c)
-  local text = (v == vim.NIL or v == nil) and 'NULL' or tostring(v)
-
-  -- JSON values read better pretty-printed.
-  if text:match('^%s*[{%[]') then
-    local ok, decoded = pcall(vim.json.decode, text)
-
-    if ok then
-      local pok, pretty = pcall(vim.json.encode, decoded, { indent = '  ' })
-      text = pok and pretty or text
-    end
-  end
-
-  local lines = vim.split(text, '\n', { plain = true })
-  local col = st.columns[c]
-  vim.lsp.util.open_floating_preview(lines, text:match('^%s*[{%[]') and 'json' or 'text', {
-    border = 'rounded',
-    title = (' %s %s '):format(col.name, col.type or ''),
-    max_width = math.floor(vim.o.columns * 0.8),
-    max_height = math.floor(vim.o.lines * 0.6),
-    focus_id = 'java-tools-db-cell',
-  })
-end
-
-local HELP = {
-  ']p [p   next / previous page',
-  '<CR> K  whole value of the cell',
-  'yc      yank cell',
-  'yr      yank row as CSV',
-  'yj      yank row as JSON',
-  'yi      yank row as INSERT',
-  'ya yA   yank page as CSV / JSON',
-  'e       edit cell (\\N is NULL)',
-  'u       undo the edit of a cell',
-  ':w      save edits as UPDATEs',
-  'R       run again',
-  '<C-c>   cancel the running query',
-  'q       close',
-}
-
----@param st java-tools.db.Results
-local function keymaps(st)
-  local buf = st.buf
-
-  local function map(lhs, fn, desc)
-    vim.keymap.set('n', lhs, fn, { buffer = buf, nowait = true, desc = desc })
-  end
-
-  map(']p', function()
-    M.next_page(st)
-  end, 'Next page')
-  map('[p', function()
-    if st.page > 1 then
-      st.page = st.page - 1
-      set_summary(st)
-      render(st)
-    end
-  end, 'Previous page')
-  map('<CR>', function()
-    show_cell(st)
-  end, 'Show cell')
-  map('K', function()
-    show_cell(st)
-  end, 'Show cell')
-  map('<2-LeftMouse>', function()
-    show_cell(st)
-  end, 'Show cell')
-
-  map('yc', function()
-    local r, c = cell_at_cursor(st)
-
-    if r then
-      local v = value(st, r, c)
-      yank((v == vim.NIL or v == nil) and '' or tostring(v), 'cell')
-    end
-  end, 'Yank cell')
-
-  local function row_values()
-    local r = cell_at_cursor(st)
-
-    if not r then
-      return nil
-    end
-
-    local row = {}
-
-    for c = 1, #st.columns do
-      row[c] = value(st, r, c)
-    end
-
-    return row
-  end
-
-  map('yr', function()
-    local row = row_values()
-
-    if row then
-      yank(grid.csv(st.columns, { row }, false), 'row as CSV')
-    end
-  end, 'Yank row as CSV')
-  map('yj', function()
-    local row = row_values()
-
-    if row then
-      yank(grid.json(st.columns, { row }), 'row as JSON')
-    end
-  end, 'Yank row as JSON')
-  map('yi', function()
-    local row = row_values()
-
-    if row then
-      yank(grid.inserts(source_table(st) or 'table_name', st.columns, { row }), 'row as INSERT')
-    end
-  end, 'Yank row as INSERT')
-  map('ya', function()
-    yank(grid.csv(st.columns, rows(st)), #rows(st) .. ' rows as CSV')
-  end, 'Yank page as CSV')
-  map('yA', function()
-    yank(grid.json(st.columns, rows(st)), #rows(st) .. ' rows as JSON')
-  end, 'Yank page as JSON')
-
-  map('e', function()
-    local r, c = cell_at_cursor(st)
-
-    if not r then
-      return
-    end
-
-    local v = value(st, r, c)
-    local current = (v == vim.NIL or v == nil) and '\\N' or tostring(v)
-
-    vim.ui.input({ prompt = st.columns[c].name .. ' = ', default = current }, function(input)
-      if input == nil then
-        return
-      end
-
-      local key = ((st.page - 1) * st.max + r) .. ':' .. c
-      local new = input == '\\N' and vim.NIL or input
-      local orig = rows(st)[r][c]
-
-      if new == orig or (new ~= vim.NIL and tostring(orig) == new) then
-        st.changed[key] = nil
-      else
-        st.changed[key] = new
-      end
-
-      set_summary(st)
-      render(st)
-    end)
-  end, 'Edit cell')
-
-  map('u', function()
-    local r, c = cell_at_cursor(st)
-
-    if r then
-      st.changed[((st.page - 1) * st.max + r) .. ':' .. c] = nil
-      set_summary(st)
-      render(st)
-    end
-  end, 'Undo cell edit')
-
-  map('R', function()
-    if st.rerun then
-      st.rerun()
-    end
-  end, 'Run again')
-  map('<C-c>', function()
-    if st.running then
-      jdbc.cancel(st.root, st.running)
-    end
-  end, 'Cancel query')
-  map('q', '<cmd>close<cr>', 'Close')
-  map('?', function()
-    vim.lsp.util.open_floating_preview(HELP, 'text', { border = 'rounded', title = ' Results ' })
-  end, 'Help')
-
-  vim.api.nvim_create_autocmd('BufWriteCmd', {
-    buffer = buf,
-    callback = function()
-      save(st)
-    end,
-  })
-end
+M.rows = rows
+M.render = render
+M.set_summary = set_summary
+M.cell_at_cursor = cell_at_cursor
+M.value = value
 
 ---The results buffer of a console, created and shown below it when needed.
 ---@param console_buf integer
@@ -565,7 +243,7 @@ function M.for_console(console_buf, root, src)
     }
     by_buf[buf] = st
     vim.b[console_buf].java_tools_db_results = buf
-    keymaps(st)
+    require('java-tools.tools.database.results.keys').attach(st)
 
     vim.api.nvim_create_autocmd('BufWipeout', {
       buffer = buf,
@@ -600,6 +278,7 @@ end
 ---@param id integer|nil
 function M.running(st, sql, id)
   st.running = id
+  st.cancelled = false
   st.summary = ('⏳ running on %s… <C-c> cancels'):format(st.src.name)
   st.sql = sql
   render(st)
@@ -651,6 +330,7 @@ function M.show(st, sql, res)
   end
 
   set_summary(st, {
+    cancelled = st.cancelled,
     ms = res.ms,
     counts = has_count and (counts .. ' row(s) affected') or (not last and 'done' or nil),
   })

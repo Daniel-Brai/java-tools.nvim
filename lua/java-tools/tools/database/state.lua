@@ -7,6 +7,7 @@
 ---@brief ]]
 
 local sources = require('java-tools.tools.database.sources')
+local ui = require('java-tools.core.ui')
 local util = require('java-tools.core.util')
 
 local M = {}
@@ -182,7 +183,7 @@ function M.add(root, cb)
     end
 
     if kind == 'Redis' then
-      vim.ui.input({ prompt = 'Redis URL: ', default = 'redis://localhost:6379/0' }, function(url)
+      ui.prompt({ prompt = 'Redis URL: ', default = 'redis://localhost:6379/0' }, function(url)
         local r = url and sources.parse_redis_url(url)
 
         if not r then
@@ -203,15 +204,15 @@ function M.add(root, cb)
       return
     end
 
-    vim.ui.input({ prompt = 'JDBC URL: ', default = 'jdbc:postgresql://localhost:5432/' }, function(url)
+    ui.prompt({ prompt = 'JDBC URL: ', default = 'jdbc:postgresql://localhost:5432/' }, function(url)
       if not url or url == '' then
         return
       end
 
-      vim.ui.input({ prompt = 'User: ' }, function(user)
-        vim.ui.input({ prompt = 'Password: ' }, function(password)
+      ui.prompt({ prompt = 'User: ' }, function(user)
+        ui.prompt({ prompt = 'Password: ' }, function(password)
           local d = sources.driver_for(url)
-          vim.ui.input({
+          ui.prompt({
             prompt = 'Name: ',
             default = (d and d.name or 'JDBC') .. ' ' .. sources.short_name(url),
           }, function(name)

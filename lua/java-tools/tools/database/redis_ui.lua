@@ -19,6 +19,7 @@
 
 local redis = require('java-tools.tools.database.redis')
 local resp = require('java-tools.tools.database.resp')
+local ui = require('java-tools.core.ui')
 local util = require('java-tools.core.util')
 
 local M = {}
@@ -293,7 +294,7 @@ function M.open(root, src)
     map('<CR>', show, 'Show value')
     map('<2-LeftMouse>', show, 'Show value')
     map('/', function()
-      vim.ui.input({ prompt = 'Pattern: ', default = b.pattern }, function(p)
+      ui.prompt({ prompt = 'Pattern: ', default = b.pattern }, function(p)
         if p and p ~= '' then
           b.pattern = p
           reload(b)
@@ -325,7 +326,7 @@ function M.open(root, src)
         return
       end
 
-      vim.ui.input({ prompt = 'Rename to: ', default = k.name }, function(new)
+      ui.prompt({ prompt = 'Rename to: ', default = k.name }, function(new)
         if new and new ~= '' and new ~= k.name then
           redis.call(src, { 'RENAMENX', k.name, new }, function(r)
             if r == 0 then
@@ -346,7 +347,7 @@ function M.open(root, src)
         return
       end
 
-      vim.ui.input({ prompt = 'TTL in seconds (-1 for none): ', default = tostring(k.ttl or -1) }, function(v)
+      ui.prompt({ prompt = 'TTL in seconds (-1 for none): ', default = tostring(k.ttl or -1) }, function(v)
         local n = tonumber(v)
 
         if not n then

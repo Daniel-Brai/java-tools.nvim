@@ -78,12 +78,18 @@ function M.parse_report(xml)
 
     if fail_attrs then
       r.status = 'failed'
-      local msg = fail_attrs:match('message="([^"]*)"')
+      local msg = unxml(fail_attrs:match('message="([^"]*)"') or '')
       local typ = fail_attrs:match('type="([^"]*)"')
-      r.message = unxml((typ and (typ .. ': ') or '') .. (msg or ''))
+
+      -- Gradle's message already starts with the exception type, surefire's doesn't.
+      if typ and not vim.startswith(msg, typ) then
+        msg = typ .. (msg ~= '' and (': ' .. msg) or '')
+      end
+
+      r.message = msg
       r.trace =
         vim.split(unxml((fail_body or ''):gsub('^<!%[CDATA%[', ''):gsub('%]%]>$', '')), '\n', { trimempty = true })
-      r.expected, r.actual = (msg and unxml(msg) or ''):match('expected: <(.-)> but was: <(.-)>')
+      r.expected, r.actual = msg:match('expected: <(.-)> but was: <(.-)>')
     elseif tc.body:find('<skipped') then
       r.status = 'skipped'
     end

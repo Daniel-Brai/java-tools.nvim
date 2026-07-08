@@ -66,6 +66,12 @@ M.actions = {
       require('java-tools.tools.test.runner').run('class', { coverage = true })
     end,
   },
+  ['coverage-report'] = {
+    desc = 'Coverage per file in the quickfix list, least covered first',
+    impl = function()
+      require('java-tools.tools.test.coverage').report()
+    end,
+  },
   ['coverage-clear'] = {
     desc = 'Hide coverage signs',
     impl = function()
@@ -116,6 +122,7 @@ M.keys = {
   { 'tD', 'debug-class' },
   { 'tv', 'coverage' },
   { 'tV', 'coverage-clear' },
+  { 'tC', 'coverage-report' },
   { 'tr', 'results' },
   { 'to', 'output' },
   { 'ts', 'stop' },

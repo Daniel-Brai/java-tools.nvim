@@ -125,8 +125,11 @@ public class JavaToolsDb {
           if (req.get("driver") != null) {
             try { Class.forName(String.valueOf(req.get("driver"))); } catch (ClassNotFoundException ignored) {}
           }
+          String url = String.valueOf(req.get("url"));
+          // Oracle cancels through an out-of-band break that NAT and Docker ports drop. In-band always works.
+          if (url.startsWith("jdbc:oracle:")) p.putIfAbsent("oracle.net.disableOob", "true");
           DriverManager.setLoginTimeout(10);
-          Connection c = DriverManager.getConnection(String.valueOf(req.get("url")), p);
+          Connection c = DriverManager.getConnection(url, p);
           conns.put(conn, c);
           DatabaseMetaData md = c.getMetaData();
           Map<String, Object> info = new LinkedHashMap<>();
@@ -310,6 +313,14 @@ public class JavaToolsDb {
         if (b.length > 64) sb.append("...(").append(b.length).append(" bytes)");
         return sb.toString();
       }
+      // One look for date-times on every database: 2026-01-15 10:01:01, fractions only when there are some.
+      if (o.getClass().getName().startsWith("oracle.sql.TIMESTAMP")) {
+        Timestamp t = rs.getTimestamp(i);
+        if (t != null) o = t;
+      }
+      if (o instanceof Timestamp t) return t.toLocalDateTime().toString().replace('T', ' ');
+      if (o instanceof java.time.LocalDateTime t) return t.toString().replace('T', ' ');
+      if (o instanceof java.time.OffsetDateTime t) return t.toString().replace('T', ' ');
       if (o instanceof Clob c) return c.getSubString(1, (int) Math.min(c.length(), 100_000));
       if (o instanceof Blob b) return "<blob " + b.length() + " bytes>";
       if (o instanceof Boolean || o instanceof Integer || o instanceof Long || o instanceof Short) return o;

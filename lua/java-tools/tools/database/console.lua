@@ -54,6 +54,21 @@ local function remember_root(root)
   end
 end
 
+---Starts the in-process server so the console gets table and column completion.
+---Consoles live outside the project, so nothing else would start it for them.
+local function enable_server(buf)
+  require('java-tools.core.server').enable()
+
+  -- A console opened before the server was enabled missed its FileType event.
+  if buf and vim.api.nvim_buf_is_valid(buf) and #vim.lsp.get_clients { bufnr = buf, name = 'java-tools' } == 0 then
+    vim.schedule(function()
+      if vim.api.nvim_buf_is_valid(buf) then
+        vim.api.nvim_exec_autocmds('FileType', { buffer = buf, modeline = false, group = 'nvim.lsp.enable' })
+      end
+    end)
+  end
+end
+
 ---Sets up a console buffer opened from disk, in a later session for example.
 ---@param buf integer
 function M.attach(buf)
@@ -68,6 +83,7 @@ function M.attach(buf)
   if root and state.find(root, id) then
     vim.b[buf].java_tools_db = { root = root, id = id }
     M.keymaps(buf)
+    enable_server(buf)
   end
 end
 
@@ -143,6 +159,7 @@ function M.open(root, src)
   local buf = vim.api.nvim_get_current_buf()
   vim.b[buf].java_tools_db = { root = root, id = src.id }
   M.keymaps(buf)
+  enable_server(buf)
 
   M.connect(root, src, function() end)
 end
@@ -181,6 +198,8 @@ function M.run_text(buf, text)
     local i = 0
     local total_ms = 0
     local ddl = false
+    -- Rows changed by the statements before the last, so a batch reports its total.
+    local earlier = 0
 
     local function step()
       i = i + 1
@@ -201,6 +220,10 @@ function M.run_text(buf, text)
         if not res.ok or i == #stmts then
           if res.ok and #stmts > 1 then
             res.ms = total_ms
+
+            if earlier > 0 then
+              table.insert(res.results, 1, { count = earlier })
+            end
           end
 
           if not res.ok and #stmts > 1 then
@@ -214,6 +237,12 @@ function M.run_text(buf, text)
           end
 
           return
+        end
+
+        for _, r in ipairs(res.results or {}) do
+          if type(r.count) == 'number' and r.count > 0 then
+            earlier = earlier + r.count
+          end
         end
 
         step()
@@ -270,6 +299,7 @@ function M.cancel(buf)
   local st = key and results.get(key) or results.get(buf)
 
   if st and st.running then
+    st.cancelled = true
     jdbc.cancel(st.root, st.running)
     util.notify('Cancelling…')
   end

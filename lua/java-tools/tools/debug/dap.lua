@@ -7,6 +7,7 @@
 
 local config = require('java-tools.config.internal')
 local jdtls = require('java-tools.core.jdtls')
+local ui = require('java-tools.core.ui')
 local util = require('java-tools.core.util')
 
 local M = {}
@@ -132,7 +133,7 @@ function M.register()
 
   M.registered = true
 
-  dap.adapters.java = function(callback, cfg)
+  dap.adapters.java = function(callback)
     local client = jdtls.client()
 
     if not client then
@@ -148,7 +149,6 @@ function M.register()
 
       callback { type = 'server', host = '127.0.0.1', port = port, enrich_config = M.enrich }
     end)
-    local _ = cfg
   end
 
   dap.configurations.java = dap.configurations.java or {}
@@ -177,7 +177,9 @@ function M.register()
 
         if session and session.config and session.config.type == 'java' then
           -- jdtls compiles on save; give it a moment before pushing classes.
-          vim.defer_fn(M.hotswap, 800)
+          vim.defer_fn(function()
+            M.hotswap(true)
+          end, 800)
         end
       end,
     })
@@ -226,7 +228,7 @@ function M.attach(host, port)
     return
   end
 
-  vim.ui.input({ prompt = 'Attach to host:port ', default = '127.0.0.1:5005' }, function(input)
+  ui.prompt({ prompt = 'Attach to host:port ', default = '127.0.0.1:5005' }, function(input)
     if input and input ~= '' then
       local h, p = input:match('^(.-):(%d+)$')
       go(h or '127.0.0.1', p or input)
@@ -235,13 +237,40 @@ function M.attach(host, port)
 end
 
 ---Pushes changed classes into the debugged JVM.
-function M.hotswap()
+---
+---Unsaved Java buffers are written first, since jdtls compiles on save and the JVM
+---can only get what was compiled. With hot swap on save, the save itself does the swap.
+---@param after_save? boolean Called after the save already waited for the build.
+function M.hotswap(after_save)
   local ok, dap = pcall(require, 'dap')
   local session = ok and dap.session()
 
   if not session then
     util.warn('No debug session')
     return
+  end
+
+  if not after_save then
+    local wrote = false
+
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].modified and vim.bo[buf].filetype == 'java' then
+        vim.api.nvim_buf_call(buf, function()
+          vim.cmd('silent write')
+        end)
+        wrote = true
+      end
+    end
+
+    if wrote then
+      if config.tool('debug').hotswap == false then
+        vim.defer_fn(function()
+          M.hotswap(true)
+        end, 800)
+      end
+
+      return
+    end
   end
 
   session:request('redefineClasses', nil, function(err, res)

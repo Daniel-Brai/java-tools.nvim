@@ -13,6 +13,7 @@
 ---database whose driver is missing restarts the helper with it added.
 ---@brief ]]
 
+local ui = require('java-tools.core.ui')
 local util = require('java-tools.core.util')
 
 local M = {}
@@ -324,7 +325,7 @@ function M.connect(root, src, cb)
               and src.saved
               and (auth:find('password') or auth:find('authentication') or auth:find('access denied'))
             then
-              vim.ui.input({ prompt = 'Password for ' .. src.name .. ': ' }, function(typed)
+              ui.prompt({ prompt = 'Password for ' .. src.name .. ': ' }, function(typed)
                 if typed then
                   session_passwords[src.id] = typed
                   go(typed)

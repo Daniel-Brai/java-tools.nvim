@@ -257,10 +257,21 @@ function M.json(columns, rows)
   return vim.json.encode(#list == 1 and list[1] or list)
 end
 
----A SQL literal for a value.
+---The SQL dialect of a database, from the product name the driver reports.
+---Only SQL Server writes literals differently.
+---@param product string|nil
+---@return 'mssql'|nil
+function M.dialect(product)
+  if product and product:find('SQL Server', 1, true) then
+    return 'mssql'
+  end
+end
+
+---A SQL literal for a value. SQL Server gets N'' strings, so unicode survives, and 1/0 booleans.
 ---@param v any
+---@param dialect? 'mssql'
 ---@return string
-function M.literal(v)
+function M.literal(v, dialect)
   if v == nil or v == vim.NIL then
     return 'NULL'
   end
@@ -270,18 +281,25 @@ function M.literal(v)
   end
 
   if type(v) == 'boolean' then
+    if dialect == 'mssql' then
+      return v and '1' or '0'
+    end
+
     return v and 'TRUE' or 'FALSE'
   end
 
-  return "'" .. tostring(v):gsub("'", "''") .. "'"
+  local quoted = "'" .. tostring(v):gsub("'", "''") .. "'"
+
+  return dialect == 'mssql' and ('N' .. quoted) or quoted
 end
 
 ---INSERT statements for rows.
 ---@param table_name string
 ---@param columns { name: string }[]
 ---@param rows any[][]
+---@param dialect? 'mssql'
 ---@return string
-function M.inserts(table_name, columns, rows)
+function M.inserts(table_name, columns, rows, dialect)
   local names = table.concat(
     vim.tbl_map(function(c)
       return c.name
@@ -294,7 +312,7 @@ function M.inserts(table_name, columns, rows)
     local vals = {}
 
     for c = 1, #columns do
-      vals[c] = M.literal(row[c])
+      vals[c] = M.literal(row[c], dialect)
     end
 
     table.insert(out, ('INSERT INTO %s (%s) VALUES (%s);'):format(table_name, names, table.concat(vals, ', ')))
@@ -309,8 +327,9 @@ end
 ---@param rows any[][]
 ---@param changed table<string, any> `row:col` to new value
 ---@param pk string[] primary key column names
+---@param dialect? 'mssql'
 ---@return string[]|nil statements, string|nil err
-function M.updates(table_name, columns, rows, changed, pk)
+function M.updates(table_name, columns, rows, changed, pk, dialect)
   if #pk == 0 then
     return nil, table_name .. ' has no primary key, so edited rows cannot be found again'
   end
@@ -343,7 +362,10 @@ function M.updates(table_name, columns, rows, changed, pk)
       local col = columns[c]
       table.insert(
         sets,
-        ('%s = %s'):format(col.column ~= nil and col.column ~= '' and col.column or col.name, M.literal(by_row[r][c]))
+        ('%s = %s'):format(
+          col.column ~= nil and col.column ~= '' and col.column or col.name,
+          M.literal(by_row[r][c], dialect)
+        )
       )
     end
 
@@ -354,7 +376,7 @@ function M.updates(table_name, columns, rows, changed, pk)
         return nil, 'The result does not include the primary key column ' .. k
       end
 
-      table.insert(where, ('%s = %s'):format(k, M.literal(rows[r][c])))
+      table.insert(where, ('%s = %s'):format(k, M.literal(rows[r][c], dialect)))
     end
 
     table.insert(
