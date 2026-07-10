@@ -479,7 +479,7 @@ function M.open(meta, opts)
     end
   end, 'Toggle dependency')
   map('/', function()
-    require('java-tools.core.ui').prompt({ prompt = 'Filter dependencies: ', default = s.filter }, function(v)
+    require('java-tools.core.ui').prompt({ prompt = 'Filter dependencies: ' }, function(v)
       if v then
         s.filter = v
         render(s)
