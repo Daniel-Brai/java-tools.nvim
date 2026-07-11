@@ -327,7 +327,9 @@ local function start(d)
         local ok, res = pcall(fn, params or {})
 
         if ok then
-          callback(nil, res)
+          -- Over a real pipe JSON null decodes to nil, and Neovim's handlers expect
+          -- that. vim.NIL would reach them as a table to index and crash hover.
+          callback(nil, res ~= vim.NIL and res or nil)
         else
           callback({ code = -32603, message = tostring(res) }, nil)
         end
@@ -387,5 +389,8 @@ function M.enable()
   -- Enabling also attaches to buffers that are already open.
   vim.lsp.enable(M.NAME)
 end
+
+---The transport, for specs.
+M._start = start
 
 return M

@@ -154,3 +154,26 @@ describe('util.plural', function()
     assert.equal('days', util.plural('day'))
   end)
 end)
+
+describe('the in-process server', function()
+  it('answers an empty hover with nil, like a real server sends null', function()
+    local server = require('java-tools.core.server')
+    local d = { notification = function() end, on_exit = function() end }
+    local rpc = server._start(d)
+    local got, done = 'unset', false
+
+    rpc.request(
+      'textDocument/hover',
+      { textDocument = { uri = 'file:///nowhere.java' }, position = { line = 0, character = 0 } },
+      function(err, result)
+        assert.is_nil(err)
+        got, done = result, true
+      end
+    )
+
+    vim.wait(1000, function()
+      return done
+    end)
+    assert.is_nil(got)
+  end)
+end)
