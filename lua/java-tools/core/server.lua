@@ -18,6 +18,9 @@ local M = {}
 
 M.NAME = 'java-tools'
 
+-- How long hover waits for providers that ask other servers.
+local HOVER_WAIT = 1500
+
 ---@class java-tools.server.Ctx
 ---@field buf integer
 ---@field path string
@@ -195,23 +198,61 @@ local methods = {
       return vim.NIL
     end
 
-    local parts = {}
+    -- A provider answers with markdown, or with a function that calls back with it
+    -- later, like one that asks another server first. The reply waits for all of
+    -- them, never longer than HOVER_WAIT.
+    return {
+      later = function(reply)
+        local parts = {}
+        local pending = 0
+        local sent = false
 
-    for _, p in ipairs(providers()) do
-      if p.provider.hover and applies(p.provider, ctx.filetype) then
-        local ok, md = pcall(p.provider.hover, ctx)
+        local function finish()
+          if sent then
+            return
+          end
 
-        if ok and md and md ~= '' then
-          table.insert(parts, md)
+          sent = true
+          local text = {}
+
+          for _, part in ipairs(parts) do
+            if part and part ~= '' then
+              table.insert(text, part)
+            end
+          end
+
+          reply(#text > 0 and { contents = { kind = 'markdown', value = table.concat(text, '\n\n---\n\n') } } or nil)
         end
-      end
-    end
 
-    if #parts == 0 then
-      return vim.NIL
-    end
+        for _, p in ipairs(providers()) do
+          if p.provider.hover and applies(p.provider, ctx.filetype) then
+            local ok, md = pcall(p.provider.hover, ctx)
+            local slot = #parts + 1
+            parts[slot] = false
 
-    return { contents = { kind = 'markdown', value = table.concat(parts, '\n\n---\n\n') } }
+            if ok and type(md) == 'function' then
+              pending = pending + 1
+              pcall(md, function(value)
+                parts[slot] = value or false
+                pending = pending - 1
+
+                if pending == 0 then
+                  finish()
+                end
+              end)
+            elseif ok then
+              parts[slot] = md or false
+            end
+          end
+        end
+
+        if pending == 0 then
+          finish()
+        else
+          vim.defer_fn(finish, HOVER_WAIT)
+        end
+      end,
+    }
   end,
 
   ['textDocument/definition'] = function(params)
@@ -326,7 +367,11 @@ local function start(d)
 
         local ok, res = pcall(fn, params or {})
 
-        if ok then
+        if ok and type(res) == 'table' and res.later then
+          res.later(function(value)
+            callback(nil, value)
+          end)
+        elseif ok then
           -- Over a real pipe JSON null decodes to nil, and Neovim's handlers expect
           -- that. vim.NIL would reach them as a table to index and crash hover.
           callback(nil, res ~= vim.NIL and res or nil)

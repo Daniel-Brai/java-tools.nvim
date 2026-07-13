@@ -12,7 +12,7 @@
   </p>
   <p>
     <strong>
-      Java, Spring Boot, JPA, Maven and Gradle in <a href="https://neovim.io/">Neovim</a>, the way IntelliJ Ultimate does them
+      Java, Spring Boot, JPA, Maven and Gradle in <a href="https://neovim.io/">Neovim</a>
     </strong>
   </p>
   <p>☕</p>

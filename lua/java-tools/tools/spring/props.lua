@@ -112,6 +112,23 @@ function M.completion(ctx)
   return items
 end
 
+---Your own property at the cursor, when the key belongs to a @ConfigurationProperties class.
+---@param ctx java-tools.server.Ctx
+---@return { type: string }|nil
+function M.own(ctx)
+  if not applies(ctx) then
+    return nil
+  end
+
+  local key = key_at(ctx)
+
+  for _, k in ipairs(key and keys(ctx.root) or {}) do
+    if k.key == key then
+      return { type = k.field.type }
+    end
+  end
+end
+
 ---@param ctx java-tools.server.Ctx
 ---@return string|nil
 function M.hover(ctx)

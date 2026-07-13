@@ -217,7 +217,18 @@ M.server = {
   end,
   hover = function(ctx)
     if ctx.filetype ~= 'java' then
-      return props().hover(ctx)
+      local text = props().hover(ctx)
+      local values = require('java-tools.tools.spring.values').hover(ctx, props().own(ctx))
+
+      if not values then
+        return text
+      end
+
+      return function(done)
+        values(function(list)
+          done(text and list and (text .. '\n\n' .. list) or text or list)
+        end)
+      end
     end
 
     -- Annotation docs, for any Java project.

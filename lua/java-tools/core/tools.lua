@@ -42,7 +42,7 @@ local M = {}
 ---@field filetypes? string[] Filetypes where the provider runs.
 ---@field completion? fun(ctx: java-tools.server.Ctx): lsp.CompletionItem[]|nil
 ---@field trigger_characters? string[]
----@field hover? fun(ctx: java-tools.server.Ctx): string|nil Markdown.
+---@field hover? fun(ctx: java-tools.server.Ctx): string|nil|fun(done: fun(markdown: string|nil)) Markdown, or a function that calls back with it.
 ---@field definition? fun(ctx: java-tools.server.Ctx): lsp.Location[]|nil
 ---@field references? fun(ctx: java-tools.server.Ctx): lsp.Location[]|nil
 ---@field code_actions? fun(ctx: java-tools.server.Ctx, range: lsp.Range): lsp.CodeAction[]|nil
