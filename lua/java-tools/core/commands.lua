@@ -395,6 +395,7 @@ M.GROUPS = {
   f = 'Format',
   g = 'Generate',
   h = 'Thymeleaf',
+  i = 'Imports',
   k = 'JDK',
   l = 'Lombok',
   L = 'Logging',
