@@ -48,9 +48,11 @@ local TYPES = {
 local function fields(s)
   local list = {
     { key = 'type', label = 'Project' },
+    { key = 'language', label = 'Language' },
     { key = 'bootVersion', label = 'Spring Boot' },
     { key = 'javaVersion', label = 'Java' },
     { key = 'packaging', label = 'Packaging' },
+    { key = 'configurationFileFormat', label = 'Config' },
     { key = 'groupId', label = 'Group' },
     { key = 'artifactId', label = 'Artifact' },
     { key = 'name', label = 'Name' },
@@ -71,6 +73,14 @@ end
 ---@return string
 local function show_value(s, key)
   local v = s.req[key] or ''
+
+  if key == 'language' then
+    return ({ java = 'Java', kotlin = 'Kotlin', groovy = 'Groovy' })[v ~= '' and v or 'java']
+  elseif key == 'configurationFileFormat' then
+    return v == 'yaml' and 'application.yaml' or 'application.properties'
+  elseif key == 'javaVersion' and v ~= '' and not require('java-tools.core.runtimes').jdk(tonumber(v)) then
+    return v .. '  (not installed, offered after generating)'
+  end
 
   if key == 'type' then
     for _, t in ipairs(TYPES) do
@@ -326,7 +336,11 @@ local function edit_field(s, key)
 
       done()
     end)
-  elseif key == 'bootVersion' or key == 'javaVersion' or key == 'packaging' then
+  elseif key == 'configurationFileFormat' then
+    choose({ 'properties', 'yaml' }, function(v)
+      return v == 'yaml' and 'application.yaml' or 'application.properties'
+    end)
+  elseif key == 'bootVersion' or key == 'javaVersion' or key == 'packaging' or key == 'language' then
     local values = s.meta[key].values
     choose(values, function(v)
       return v.name .. (v.id == s.meta[key].default and '  (default)' or '')

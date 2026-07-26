@@ -20,6 +20,30 @@ local M = {
   desc = 'Spring Initializr: new Spring Boot projects and starters, in Neovim',
 }
 
+---Offers to install the project's Java when no JDK of that version is on the machine,
+---then restarts jdtls so the project builds with it.
+---@param major integer|nil
+local function offer_jdk(major)
+  if not major or require('java-tools.core.runtimes').jdk(major) then
+    return
+  end
+
+  local choices = { 'Install Java ' .. major .. ' now', 'Not now' }
+
+  vim.ui.select(choices, { prompt = ('Java %d is not installed'):format(major) }, function(choice)
+    if choice ~= choices[1] then
+      return
+    end
+
+    require('java-tools.tools.jdk.impl').install(major, function(ok)
+      if ok then
+        require('java-tools.core.runtimes').clear()
+        require('java-tools.core.jdtls').restart()
+      end
+    end)
+  end)
+end
+
 ---Downloads and unpacks a project, then opens it.
 ---@param state java-tools.initializr.State
 local function generate(state)
@@ -72,6 +96,7 @@ local function generate(state)
             end
 
             require('java-tools.tools.new').open_project(dest)
+            offer_jdk(tonumber(req.javaVersion))
           end)
         end)
       end, { output = zip })

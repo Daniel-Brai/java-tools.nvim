@@ -127,13 +127,16 @@ end
 ---@field packageName string
 ---@field version string
 ---@field dependencies string[]
+---@field language? string java, kotlin or groovy
+---@field configurationFileFormat? string properties or yaml
 
 ---@param req java-tools.initializr.Request
 ---@return table<string, string>
 local function params(req)
   return {
     type = req.type,
-    language = 'java',
+    language = req.language or 'java',
+    configurationFileFormat = req.configurationFileFormat or 'properties',
     bootVersion = req.bootVersion,
     javaVersion = req.javaVersion,
     packaging = req.packaging,
