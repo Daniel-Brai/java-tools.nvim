@@ -200,3 +200,55 @@ describe('reserved column names', function()
     assert.same({}, reserved.rejected_by('title', { 'h2', 'postgresql', 'mysql', 'oracle', 'sqlserver' }))
   end)
 end)
+
+describe('queries by context', function()
+  local queries = require('java-tools.tools.jpa.queries')
+
+  local function kinds(text, opts)
+    return vim.tbl_map(function(q)
+      return q.kind .. (q.native and ':sql' or ':jpql') .. '=' .. q.text
+    end, queries.find(text, opts))
+  end
+
+  it('leaves alone calls that only look like JDBC', function()
+    assert.same({}, kinds('class A { void m() { repo.query("select 1"); list.update(sql); } }'))
+    assert.same({}, kinds('class A { JdbcTemplate jdbc; void m() { jdbc.query(SQL, mapper); } }'))
+  end)
+
+  it('reads SQL from JdbcTemplate, NamedParameterJdbcTemplate and JdbcClient', function()
+    local text = table.concat({
+      'class A {',
+      '  private final JdbcTemplate db;',
+      '  void m(NamedParameterJdbcTemplate named) {',
+      '    db.query("select * from book", mapper);',
+      '    named.update("update book set title = :t", params);',
+      '    jdbcClient.sql("select count(*) from book").query(Long.class);',
+      '  }',
+      '}',
+    }, '\n')
+
+    assert.same({
+      'jdbc:sql=select * from book',
+      'jdbc:sql=update book set title = :t',
+      'jdbc:sql=select count(*) from book',
+    }, kinds(text))
+  end)
+
+  it('reads each @Sql statement as its own SQL', function()
+    assert.same(
+      { 'Sql:sql=delete from book', 'Sql:sql=insert into book(id) values (1)' },
+      kinds('@Sql(statements = { "delete from book", "insert into book(id) values (1)" }) class T {}')
+    )
+  end)
+
+  it('reads @Query as SQL in Spring Data JDBC and as JPQL with JPA', function()
+    local text = '@Query("select * from book") List<Book> all();'
+
+    assert.same({ 'Query:sql=select * from book' }, kinds(text, { query_is_sql = true }))
+    assert.same({ 'Query:jpql=select * from book' }, kinds(text))
+  end)
+
+  it('takes the name given to createNamedQuery', function()
+    assert.same({ 'named-ref:jpql=Book.byTitle' }, kinds('em.createNamedQuery("Book.byTitle", Book.class)'))
+  end)
+end)

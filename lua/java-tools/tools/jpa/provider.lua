@@ -31,9 +31,31 @@ local function schema(root)
   return ok and s or nil
 end
 
+---JPQL needs JPA. SQL in JDBC calls and Spring Data JDBC needs only JDBC.
 ---@param ctx java-tools.server.Ctx
 local function enabled(ctx)
-  return project.get(ctx.root).uses.jpa == true
+  local uses = project.get(ctx.root).uses
+  return uses.jpa == true or uses.jdbc == true
+end
+
+---How to read the strings of a buffer: in Spring Data JDBC projects @Query holds SQL.
+---@param ctx java-tools.server.Ctx
+---@return java-tools.jpa.FindOpts
+local function find_opts(ctx)
+  local p = project.get(ctx.root)
+  return { query_is_sql = not p.uses.jpa and p.text:find('data-jdbc', 1, true) ~= nil }
+end
+
+---The query under the cursor, with the line starts of the buffer.
+---@param ctx java-tools.server.Ctx
+local function query_at(ctx)
+  local queries = require('java-tools.tools.jpa.queries')
+  local opts = find_opts(ctx)
+  local _, starts = queries.of_buffer(ctx.buf, opts)
+  local pos = lsputil.cursor_offset(ctx, starts)
+  local q, off = queries.at(ctx.buf, pos, opts)
+
+  return q, off, starts, pos
 end
 
 ---The repository a buffer declares and its entity.
@@ -56,10 +78,24 @@ function M.completion(ctx)
   end
 
   local queries = require('java-tools.tools.jpa.queries')
-  local _, starts = queries.of_buffer(ctx.buf)
-  local pos = lsputil.cursor_offset(ctx, starts)
-  local q, off = queries.at(ctx.buf, pos)
+  local q, off, starts, pos = query_at(ctx)
   local m = model(ctx)
+
+  if q and q.kind == 'named-ref' then
+    local range = lsputil.range(starts, ctx.lines, queries.to_buffer(q, 1), queries.to_buffer(q, #q.text + 1))
+    local out = {}
+
+    for name, nq in pairs(require('java-tools.tools.jpa.named').all(m)) do
+      out[#out + 1] = lsputil.item({
+        label = name,
+        kind = vim.lsp.protocol.CompletionItemKind.Constant,
+        detail = nq.native and 'native query' or 'JPQL',
+        doc = '```sql\n' .. nq.query .. '\n```',
+      }, range)
+    end
+
+    return out
+  end
 
   if q then
     local items, word_start
@@ -149,11 +185,21 @@ function M.diagnostics(ctx)
   local m = model(ctx)
   local queries = require('java-tools.tools.jpa.queries')
   local jpql = require('java-tools.tools.jpa.jpql')
-  local list, starts = queries.of_buffer(ctx.buf)
+  local list, starts = queries.of_buffer(ctx.buf, find_opts(ctx))
+  local named = require('java-tools.tools.jpa.named').all(m)
   local s = nil
 
   for _, q in ipairs(list) do
-    if not q.native and not q.strings[1].dynamic then
+    if q.kind == 'named-ref' then
+      if not named[q.text] then
+        out[#out + 1] = {
+          range = lsputil.range(starts, ctx.lines, queries.to_buffer(q, 1), queries.to_buffer(q, #q.text + 1)),
+          severity = 1,
+          message = ("No @NamedQuery called '%s'"):format(q.text),
+          source = 'jpql',
+        }
+      end
+    elseif not q.native then
       local a = jpql.analyze(m, q.text)
 
       for _, d in ipairs(a.diagnostics) do
@@ -202,7 +248,10 @@ function M.diagnostics(ctx)
     local scanner = require('java-tools.java.scanner')
 
     for _, meth in ipairs(repo.type.methods) do
-      if not scanner.find(meth.annotations, 'Query') and not scanner.find(meth.annotations, 'NativeQuery') then
+      local declared = scanner.find(meth.annotations, 'Query') or scanner.find(meth.annotations, 'NativeQuery')
+
+      -- A method named after a @NamedQuery runs that query, so its name isn't parsed.
+      if not declared and not require('java-tools.tools.jpa.named').for_method(m, ent, meth.name) then
         local r = derived.check(m, ent, meth.name)
 
         for _, p in ipairs(r and r.problems or {}) do
@@ -326,11 +375,14 @@ function M.hover(ctx)
   end
 
   local m = model(ctx)
-  local queries = require('java-tools.tools.jpa.queries')
   local jpql = require('java-tools.tools.jpa.jpql')
-  local _, starts = queries.of_buffer(ctx.buf)
-  local pos = lsputil.cursor_offset(ctx, starts)
-  local q, off = queries.at(ctx.buf, pos)
+  local named = require('java-tools.tools.jpa.named')
+  local q, off = query_at(ctx)
+
+  if q and q.kind == 'named-ref' then
+    local nq = named.all(m)[q.text]
+    return nq and ('**%s** on `%s`\n\n```sql\n%s\n```'):format(nq.name, nq.entity, nq.query) or nil
+  end
 
   if q and not q.native then
     local def = jpql.definition(m, q.text, off)
@@ -362,6 +414,12 @@ function M.hover(ctx)
   local repo, ent = repo_of(m, ctx.path)
 
   if repo and ent and word:match('^%l') then
+    local nq = named.for_method(m, ent, word)
+
+    if nq then
+      return ('Runs named query **%s**\n\n```sql\n%s\n```'):format(nq.name, nq.query)
+    end
+
     local r = require('java-tools.tools.jpa.derived').check(m, ent, word)
 
     if r and r.ok then
@@ -413,9 +471,25 @@ function M.definition(ctx)
 
   local m = model(ctx)
   local queries = require('java-tools.tools.jpa.queries')
-  local _, starts = queries.of_buffer(ctx.buf)
-  local pos = lsputil.cursor_offset(ctx, starts)
-  local q, off = queries.at(ctx.buf, pos)
+  local named = require('java-tools.tools.jpa.named')
+  local q, off, starts = query_at(ctx)
+
+  if q and q.kind == 'named-ref' then
+    local nq = named.all(m)[q.text]
+    return nq and { lsputil.location(nq.path, nq.row, nq.col) } or nil
+  end
+
+  -- A repository method named after a @NamedQuery jumps to it.
+  if not q then
+    local repo, ent = repo_of(m, ctx.path)
+    local word = ctx.line:sub(1, ctx.col + 1):match('([%w_]+)$')
+    word = word and (word .. (ctx.line:sub(ctx.col + 2):match('^([%w_]*)') or ''))
+    local nq = repo and ent and word and named.for_method(m, ent, word)
+
+    if nq then
+      return { lsputil.location(nq.path, nq.row, nq.col) }
+    end
+  end
 
   if q and not q.native then
     local def = require('java-tools.tools.jpa.jpql').definition(m, q.text, off)
