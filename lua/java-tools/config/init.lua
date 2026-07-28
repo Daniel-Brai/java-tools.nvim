@@ -58,6 +58,7 @@ vim.g.java_tools = vim.g.java_tools
 ---@field root_markers? string[] Files that mark a project root, most specific first.
 ---@field workspace_dir? string Where jdtls keeps its per-project data. Default stdpath('cache')/java-tools/workspaces.
 ---@field lombok? boolean Load Lombok into jdtls. Default true.
+---@field build? 'maven'|'gradle' Which build jdtls imports when a project has both. By default the one with a wrapper, Maven on a tie.
 
 ---@class java-tools.keymaps.Opts
 ---@field prefix? string Leader for every tool key. Default `<leader>j`.

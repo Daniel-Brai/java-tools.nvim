@@ -276,6 +276,25 @@ function M.settings(root)
     telemetry = { enabled = false },
   }
 
+  -- A project with both a pom.xml and a Gradle build (spring-petclinic has both) gets
+  -- one import, not two that fight. The build with a wrapper wins, Maven on a tie.
+  -- `jdtls.build` in the config picks it by hand.
+  local both = util.exists(vim.fs.joinpath(root, 'pom.xml'))
+    and (util.exists(vim.fs.joinpath(root, 'build.gradle')) or util.exists(vim.fs.joinpath(root, 'build.gradle.kts')))
+
+  if both then
+    local build = config.jdtls.build
+
+    if not build then
+      local mvnw = util.exists(vim.fs.joinpath(root, 'mvnw'))
+      local gradlew = util.exists(vim.fs.joinpath(root, 'gradlew'))
+      build = (gradlew and not mvnw) and 'gradle' or 'maven'
+    end
+
+    java.import.maven.enabled = build == 'maven'
+    java.import.gradle.enabled = build == 'gradle'
+  end
+
   require('java-tools.core.tools').each('settings', function(_, fn)
     fn(java, root)
   end)

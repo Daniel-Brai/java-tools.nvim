@@ -37,6 +37,7 @@ function M.validate(cfg)
     { 'jdtls.root_markers', cfg.jdtls and cfg.jdtls.root_markers, 'table' },
     { 'jdtls.workspace_dir', cfg.jdtls and cfg.jdtls.workspace_dir, 'string' },
     { 'jdtls.lombok', cfg.jdtls and cfg.jdtls.lombok, 'boolean' },
+    { 'jdtls.build', cfg.jdtls and cfg.jdtls.build, 'string', true },
     { 'keymaps', cfg.keymaps, { 'table', 'boolean' } },
     { 'tools', cfg.tools, 'table' },
   }
