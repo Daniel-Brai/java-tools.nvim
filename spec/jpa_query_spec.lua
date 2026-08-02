@@ -17,10 +17,10 @@ local function model(sources)
   vim.fn.writefile({ '<project><artifactId>spring-boot-starter-data-jpa</artifactId></project>' }, root .. '/pom.xml')
   index.wait(root)
 
-  return index.model(root)
+  return index.model(root), root
 end
 
-local m = model {
+local m, m_root = model {
   User = {
     'package app;',
     '@Entity @Table(name = "users")',
@@ -246,6 +246,28 @@ describe('queries by context', function()
 
     assert.same({ 'Query:sql=select * from book' }, kinds(text, { query_is_sql = true }))
     assert.same({ 'Query:jpql=select * from book' }, kinds(text))
+  end)
+
+  it('leaves completion inside :#{...} to SpEL', function()
+    local provider = require('java-tools.tools.jpa.provider')
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_buf_set_name(buf, m_root .. '/src/main/java/app/R.java')
+    local line = '  @Query("select r from Role r where r.name = :#{#na") List<Role> f(String name);'
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { 'interface R {', line, '}' })
+    local ctx = {
+      buf = buf,
+      filetype = 'java',
+      lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false),
+      text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), '\n'),
+      root = m_root,
+      row = 1,
+      col = line:find('#na', 1, true) + 2,
+      position = { line = 1, character = line:find('#na', 1, true) + 2 },
+    }
+    ctx.line = line
+    ctx.before = line:sub(1, ctx.col)
+
+    assert.is_nil(provider.completion(ctx))
   end)
 
   it('takes the name given to createNamedQuery', function()

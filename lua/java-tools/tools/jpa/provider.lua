@@ -100,6 +100,13 @@ function M.completion(ctx)
   if q then
     local items, word_start
 
+    -- A :#{...} or ?#{...} expression belongs to SpEL, which completes it.
+    for _, seg in ipairs(require('java-tools.tools.spring.spel.sites').segments(q.text, 'query')) do
+      if off >= seg.s and (seg.open or off <= seg.e + 1) then
+        return nil
+      end
+    end
+
     if q.native then
       local s = schema(ctx.root)
 

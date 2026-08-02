@@ -184,6 +184,11 @@ describe('SpEL completion', function()
     assert.same({}, at('principal.'))
   end)
 
+  it('offers the root object properties after #root.', function()
+    assert.truthy(vim.list_contains(at('#root.'), 'principal'))
+    assert.same({ 'authentication' }, at('#root.auth'))
+  end)
+
   it('offers variables, beans and root functions by what is typed', function()
     assert.truthy(vim.list_contains(at('#'), 'id'))
     assert.truthy(vim.list_contains(at('#'), 'p0'))

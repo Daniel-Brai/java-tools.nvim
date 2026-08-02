@@ -188,6 +188,13 @@ function M.complete(site, off, seg, model, root)
     return out, off - #type_prefix
   end
 
+  -- #root is the context's root object, so it has the properties offered bare.
+  local root_prop = expr:match('#root%s*%??%.%s*([%w_]*)$')
+
+  if root_prop then
+    return items_from(scope.properties, kinds.Property, root_prop), off - #root_prop
+  end
+
   -- After `.` or `?.` the target's type isn't known here.
   if expr:match('[%.%?]%s*[%w_]*$') and not expr:match('%.%.') then
     return {}, off
