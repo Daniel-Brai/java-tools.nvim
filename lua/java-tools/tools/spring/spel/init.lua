@@ -63,9 +63,9 @@ local function sites_of(ctx, contexts)
 end
 
 ---Server provider functions for a set of contexts, in the shape of
----|java-tools.ServerProvider|: completion, hover and diagnostics.
+---|java-tools.ServerProvider|: completion, hover, diagnostics and code actions.
 ---@param contexts java-tools.spel.Context[]|fun(): java-tools.spel.Context[]
----@return { completion: function, hover: function, diagnostics: function }
+---@return { completion: function, hover: function, diagnostics: function, code_actions: function }
 function M.provider(contexts)
   local lsputil = require('java-tools.java.lsputil')
   local literals = require('java-tools.java.literals')
@@ -125,11 +125,12 @@ function M.provider(contexts)
     return require('java-tools.tools.spring.spel.complete').hover(site, off, seg, model(ctx))
   end
 
-  function provider.diagnostics(ctx)
+  ---Problems of the buffer, with buffer ranges, and an edit for those that have a fix.
+  local function problems(ctx)
     local list = active(ctx, resolve())
 
     if #list == 0 then
-      return nil
+      return {}
     end
 
     local sites, starts = sites_of(ctx, list)
@@ -137,16 +138,55 @@ function M.provider(contexts)
     local m = model(ctx)
     local out = {}
 
+    local function range(site, s, e)
+      local bs = literals.to_buffer(site.strings, math.max(s, 1))
+      local be = literals.to_buffer(site.strings, e + 1)
+      return lsputil.range(starts, ctx.lines, bs, math.max(be, bs + 1))
+    end
+
     for _, site in ipairs(sites) do
       for _, p in ipairs(check.site(site, m)) do
-        local s = literals.to_buffer(site.strings, math.max(p.s, 1))
-        local e = literals.to_buffer(site.strings, p.e + 1)
+        local fix = p.fix
+          and {
+            title = p.fix.title,
+            edit = { range = range(site, p.fix.s, p.fix.e), newText = p.fix.text },
+          }
 
         out[#out + 1] = {
-          range = lsputil.range(starts, ctx.lines, s, math.max(e, s + 1)),
+          range = range(site, p.s, p.e),
           severity = p.severity,
           message = p.message,
           source = site.context.source or 'spel',
+          fix = fix,
+        }
+      end
+    end
+
+    return out
+  end
+
+  function provider.diagnostics(ctx)
+    local out = {}
+
+    for _, p in ipairs(problems(ctx)) do
+      out[#out + 1] = { range = p.range, severity = p.severity, message = p.message, source = p.source }
+    end
+
+    return #out > 0 and out or nil
+  end
+
+  function provider.code_actions(ctx, range)
+    local uri = vim.uri_from_fname(ctx.path)
+    local out = {}
+
+    for _, p in ipairs(problems(ctx)) do
+      if p.fix and lsputil.overlaps(p.range, range) then
+        out[#out + 1] = {
+          title = p.fix.title,
+          kind = 'quickfix',
+          isPreferred = true,
+          diagnostics = { { range = p.range, severity = p.severity, message = p.message, source = p.source } },
+          edit = { changes = { [uri] = { p.fix.edit } } },
         }
       end
     end
@@ -180,6 +220,13 @@ end
 ---@param ctx java-tools.server.Ctx
 function M.diagnostics(ctx)
   return get().diagnostics(ctx)
+end
+
+---Quick fixes for the built-in contexts. Shaped like a server provider's `code_actions`.
+---@param ctx java-tools.server.Ctx
+---@param range lsp.Range
+function M.code_actions(ctx, range)
+  return get().code_actions(ctx, range)
 end
 
 return M

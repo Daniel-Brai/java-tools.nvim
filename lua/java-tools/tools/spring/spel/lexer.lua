@@ -17,6 +17,7 @@ local M = {}
 ---@field s integer 1-based offset of the first byte.
 ---@field e integer 1-based offset of the last byte.
 ---@field open? boolean A string or placeholder that never closes.
+---@field w? integer Width of a string's quotes, 2 for an escaped Java quote.
 
 -- Textual operators, which SpEL also accepts in upper case.
 M.KEYWORDS = {
@@ -131,7 +132,7 @@ function M.tokenize(text)
       i = i + 1
     elseif quote then
       local v, e, open = read_string(text, i, quote, width)
-      toks[#toks + 1] = { t = 'str', v = v, s = i, e = e, open = open }
+      toks[#toks + 1] = { t = 'str', v = v, s = i, e = e, open = open, w = width }
       i = e + 1
     elseif text:sub(i, i + 1) == '${' then
       local close = text:find('}', i + 2, true)

@@ -45,7 +45,12 @@ local M = {}
 ---@field applies fun(project: java-tools.Project): boolean Cheap check that the project can use it.
 ---@field scope fun(site: java-tools.spel.Site, model: java-tools.index.Model): java-tools.spel.Scope
 ---@field complete_string? fun(site: java-tools.spel.Site, model: java-tools.index.Model, fn: string|nil, prefix: string): { label: string, doc?: string }[]
----@field check_string? fun(site: java-tools.spel.Site, model: java-tools.index.Model, fn: string|nil, value: string): string|nil
+---@field check_string? fun(site: java-tools.spel.Site, model: java-tools.index.Model, fn: string|nil, value: string): java-tools.spel.StringProblem|nil
+
+---@class java-tools.spel.StringProblem
+---@field message string
+---@field severity? integer Warning by default.
+---@field replace? string Value that fixes it, offered as a quick fix.
 
 ---The end of the `{` block that starts at `open`, past nested braces and quotes.
 local function closing(text, open)

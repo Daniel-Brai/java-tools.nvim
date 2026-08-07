@@ -73,6 +73,20 @@ function M.location(path, row, col)
 end
 
 ---Diagnostics in the shape inspections return, as LSP diagnostics.
+---@param a lsp.Position
+---@param b lsp.Position
+local function before(a, b)
+  return a.line < b.line or (a.line == b.line and a.character < b.character)
+end
+
+---Whether two ranges share a position. A cursor range touching either end counts.
+---@param a lsp.Range
+---@param b lsp.Range
+---@return boolean
+function M.overlaps(a, b)
+  return not before(a['end'], b.start) and not before(b['end'], a.start)
+end
+
 ---@param lines string[]
 ---@param list { row: integer, col: integer, end_col: integer, severity: integer, message: string, code?: string }[]
 ---@param source string

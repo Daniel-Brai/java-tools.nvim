@@ -164,20 +164,34 @@ function M.complete_string(site, _, fn, prefix)
   )
 end
 
----Warns about role strings that won't match what the author meant.
+---Role strings that won't match what the author meant, with the value that would.
 ---@param site java-tools.spel.Site
 ---@param fn string|nil
 ---@param value string
----@return string|nil
+---@return java-tools.spel.StringProblem|nil
 function M.check_string(site, _, fn, value)
-  if not fn and site.ann.name == 'Secured' and not value:match('^ROLE_') then
+  local bare = value:match('^ROLE_(.+)$')
+
+  -- SecurityExpressionRoot skips the prefix when it's already there, so this works,
+  -- but it reads as if the role were called ROLE_X.
+  if fn and ROLE_FUNCTIONS[fn] and bare then
+    return {
+      message = ("%s adds ROLE_ for you, so write the role as '%s'"):format(fn, bare),
+      replace = bare,
+    }
+  end
+
+  if not fn and site.ann.name == 'Secured' and not bare then
     local roles = require('java-tools.tools.security.roles').of(site.root).roles
 
     if vim.list_contains(roles, value) then
-      return ("@Secured compares authorities as written, so this checks '%s', not the role. Use 'ROLE_%s'."):format(
-        value,
-        value
-      )
+      return {
+        message = ("@Secured compares authorities as written, so this checks '%s', not the role. Use 'ROLE_%s'."):format(
+          value,
+          value
+        ),
+        replace = 'ROLE_' .. value,
+      }
     end
   end
 end

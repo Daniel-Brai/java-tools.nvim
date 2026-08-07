@@ -154,6 +154,17 @@ describe('SpEL checks', function()
     )
   end)
 
+  it('offers to drop ROLE_ from hasRole, keeping the quotes as written', function()
+    local text = 'hasRole(\'ROLE_ADMIN\') or hasAnyRole(\\"ROLE_X\\")'
+    local problems = check.site(site(security, 'PreAuthorize', 'value', text), model)
+
+    assert.equal(2, #problems)
+    assert.equal("hasRole adds ROLE_ for you, so write the role as 'ADMIN'", problems[1].message)
+    assert.equal('ROLE_ADMIN', text:sub(problems[1].fix.s, problems[1].fix.e))
+    assert.equal('ROLE_X', text:sub(problems[2].fix.s, problems[2].fix.e))
+    assert.equal('X', problems[2].fix.text)
+  end)
+
   it('lets any variable pass on a class-level annotation', function()
     assert.same({}, check.site(site(security, 'PreAuthorize', 'value', '#anything != null'), model))
   end)

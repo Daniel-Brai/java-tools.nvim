@@ -18,6 +18,22 @@ local ERROR, WARN = 1, 2
 ---@field e integer
 ---@field severity integer
 ---@field message string
+---@field fix? { title: string, s: integer, e: integer, text: string } Replaces s..e (inclusive).
+
+---A problem from the context's check_string, on the content s..e of a string.
+---@param found java-tools.spel.StringProblem
+---@param s integer
+---@param e integer
+---@return java-tools.spel.Problem
+local function string_problem(found, s, e)
+  local p = { s = s, e = e, severity = found.severity or WARN, message = found.message }
+
+  if found.replace then
+    p.fix = { title = ("Change to '%s'"):format(found.replace), s = s, e = e, text = found.replace }
+  end
+
+  return p
+end
 
 ---@param n integer
 ---@param fn java-tools.spel.Function
@@ -121,10 +137,12 @@ function M.expression(site, text, scope, model)
 
   if site.context.check_string then
     for _, arg in ipairs(parsed.strings) do
-      local message = site.context.check_string(site, model, arg.fn, arg.tok.v)
+      local tok = arg.tok
+      local found = site.context.check_string(site, model, arg.fn, tok.v)
 
-      if message then
-        push(arg.tok, WARN, message)
+      -- The fix replaces the content, so the quotes stay as they were written.
+      if found and not tok.open then
+        out[#out + 1] = string_problem(found, tok.s + tok.w, tok.e - tok.w)
       end
     end
   end
@@ -140,10 +158,10 @@ function M.site(site, model)
   local out = {}
 
   if site.mode == 'plain' then
-    local message = site.context.check_string and site.context.check_string(site, model, nil, site.text)
+    local found = site.context.check_string and site.context.check_string(site, model, nil, site.text)
 
-    if message then
-      out[1] = { s = 1, e = #site.text, severity = WARN, message = message }
+    if found then
+      out[1] = string_problem(found, 1, #site.text)
     end
 
     return out
@@ -159,6 +177,11 @@ function M.site(site, model)
     for _, p in ipairs(M.expression(site, seg.text, scope, model)) do
       p.s = p.s + seg.s - 1
       p.e = p.e + seg.s - 1
+
+      if p.fix then
+        p.fix.s = p.fix.s + seg.s - 1
+        p.fix.e = p.fix.e + seg.s - 1
+      end
       out[#out + 1] = p
     end
   end
