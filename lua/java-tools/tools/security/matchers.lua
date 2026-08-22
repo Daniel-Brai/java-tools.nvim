@@ -61,29 +61,6 @@ function M.find(text)
   return out
 end
 
----Paths of the project's request mappings, with a `/**` form of each.
----@param model java-tools.index.Model
----@return string[]
-local function paths(model)
-  local seen = {}
-
-  for _, m in ipairs(model.mappings or {}) do
-    if m.path and m.path ~= '' then
-      seen[m.path] = true
-      local base = m.path:gsub('/{[^}]*}.*$', ''):gsub('/$', '')
-
-      if base ~= '' then
-        seen[base .. '/**'] = true
-      end
-    end
-  end
-
-  local out = vim.tbl_keys(seen)
-  table.sort(out)
-
-  return out
-end
-
 ---Completion inside a matcher string, or nil when the cursor isn't in one.
 ---@param ctx java-tools.server.Ctx
 ---@return lsp.CompletionItem[]|nil
@@ -100,7 +77,9 @@ function M.complete(ctx)
       local model = require('java-tools.java.index').model(ctx.root)
       local out = {}
 
-      for _, path in ipairs(paths(model)) do
+      local paths = require('java-tools.tools.security.paths')
+
+      for _, path in ipairs(paths.of_model(model, paths.prefixes(ctx.root))) do
         if vim.startswith(path, prefix) then
           out[#out + 1] = lsputil.item({ label = path, kind = vim.lsp.protocol.CompletionItemKind.Value }, range)
         end

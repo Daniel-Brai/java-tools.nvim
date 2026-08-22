@@ -9,6 +9,19 @@
 ---
 ---requestMatchers("...") completes the paths of the project's request mappings.
 ---
+---The security configuration is checked, with a quick fix where the change is
+---mechanical:
+---  - a rule a broader one above already matches, and anyRequest() that isn't last
+---  - APIs removed in 6.0 or 7.0: authorizeRequests, antMatchers, mvcMatchers,
+---    regexMatchers, WebSecurityConfigurerAdapter, and(), configurers without a lambda,
+---    @EnableGlobalMethodSecurity
+---  - CSRF turned off where browsers log in with a session cookie
+---  - permitAll on admin pages, the H2 console and actuator endpoints
+---  - hasRole("ROLE_X"), which fails at startup, and hasRole('ROLE_X') in expressions
+---  - matcher paths that no request mapping serves
+---  - method security annotations without @EnableMethodSecurity, or without the
+---    securedEnabled or jsr250Enabled they need
+---
 ---It only wakes up in projects that use Spring Security.
 ---
 ---Actions:
@@ -33,6 +46,9 @@ M.server = {
   end,
   diagnostics = function(ctx)
     return provider().diagnostics(ctx)
+  end,
+  code_actions = function(ctx, range)
+    return provider().code_actions(ctx, range)
   end,
 }
 

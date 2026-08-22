@@ -8,15 +8,11 @@
 ---Cached until the project index changes.
 ---@brief ]]
 
-local util = require('java-tools.core.util')
-
 local M = {}
 
 ---@class java-tools.security.Roles
 ---@field roles string[] Role names without the ROLE_ prefix.
 ---@field authorities string[] Authorities as written, ROLE_ ones included.
-
-local cache = {} ---@type table<string, { generation: integer, value: java-tools.security.Roles }>
 
 -- Calls whose string arguments are roles, and calls whose arguments are authorities.
 local ROLE_CALLS = { hasRole = true, hasAnyRole = true, hasAllRoles = true, roles = true }
@@ -55,33 +51,24 @@ end
 ---@param root string
 ---@return java-tools.security.Roles
 function M.of(root)
-  local idx = require('java-tools.java.index').get(root)
-  local hit = cache[root]
-
-  if hit and hit.generation == idx.generation then
-    return hit.value
-  end
-
-  local roles, authorities = {}, {}
-
-  for path in pairs(idx.files or {}) do
-    local found = M.in_text(util.file_text(path) or '')
+  return require('java-tools.tools.security.project').fold(root, 'roles', function()
+    return { roles = {}, authorities = {} }
+  end, function(acc, text)
+    local found = M.in_text(text)
 
     for _, r in ipairs(found.roles) do
-      roles[r] = true
+      acc.roles[r] = true
     end
 
     for _, a in ipairs(found.authorities) do
-      authorities[a] = true
+      acc.authorities[a] = true
     end
-  end
-
-  local value = { roles = vim.tbl_keys(roles), authorities = vim.tbl_keys(authorities) }
-  table.sort(value.roles)
-  table.sort(value.authorities)
-  cache[root] = { generation = idx.generation, value = value }
-
-  return value
+  end, function(acc)
+    local value = { roles = vim.tbl_keys(acc.roles), authorities = vim.tbl_keys(acc.authorities) }
+    table.sort(value.roles)
+    table.sort(value.authorities)
+    return value
+  end)
 end
 
 return M
