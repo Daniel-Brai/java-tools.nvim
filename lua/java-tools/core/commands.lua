@@ -388,6 +388,7 @@ end
 
 ---Names of the key groups, by the first key after the prefix. which-key shows them.
 M.GROUPS = {
+  A = 'Security',
   b = 'Spring Boot',
   d = 'Debug',
   D = 'Docker',

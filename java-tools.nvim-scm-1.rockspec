@@ -3,7 +3,7 @@ package = 'java-tools.nvim'
 version = 'scm-1'
 
 description = {
-  summary = '☕ IntelliJ-grade Java, Spring Boot, JPA, Maven and Gradle in Neovim. jdtls, Spring Boot LS and our own tools, no setup call.',
+  summary = '☕ A full Java and Spring Boot IDE in Neovim. jdtls, the Spring Boot server and our own tools, with no setup call.',
   license = 'MIT',
   labels = { 'neovim', 'nvim', 'plugin', 'java', 'spring-boot', 'jpa', 'maven', 'gradle', 'jdtls', 'lsp' },
 }

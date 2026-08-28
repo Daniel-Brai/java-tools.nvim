@@ -1,0 +1,44 @@
+# Everyday commands. The Lua tools live in a local rocks tree, .luarocks, which `make deps`
+# fills. Specs and scripts run on Neovim's Lua through nlua.
+
+SHELL := bash
+ROCKS := luarocks --tree .luarocks --lua-version 5.1
+ENV := eval "$$($(ROCKS) path)" &&
+BIN := .luarocks/bin
+
+.PHONY: help deps test integration lint format format-check docs check
+
+help:
+	@echo 'make deps          install busted, nlua and luacheck into .luarocks'
+	@echo 'make test          run the specs'
+	@echo 'make integration   run the specs against a real jdtls (slow, about 1 GB)'
+	@echo 'make lint          luacheck over lua, spec, plugin and scripts'
+	@echo 'make format        format with stylua'
+	@echo 'make format-check  check formatting without changing files'
+	@echo 'make docs          rebuild the tool sections of doc/java-tools.txt'
+	@echo 'make check         lint, format-check and test, like CI'
+
+deps:
+	$(ROCKS) install busted
+	$(ROCKS) install nlua
+	$(ROCKS) install luacheck
+
+test:
+	$(ENV) $(BIN)/busted --lua=$(BIN)/nlua spec </dev/null
+
+integration:
+	$(ENV) JAVA_TOOLS_INTEGRATION=1 $(BIN)/busted --lua=$(BIN)/nlua spec/integration </dev/null
+
+lint:
+	$(ENV) $(BIN)/luacheck lua spec plugin scripts
+
+format:
+	stylua lua spec plugin scripts
+
+format-check:
+	stylua --check lua spec plugin scripts
+
+docs:
+	$(BIN)/nlua scripts/gendoc.lua </dev/null
+
+check: lint format-check test

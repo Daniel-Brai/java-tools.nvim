@@ -6,7 +6,7 @@ url = "https://github.com/Daniel-Brai/$(PACKAGE)/archive/refs/tags/v$(VERSION).z
 dev = "git+https://github.com/Daniel-Brai/$(PACKAGE).git"
 
 [description]
-summary = "☕ IntelliJ-grade Java, Spring Boot, JPA, Maven and Gradle in Neovim. jdtls, Spring Boot LS and our own tools, no setup call."
+summary = "☕ A full Java and Spring Boot IDE in Neovim. jdtls, the Spring Boot server and our own tools, with no setup call."
 labels = [ "neovim", "nvim", "plugin", "java", "spring-boot", "jpa", "maven", "gradle", "jdtls", "lsp" ]
 license = "MIT"
 
