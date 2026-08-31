@@ -1,0 +1,1 @@
+%TESTS  3,fake(com.acme.MathTest)

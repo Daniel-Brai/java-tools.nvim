@@ -21,6 +21,17 @@ local function validate(name, value, validator, optional)
   return 'java-tools: Invalid config: ' .. tostring(err)
 end
 
+---The options of the Maven tool that the audit reads.
+---@param maven table
+---@return string|nil err
+function M.maven(maven)
+  local licenses = maven.licenses
+
+  return validate('tools.maven.audit', maven.audit, 'boolean', true)
+    or validate('tools.maven.licenses', licenses, 'table', true)
+    or validate('tools.maven.licenses.deny', licenses and licenses.deny, 'table', true)
+end
+
 ---@param cfg java-tools.Config
 ---@return string|nil err Nil when the config is valid.
 function M.validate(cfg)
@@ -31,6 +42,7 @@ function M.validate(cfg)
     { 'install.versions', cfg.install and cfg.install.versions, 'table' },
     { 'java', cfg.java, 'string', true },
     { 'runtimes', cfg.runtimes, { 'string', 'table' } },
+    { 'trusted', cfg.trusted, { 'table', 'boolean' }, true },
     { 'jdtls', cfg.jdtls, 'table' },
     { 'jdtls.jvm_args', cfg.jdtls and cfg.jdtls.jvm_args, 'table' },
     { 'jdtls.settings', cfg.jdtls and cfg.jdtls.settings, 'table' },
@@ -58,9 +70,16 @@ function M.validate(cfg)
     return 'java-tools: Invalid config: keymaps: expected a table or false, got true'
   end
 
+  for name, v in pairs(cfg.install.versions) do
+    if not require('java-tools.core.version').safe(v) then
+      return ('java-tools: Invalid config: install.versions.%s: %s is not a version'):format(name, vim.inspect(v))
+    end
+  end
+
   for name, tool in pairs(cfg.tools) do
     local err = validate('tools.' .. name, tool, 'table')
       or validate('tools.' .. name .. '.enabled', tool.enabled, 'boolean', true)
+      or (name == 'maven' and M.maven(tool))
 
     if err then
       return err

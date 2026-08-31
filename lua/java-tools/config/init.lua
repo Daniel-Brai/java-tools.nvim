@@ -36,8 +36,12 @@ vim.g.java_tools = vim.g.java_tools
 
 ---@class java-tools.Opts
 ---@field install? java-tools.install.Opts Where the servers go and which versions.
----@field java? string Java executable that runs the servers. Must be 21 or newer. Found from JAVA_HOME, PATH and the usual JDK folders by default.
----@field runtimes? 'auto'|java-tools.Runtime[] JDKs your projects can build with. `auto` finds them in SDKMAN, /usr/lib/jvm, ~/.jdks and JAVA_HOME.
+---@field java? string Java executable that runs the servers. Must be 21 or newer. Found from JAVA_HOME, PATH and the
+---usual JDK folders by default.
+---@field runtimes? 'auto'|java-tools.Runtime[] JDKs your projects can build with. `auto` finds them in SDKMAN,
+---/usr/lib/jvm, ~/.jdks and JAVA_HOME.
+---@field trusted? string[]|boolean Folders whose projects import their build without asking, like `{ '~/Code' }`.
+---`true` trusts every project. See |java-tools.trust|.
 ---@field jdtls? java-tools.jdtls.Opts
 ---@field keymaps? java-tools.keymaps.Opts|false Buffer keys in Java buffers. `false` sets none.
 ---@field tools? table<string, java-tools.tool.Opts> Options per tool, by folder name. Every tool takes `enabled`.
@@ -45,7 +49,8 @@ vim.g.java_tools = vim.g.java_tools
 ---@class java-tools.install.Opts
 ---@field dir? string Where servers are installed. Default stdpath('data')/java-tools.
 ---@field auto? boolean Install missing servers on the first Java buffer. Default true.
----@field versions? table<string, string> Pin a version per component: jdtls, lombok, java_debug, java_test, spring_boot.
+---@field versions? table<string, string> Pin a version per component: jdtls, lombok, java_debug, java_test,
+---spring_boot.
 
 ---@class java-tools.Runtime
 ---@field name string Like `JavaSE-21`.
@@ -58,11 +63,13 @@ vim.g.java_tools = vim.g.java_tools
 ---@field root_markers? string[] Files that mark a project root, most specific first.
 ---@field workspace_dir? string Where jdtls keeps its per-project data. Default stdpath('cache')/java-tools/workspaces.
 ---@field lombok? boolean Load Lombok into jdtls. Default true.
----@field build? 'maven'|'gradle' Which build jdtls imports when a project has both. By default the one with a wrapper, Maven on a tie.
+---@field build? 'maven'|'gradle' Which build jdtls imports when a project has both. By default the one with a wrapper,
+---Maven on a tie.
 
 ---@class java-tools.keymaps.Opts
 ---@field prefix? string Leader for every tool key. Default `<leader>j`.
----@field [string] string|false Override a key by `tool.action`, like `['test.nearest'] = '<leader>tt'`, or `false` to drop it.
+---@field [string] string|false Override a key by `tool.action`, like `['test.nearest'] = '<leader>tt'`, or `false` to
+---drop it.
 
 ---@class java-tools.tool.Opts
 ---@field enabled? boolean

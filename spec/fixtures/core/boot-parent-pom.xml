@@ -1,0 +1,10 @@
+<project>
+  <parent>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>%s</version>
+  </parent>
+  <properties>%s</properties>
+  <dependencies>
+    <dependency><artifactId>spring-boot-starter</artifactId></dependency>
+  </dependencies>
+</project>

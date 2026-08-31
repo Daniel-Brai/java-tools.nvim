@@ -15,9 +15,8 @@ vim.filetype.add {
     ['.*/src/test/resources/application.*%.properties'] = 'jproperties',
     ['.*/src/main/resources/bootstrap.*%.properties'] = 'jproperties',
     ['.*/META%-INF/additional%-spring%-configuration%-metadata%.json'] = 'json',
-  },
-  filename = {
-    ['libs.versions.toml'] = 'toml',
+    -- Gradle version catalogs, the default libs one and named ones alike.
+    ['.*%.versions%.toml'] = 'toml',
   },
 }
 

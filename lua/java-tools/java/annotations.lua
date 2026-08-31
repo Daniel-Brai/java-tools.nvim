@@ -68,7 +68,10 @@ add('Spring', SPRING, {
     'Picks one bean when several have the same type.',
     'org/springframework/beans/factory/annotation/Qualifier.html',
   },
-  Primary = { 'This bean wins when several have the same type.', 'org/springframework/context/annotation/Primary.html' },
+  Primary = {
+    'This bean wins when several have the same type.',
+    'org/springframework/context/annotation/Primary.html',
+  },
   Value = {
     'Injects a property or SpEL value: @Value("${app.name:default}").',
     'org/springframework/beans/factory/annotation/Value.html',
@@ -114,7 +117,10 @@ add('Spring', SPRING, {
     'org/springframework/web/bind/annotation/RequestMapping.html',
   },
   GetMapping = { 'Maps HTTP GET requests to the method.', 'org/springframework/web/bind/annotation/GetMapping.html' },
-  PostMapping = { 'Maps HTTP POST requests to the method.', 'org/springframework/web/bind/annotation/PostMapping.html' },
+  PostMapping = {
+    'Maps HTTP POST requests to the method.',
+    'org/springframework/web/bind/annotation/PostMapping.html',
+  },
   PutMapping = { 'Maps HTTP PUT requests to the method.', 'org/springframework/web/bind/annotation/PutMapping.html' },
   DeleteMapping = {
     'Maps HTTP DELETE requests to the method.',
@@ -186,7 +192,8 @@ add('Spring Boot', BOOT, {
     'org/springframework/boot/autoconfigure/SpringBootApplication.html',
   },
   ConfigurationProperties = {
-    'Binds properties under a prefix to this class. Register it with @EnableConfigurationProperties or @ConfigurationPropertiesScan.',
+    'Binds properties under a prefix to this class. Register it with @EnableConfigurationProperties or '
+      .. '@ConfigurationPropertiesScan.',
     'org/springframework/boot/context/properties/ConfigurationProperties.html',
   },
   EnableConfigurationProperties = {
@@ -227,7 +234,8 @@ add('Spring Boot', BOOT, {
   },
   MockitoBean = {
     'Replaces a bean in the test context with a Mockito mock.',
-    'https://docs.spring.io/spring-framework/reference/testing/annotations/integration-spring/annotation-mockitobean.html',
+    'https://docs.spring.io/spring-framework/reference/testing/annotations/integration-spring/annotation-'
+      .. 'mockitobean.html',
   },
   ServiceConnection = {
     'Connects a Testcontainers container to the app without properties.',
@@ -269,7 +277,10 @@ add('Spring Data', DATA, {
     'Set to the last change time by auditing.',
     'https://docs.spring.io/spring-data/jpa/reference/auditing.html',
   },
-  CreatedBy = { 'Set from AuditorAware on creation.', 'https://docs.spring.io/spring-data/jpa/reference/auditing.html' },
+  CreatedBy = {
+    'Set from AuditorAware on creation.',
+    'https://docs.spring.io/spring-data/jpa/reference/auditing.html',
+  },
   LastModifiedBy = {
     'Set from AuditorAware on every change.',
     'https://docs.spring.io/spring-data/jpa/reference/auditing.html',

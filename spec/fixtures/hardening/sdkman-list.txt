@@ -1,0 +1,3 @@
+ Vendor | Use | Version | Dist | Status | Identifier
+ Temurin |     | 21.0.5 | tem | | 21.0.5-tem
+         |     | 21.0.4 | tem | | 21.0.4-tem$(touch /tmp/pwned)

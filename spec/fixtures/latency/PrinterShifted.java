@@ -1,0 +1,3 @@
+
+
+class Printer { void print() {} }

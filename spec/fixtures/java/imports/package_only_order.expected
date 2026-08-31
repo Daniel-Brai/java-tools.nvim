@@ -1,0 +1,10 @@
+package com.acme.shop;
+
+import org.acme.Y;
+
+import java.util.List;
+
+import static org.acme.Z.z;
+
+class OrderService {
+}

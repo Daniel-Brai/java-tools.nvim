@@ -1,0 +1,3 @@
+server:
+  ports:
+    - http: 8080

@@ -43,8 +43,30 @@ function M.cursor_offset(ctx, starts)
   return (starts[ctx.row + 1] or 1) + ctx.col
 end
 
+---Whether the cursor could be inside a string literal, decided from the cursor line and
+---without reading the whole file. Completion inside strings is what most providers do,
+---and a request outside one should cost them nothing. It may say yes when it is not
+---(a quote in a comment), never no when it is: a text block can hold the cursor on a
+---line without any quote, so a file with `"""` always answers yes.
+---@param ctx java-tools.server.Ctx
+---@return boolean
+function M.maybe_in_string(ctx)
+  local before = ctx.before:gsub('\\.', ''):gsub("'.'", '')
+  local _, quotes = before:gsub('"', '')
+
+  return quotes % 2 == 1 or ctx.text:find('"""', 1, true) ~= nil
+end
+
 ---A completion item that replaces `range` with its text.
----@param it { label: string, kind?: integer, detail?: string, doc?: string, insert?: string, snippet?: boolean, sort?: string }
+---@param it {
+---  label: string,
+---  kind?: integer,
+---  detail?: string,
+---  doc?: string,
+---  insert?: string,
+---  snippet?: boolean,
+---  sort?: string
+---}
 ---@param range lsp.Range
 ---@return lsp.CompletionItem
 function M.item(it, range)

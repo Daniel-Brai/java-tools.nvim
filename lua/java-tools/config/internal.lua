@@ -5,6 +5,7 @@
 ---@field install { dir: string, auto: boolean, versions: table<string, string> }
 ---@field java string|nil
 ---@field runtimes 'auto'|java-tools.Runtime[]
+---@field trusted string[]|boolean
 ---@field jdtls { jvm_args: string[], settings: table, root_markers: string[], workspace_dir: string, lombok: boolean }
 ---@field keymaps table<string, string|false>|false
 ---@field tools table<string, table>
@@ -19,6 +20,7 @@ local default_config = {
 
   java = nil,
   runtimes = 'auto',
+  trusted = {},
 
   jdtls = {
     jvm_args = {},

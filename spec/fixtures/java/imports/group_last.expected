@@ -1,0 +1,8 @@
+package com.acme.shop;
+import java.util.Set;
+import java.util.List;
+
+import com.acme.Money;
+
+class OrderService {
+}

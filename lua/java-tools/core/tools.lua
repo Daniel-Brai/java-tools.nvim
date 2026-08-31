@@ -42,7 +42,8 @@ local M = {}
 ---@field filetypes? string[] Filetypes where the provider runs.
 ---@field completion? fun(ctx: java-tools.server.Ctx): lsp.CompletionItem[]|nil
 ---@field trigger_characters? string[]
----@field hover? fun(ctx: java-tools.server.Ctx): string|nil|fun(done: fun(markdown: string|nil)) Markdown, or a function that calls back with it.
+---@field hover? fun(ctx: java-tools.server.Ctx): string|nil|fun(done: fun(markdown: string|nil)) Markdown, or a
+---function that calls back with it.
 ---@field definition? fun(ctx: java-tools.server.Ctx): lsp.Location[]|nil
 ---@field references? fun(ctx: java-tools.server.Ctx): lsp.Location[]|nil
 ---@field code_actions? fun(ctx: java-tools.server.Ctx, range: lsp.Range): lsp.CodeAction[]|nil
@@ -52,9 +53,12 @@ local M = {}
 
 ---@class java-tools.Tool
 ---@field name string Folder name, filled in by the registry.
+---@field parent? string The tool whose folder this one sits in.
+---@field tools? string[] Tools in subfolders of this one, like `security` in tools/spring/security.
 ---@field desc string
 ---@field enabled_by_default? boolean Default true.
 ---@field actions? table<string, java-tools.Action>
+---@field default? string Action `:Java {tool}` runs when no action is named.
 ---@field keys? java-tools.Key[]
 ---@field bundles? fun(): string[]
 ---@field settings? fun(java: table, root: string)
@@ -66,38 +70,86 @@ local M = {}
 ---@field health? fun()
 
 local loaded ---@type java-tools.Tool[]|nil
+local known ---@type string[]|nil
 local by_name = {} ---@type table<string, java-tools.Tool>
 
----Names of every tool folder on the runtimepath.
----@return string[]
-function M.names()
-  local names = {}
-  local seen = {}
+---Loads a tool module, reporting a broken one without taking the others down.
+---@param name string
+---@param module string
+---@param parent? string
+---@return java-tools.Tool|nil
+local function load(name, module, parent)
+  local ok, tool = pcall(require, module)
+
+  if not ok then
+    require('java-tools.core.util').error(('tool %s failed to load: %s'):format(name, tool))
+    return nil
+  end
+
+  if type(tool) ~= 'table' then
+    return nil
+  end
+
+  tool.name = name
+  tool.parent = parent
+  by_name[name] = tool
+  table.insert(known, name)
+
+  return tool
+end
+
+---Loads every tool once: each folder under tools/, and the tools a folder groups
+---under itself, like tools/spring/security.
+local function discover()
+  if known then
+    return
+  end
+
+  known = {}
+
+  local top, seen = {}, {}
 
   for _, path in ipairs(vim.api.nvim_get_runtime_file('lua/java-tools/tools/*/init.lua', true)) do
     local name = vim.fs.basename(vim.fs.dirname(path))
 
     if not seen[name] then
       seen[name] = true
-      table.insert(names, name)
+      table.insert(top, name)
     end
   end
 
-  table.sort(names)
+  table.sort(top)
 
-  return names
+  for _, name in ipairs(top) do
+    local tool = load(name, 'java-tools.tools.' .. name)
+
+    for _, child in ipairs(tool and tool.tools or {}) do
+      load(child, ('java-tools.tools.%s.%s'):format(name, child), name)
+    end
+  end
+end
+
+---Names of every tool, grouped ones included.
+---@return string[]
+function M.names()
+  discover()
+  return known
 end
 
 ---@param name string
 ---@return boolean
 function M.enabled(name)
+  local tool = by_name[name]
+
+  if tool and tool.parent and not M.enabled(tool.parent) then
+    return false
+  end
+
   local opts = config.tools[name]
 
   if opts and opts.enabled ~= nil then
     return opts.enabled
   end
-
-  local tool = by_name[name]
 
   return not tool or tool.enabled_by_default ~= false
 end
@@ -109,21 +161,12 @@ function M.all()
     return loaded
   end
 
+  discover()
   loaded = {}
 
-  for _, name in ipairs(M.names()) do
-    local ok, tool = pcall(require, 'java-tools.tools.' .. name)
-
-    if not ok then
-      -- One broken tool must not take the others or the FileType event down with it.
-      require('java-tools.core.util').error(('tool %s failed to load: %s'):format(name, tool))
-    elseif type(tool) == 'table' then
-      tool.name = name
-      by_name[name] = tool
-
-      if M.enabled(name) then
-        table.insert(loaded, tool)
-      end
+  for _, name in ipairs(known) do
+    if M.enabled(name) then
+      table.insert(loaded, by_name[name])
     end
   end
 

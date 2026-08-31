@@ -62,7 +62,13 @@ end
 ---method, with the method's parameters at hand for expressions that name them.
 ---Annotations nested in others, like @CacheEvict inside @Caching, come along too.
 ---@param file java-tools.java.File
----@return { ann: java-tools.java.Annotation, type: java-tools.java.Type, method?: java-tools.java.Method, field?: java-tools.java.Field, parent?: java-tools.java.Annotation }[]
+---@return {
+---  ann: java-tools.java.Annotation,
+---  type: java-tools.java.Type,
+---  method?: java-tools.java.Method,
+---  field?: java-tools.java.Field,
+---  parent?: java-tools.java.Annotation
+---}[]
 function M.annotations(file)
   local out = {}
 

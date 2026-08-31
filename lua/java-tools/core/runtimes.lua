@@ -3,7 +3,7 @@
 ---@brief [[
 ---Finds installed JDKs so jdtls can build each project with the Java version it asks for.
 ---
----It looks in JAVA_HOME, SDKMAN, asdf, mise, ~/.jdks (IntelliJ downloads), /usr/lib/jvm,
+---It looks in JAVA_HOME, SDKMAN, asdf, mise, ~/.jdks, /usr/lib/jvm,
 ---/Library/Java/JavaVirtualMachines and the java on PATH. The `release` file in each JDK
 ---gives its version.
 ---@brief ]]
@@ -36,7 +36,7 @@ local function probe(home)
     return nil
   end
 
-  local major = tonumber(version:match('^1%.(%d+)') or version:match('^(%d+)'))
+  local major = require('java-tools.core.version').java(version)
 
   if not major then
     return nil
@@ -134,6 +134,38 @@ function M.server_java()
   end
 
   return nil, 'No JDK 21 or newer found. jdtls needs one to run. Set `java` in vim.g.java_tools.'
+end
+
+-- Long enough for a cold JVM, short enough that jdtls does not wait on a stuck one.
+local ACCEPTS_TIMEOUT = 3000
+
+local FLAGS_FILE = vim.fs.joinpath(vim.fn.stdpath('cache') --[[@as string]], 'java-tools', 'jvm-flags.json')
+
+---Whether a java accepts some JVM flags. JDKs drop diagnostic and experimental flags
+---between releases, and an unknown flag stops the JVM from starting at all. Each
+---answer is asked once per java binary and kept on disk until the binary changes.
+---@param java string
+---@param flags string[]
+---@return boolean
+function M.accepts(java, flags)
+  local known = util.json(util.read_file(FLAGS_FILE)) or {}
+  local key = ('%s@%s|%s'):format(java, tostring(util.mtime(java)), table.concat(flags, ' '))
+
+  if known[key] == nil then
+    local cmd = vim.list_extend({ java }, flags)
+    table.insert(cmd, '-version')
+    local res = vim.system(cmd):wait(ACCEPTS_TIMEOUT)
+
+    -- A java that is too slow to answer is not remembered as refusing the flags.
+    if res.signal ~= 0 then
+      return false
+    end
+
+    known[key] = res.code == 0
+    pcall(util.write_file, FLAGS_FILE, vim.json.encode(known))
+  end
+
+  return known[key]
 end
 
 ---Runtimes for `java.configuration.runtimes`, one per Java major version.

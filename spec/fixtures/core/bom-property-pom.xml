@@ -1,0 +1,16 @@
+<project>
+  <properties>
+    <spring.boot.dependencies.version>2.7.5</spring.boot.dependencies.version>
+  </properties>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring.boot.dependencies.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+  <dependencies>
+    <dependency><artifactId>spring-boot-starter-web</artifactId></dependency>
+  </dependencies>
+</project>

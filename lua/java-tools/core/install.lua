@@ -14,202 +14,17 @@
 ---be changed with `install.versions`. `:Java install` installs missing ones,
 ---`:Java install update` moves every component to its latest release.
 ---
----Needs curl, tar and unzip.
+---Every download is checked against the checksum its source publishes, so it also needs
+---sha256sum, sha1sum, shasum or openssl. Needs curl, tar and unzip.
 ---@brief ]]
 
 local config = require('java-tools.config.internal')
 local util = require('java-tools.core.util')
+local semver = require('java-tools.core.version')
 
 local M = {}
 
----@class java-tools.Component
----@field name string
----@field desc string
----@field version string
----@field latest fun(cb: fun(version: string|nil))
----@field fetch fun(version: string, dest: string, cb: fun(err: string|nil))
----@field check fun(dir: string): boolean True when the install looks complete.
----@field on_demand? boolean Installed the first time a tool needs it, not on the first Java buffer.
-
-local OPENVSX = 'https://open-vsx.org/api/'
-local LEMMINX = 'https://repo.eclipse.org/content/repositories/lemminx-releases/org/eclipse/lemminx/'
-
----Unpacks the `extension/` folder of a .vsix (a zip) into `dest`.
-local function fetch_vsix(publisher, name)
-  return function(version, dest, cb)
-    local file = dest .. '.vsix'
-    local url = ('%s%s/%s/%s/file/%s.%s-%s.vsix'):format(OPENVSX, publisher, name, version, publisher, name, version)
-
-    util.http(url, function(_, err)
-      if err then
-        return cb(err)
-      end
-
-      vim.fn.mkdir(dest, 'p')
-      vim.system({ 'unzip', '-q', '-o', file, 'extension/*', '-d', dest }, {}, function(res)
-        os.remove(file)
-        vim.schedule(function()
-          cb(res.code ~= 0 and ('unzip failed: ' .. (res.stderr or '')) or nil)
-        end)
-      end)
-    end, { output = file })
-  end
-end
-
-local function latest_vsix(publisher, name)
-  return function(cb)
-    util.http(OPENVSX .. publisher .. '/' .. name, function(body)
-      local data = util.json(body)
-
-      if not data or not data.allVersions then
-        return cb(nil)
-      end
-
-      local best
-
-      for v in pairs(data.allVersions) do
-        -- Nightly builds have a date as the patch number, like 2.5.2026120300.
-        local a, b, c = v:match('^(%d+)%.(%d+)%.(%d+)$')
-
-        if a and #c < 8 then
-          local key = { tonumber(a), tonumber(b), tonumber(c) }
-
-          if not best or vim.version.cmp(key, best.key) > 0 then
-            best = { key = key, v = v }
-          end
-        end
-      end
-
-      cb(best and best.v)
-    end)
-  end
-end
-
-local function has_glob(dir, pattern)
-  return #vim.fn.glob(vim.fs.joinpath(dir, pattern), true, true) > 0
-end
-
----@type java-tools.Component[]
-M.components = {
-  {
-    name = 'jdtls',
-    desc = 'Eclipse JDT Language Server',
-    version = '1.63.0',
-    latest = function(cb)
-      util.http('https://download.eclipse.org/jdtls/milestones/', function(body)
-        local best
-
-        for v in (body or ''):gmatch('>(%d+%.%d+%.%d+)/?<') do
-          if not best or vim.version.cmp(v, best) > 0 then
-            best = v
-          end
-        end
-
-        cb(best)
-      end)
-    end,
-    fetch = function(version, dest, cb)
-      local base = 'https://download.eclipse.org/jdtls/milestones/' .. version .. '/'
-
-      util.http(base .. 'latest.txt', function(name, err)
-        if err or not name then
-          return cb(err or 'no latest.txt')
-        end
-
-        local file = dest .. '.tar.gz'
-
-        util.http(base .. vim.trim(name), function(_, err2)
-          if err2 then
-            return cb(err2)
-          end
-
-          vim.fn.mkdir(dest, 'p')
-          vim.system({ 'tar', '-xzf', file, '-C', dest }, {}, function(res)
-            os.remove(file)
-            vim.schedule(function()
-              cb(res.code ~= 0 and ('tar failed: ' .. (res.stderr or '')) or nil)
-            end)
-          end)
-        end, { output = file })
-      end)
-    end,
-    check = function(dir)
-      return has_glob(dir, 'plugins/org.eclipse.equinox.launcher_*.jar')
-    end,
-  },
-  {
-    name = 'lombok',
-    desc = 'Project Lombok agent',
-    version = '1.18.48',
-    latest = function(cb)
-      util.http('https://repo1.maven.org/maven2/org/projectlombok/lombok/maven-metadata.xml', function(body)
-        cb(body and body:match('<release>([^<]+)</release>'))
-      end)
-    end,
-    fetch = function(version, dest, cb)
-      vim.fn.mkdir(dest, 'p')
-      local url = ('https://repo1.maven.org/maven2/org/projectlombok/lombok/%s/lombok-%s.jar'):format(version, version)
-      util.http(url, function(_, err)
-        cb(err)
-      end, { output = vim.fs.joinpath(dest, 'lombok.jar') })
-    end,
-    check = function(dir)
-      return util.exists(vim.fs.joinpath(dir, 'lombok.jar'))
-    end,
-  },
-  {
-    name = 'java_debug',
-    desc = 'Java debug adapter (vscode-java-debug)',
-    version = '0.60.0',
-    latest = latest_vsix('vscjava', 'vscode-java-debug'),
-    fetch = fetch_vsix('vscjava', 'vscode-java-debug'),
-    check = function(dir)
-      return has_glob(dir, 'extension/server/com.microsoft.java.debug.plugin-*.jar')
-    end,
-  },
-  {
-    name = 'java_test',
-    desc = 'Java test runner (vscode-java-test)',
-    version = '0.47.0',
-    latest = latest_vsix('vscjava', 'vscode-java-test'),
-    fetch = fetch_vsix('vscjava', 'vscode-java-test'),
-    check = function(dir)
-      return has_glob(dir, 'extension/server/*.jar')
-    end,
-  },
-  {
-    name = 'lemminx',
-    desc = 'LemMinX XML Language Server',
-    on_demand = true,
-    version = '0.40.0',
-    latest = function(cb)
-      util.http(LEMMINX .. 'org.eclipse.lemminx/maven-metadata.xml', function(body)
-        cb(body and body:match('<release>([^<]+)</release>'))
-      end)
-    end,
-    fetch = function(version, dest, cb)
-      vim.fn.mkdir(dest, 'p')
-      local url = ('%sorg.eclipse.lemminx/%s/org.eclipse.lemminx-%s-uber.jar'):format(LEMMINX, version, version)
-      util.http(url, function(_, err)
-        cb(err)
-      end, { output = vim.fs.joinpath(dest, 'lemminx.jar') })
-    end,
-    check = function(dir)
-      return util.exists(vim.fs.joinpath(dir, 'lemminx.jar'))
-    end,
-  },
-  {
-    name = 'spring_boot',
-    desc = 'Spring Boot Language Server (vscode-spring-boot)',
-    on_demand = true,
-    version = '2.4.1',
-    latest = latest_vsix('VMware', 'vscode-spring-boot'),
-    fetch = fetch_vsix('VMware', 'vscode-spring-boot'),
-    check = function(dir)
-      return has_glob(dir, 'extension/language-server/*.jar') or has_glob(dir, 'extension/language-server/BOOT-INF')
-    end,
-  },
-}
+M.components = require('java-tools.core.components').list
 
 local by_name = {}
 
@@ -232,7 +47,11 @@ end
 ---@param name string
 ---@return string
 function M.wanted(name)
-  return config.install.versions[name] or read_state()[name] or by_name[name].version
+  local function safe(v)
+    return semver.safe(v) and v or nil
+  end
+
+  return safe(config.install.versions[name]) or safe(read_state()[name]) or by_name[name].version
 end
 
 ---Folder of an installed component, or nil when it is missing.
@@ -295,6 +114,10 @@ local running = {} ---@type table<string, fun(err: string|nil)[]>
 function M.install_one(name, version, cb)
   local c = by_name[name]
   local key = name .. '@' .. version
+
+  if not semver.safe(version) then
+    return (cb or function() end)(('%s is not a usable version of %s'):format(vim.inspect(version), name))
+  end
 
   if running[key] then
     table.insert(running[key], cb or function() end)
@@ -398,7 +221,7 @@ function M.update(names)
       util.notify(name .. ' is pinned to ' .. config.install.versions[name] .. ' in your config')
     else
       c.latest(function(version)
-        if not version then
+        if not semver.safe(version) then
           util.warn('Could not find the latest ' .. name)
         elseif version == M.wanted(name) and M.path(name) then
           util.notify(name .. ' is up to date (' .. version .. ')')
