@@ -1,0 +1,8 @@
+<checkstyle version="10.0">
+<file name="/p/A.java">
+<error line="3" severity="ignore" message="hidden"
+  source="com.puppycrawl.tools.checkstyle.checks.coding.MagicNumberCheck"/>
+<error line="4" severity="warning" message="shown"
+  source="com.puppycrawl.tools.checkstyle.checks.coding.MagicNumberCheck"/>
+</file>
+</checkstyle>

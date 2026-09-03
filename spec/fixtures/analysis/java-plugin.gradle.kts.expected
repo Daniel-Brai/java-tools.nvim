@@ -1,0 +1,8 @@
+plugins {
+    java
+    pmd
+}
+
+pmd {
+    ruleSets = listOf("category/java/bestpractices.xml", "category/java/errorprone.xml")
+}

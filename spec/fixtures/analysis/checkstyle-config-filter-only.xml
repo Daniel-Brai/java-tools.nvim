@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<module name="Checker">
+  <module name="SuppressWarningsFilter"/>
+  <module name="TreeWalker">
+    <module name="MagicNumber"/>
+  </module>
+</module>

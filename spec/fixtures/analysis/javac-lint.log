@@ -1,0 +1,4 @@
+[INFO] Compiling 1 source file
+[WARNING] /p/Account.java:[5,10] [deprecation] foo() has been deprecated
+/p/Invoice.java:7: warning: [rawtypes] found raw type
+[ERROR] COMPILATION ERROR :

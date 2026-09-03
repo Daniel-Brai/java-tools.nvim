@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/report/2.0.0 https://pmd.github.io/schema/report_2_0_0.xsd" version="7.17.0" timestamp="2026-12-04T02:09:07.151">
+<file name="/work/gradle/src/main/java/demo/Account.java">
+<violation beginline="6" endline="6" begincolumn="24" endcolumn="30" rule="ReplaceJavaUtilDate" ruleset="Error Prone" package="demo" class="Account" variable="opened" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#replacejavautildate" priority="3">
+Usage of java.util.Date should be replaced with classes from java.time
+</violation>
+<violation beginline="7" endline="7" begincolumn="17" endcolumn="28" rule="UnusedPrivateField" ruleset="Best Practices" package="demo" class="Account" variable="unusedField" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#unusedprivatefield" priority="3">
+Avoid unused private fields such as 'unusedField'.
+</violation>
+<violation beginline="9" endline="9" begincolumn="20" endcolumn="31" rule="ReplaceJavaUtilDate" ruleset="Error Prone" package="demo" class="Account" method="Account" variable="opened" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#replacejavautildate" priority="3">
+Usage of java.util.Date should be replaced with classes from java.time
+</violation>
+<violation beginline="18" endline="18" begincolumn="16" endcolumn="22" rule="CompareObjectsWithEquals" ruleset="Error Prone" package="demo" class="Account" method="sameOwner" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#compareobjectswithequals" priority="3">
+Use equals() to compare object references.
+</violation>
+<violation beginline="18" endline="18" begincolumn="16" endcolumn="22" rule="UseEqualsToCompareStrings" ruleset="Error Prone" package="demo" class="Account" method="sameOwner" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#useequalstocomparestrings" priority="3">
+Use equals() to compare strings instead of '==' or '!='
+</violation>
+<violation beginline="24" endline="25" begincolumn="11" endcolumn="10" rule="EmptyCatchBlock" ruleset="Error Prone" package="demo" class="Account" method="pause" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#emptycatchblock" priority="3">
+Avoid empty catch blocks
+</violation>
+<violation beginline="28" endline="28" begincolumn="22" endcolumn="34" rule="UseVarargs" ruleset="Best Practices" package="demo" class="Account" method="total" variable="values" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#usevarargs" priority="4">
+Consider using varargs for methods or constructors which take an array the last parameter.
+</violation>
+</file>
+</pmd>

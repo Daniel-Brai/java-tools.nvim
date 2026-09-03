@@ -1,0 +1,7 @@
+<project><build><plugins><plugin>
+  <artifactId>maven-compiler-plugin</artifactId>
+  <configuration><compilerArgs>
+    <arg>-XDcompilePolicy=simple</arg>
+    <arg>-Xplugin:ErrorProne</arg>
+  </compilerArgs></configuration>
+</plugin></plugins></build></project>

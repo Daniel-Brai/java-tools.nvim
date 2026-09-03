@@ -1,0 +1,25 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------------< demo:analysis-demo >-------------------------
+[INFO] Building analysis-demo 1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ analysis-demo ---
+[INFO] skip non existing resourceDirectory /work/maven/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ analysis-demo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 1 source file with javac [forked debug release 17] to target/classes
+[WARNING] Unable to autodetect 'javac' path, using 'javac' from the environment.
+[WARNING] /work/maven/src/main/java/demo/Account.java:[18,17] [ReferenceEquality] Comparison using reference equality instead of value equality
+    (see https://errorprone.info/bugpattern/ReferenceEquality)
+  Did you mean 'return Objects.equals(a, b);' or 'return a.equals(b);'?
+[WARNING] /work/maven/src/main/java/demo/Account.java:[24,10] [EmptyCatch] Caught exceptions should not be ignored
+    (see https://google.github.io/styleguide/javaguide.html#s6.2-caught-exceptions)
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  13.995 s
+[INFO] Finished at: 2026-12-04T01:57:31+01:00
+[INFO] ------------------------------------------------------------------------

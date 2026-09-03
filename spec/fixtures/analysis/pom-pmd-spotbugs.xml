@@ -1,0 +1,8 @@
+<project>
+  <build>
+    <plugins>
+      <plugin><artifactId>maven-pmd-plugin</artifactId></plugin>
+      <plugin><artifactId>spotbugs-maven-plugin</artifactId></plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,3 @@
+<BugCollection><Project><SrcDir>/p/src</SrcDir></Project>
+<BugInstance type='X_Y' priority='2'><LongMessage>no place</LongMessage></BugInstance>
+</BugCollection>

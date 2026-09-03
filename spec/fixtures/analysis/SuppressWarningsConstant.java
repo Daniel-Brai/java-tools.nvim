@@ -1,0 +1,3 @@
+@SuppressWarnings(VALUE)
+class Account {
+}
