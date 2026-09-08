@@ -1,0 +1,10 @@
+<project>
+    <properties>
+        <java.version>@JAVA@</java.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <artifactId>mapstruct</artifactId>
+        </dependency>
+    </dependencies>
+</project>

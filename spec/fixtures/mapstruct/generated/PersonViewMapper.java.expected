@@ -1,0 +1,23 @@
+package com.shop;
+
+import java.util.List;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+@Mapper(componentModel = "spring")
+public interface PersonMapper {
+
+    @Mapping(target = "fullName", source = "name")
+    @Mapping(target = "note", ignore = true)
+    PersonView toPersonView(Person person);
+
+    List<PersonView> toPersonViews(List<Person> persons);
+
+    @Mapping(target = "name", ignore = true)
+    @Mapping(target = "address", ignore = true)
+    @Mapping(target = "tags", ignore = true)
+    Person toPerson(PersonView personView);
+
+    List<Person> toPersons(List<PersonView> personViews);
+}

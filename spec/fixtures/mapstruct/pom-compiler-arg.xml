@@ -1,0 +1,16 @@
+<project>
+    <dependencies>
+        <dependency>
+            <artifactId>mapstruct</artifactId>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <configuration>
+                    <compilerArg>-Amapstruct.unmappedTargetPolicy=ERROR</compilerArg>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,24 @@
+package com.shop;
+
+import org.springframework.stereotype.Component;
+
+@Component
+public final class PersonMapper {
+
+    private final AddressMapper addressMapper;
+
+    public PersonMapper(AddressMapper addressMapper) {
+        this.addressMapper = addressMapper;
+    }
+
+    public PersonDetail toPersonDetail(Person person) {
+        if (person == null) {
+            return null;
+        }
+
+        PersonDetail personDetail = new PersonDetail();
+        personDetail.setAddress(person.getAddress() == null ? null : addressMapper.toDto(person.getAddress()));
+
+        return personDetail;
+    }
+}
