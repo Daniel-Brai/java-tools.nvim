@@ -1,0 +1,30 @@
+diff --git a/pom.xml b/pom.xml
+index 111..222 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -1,3 +1,3 @@
+ a
+-old
++new
++more
+diff --git a/src/Old.java b/src/New.java
+similarity index 90%
+rename from src/Old.java
+rename to src/New.java
+--- a/src/Old.java
++++ b/src/New.java
+@@ -1 +1 @@
+-x
++y
+diff --git a/src/Gone.java b/src/Gone.java
+deleted file mode 100644
+--- a/src/Gone.java
++++ /dev/null
+@@ -1 +0,0 @@
+-z
+diff --git a/src/Fresh.java b/src/Fresh.java
+new file mode 100644
+--- /dev/null
++++ b/src/Fresh.java
+@@ -0,0 +1 @@
++class Fresh {}

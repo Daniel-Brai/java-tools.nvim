@@ -1,0 +1,88 @@
+diff --git a/pom.xml b/pom.xml
+index b490a3a..8128493 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -4,17 +4,21 @@ org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5
+     <parent>
+         <groupId>org.springframework.boot</groupId>
+         <artifactId>spring-boot-starter-parent</artifactId>
+-        <version>2.7.18</version>
++        <version>3.5.16</version>
+         <relativePath/>
+     </parent>
+     <groupId>com.example</groupId>
+     <artifactId>demo</artifactId>
+     <version>0.0.1-SNAPSHOT</version>
+     <properties>
+-        <java.version>11</java.version>
++        <java.version>17</java.version>
+     </properties>
+     <dependencies>
+         <dependency>
++            <groupId>jakarta.servlet</groupId>
++            <artifactId>jakarta.servlet-api</artifactId>
++        </dependency>
++        <dependency>
+             <groupId>org.springframework.boot</groupId>
+             <artifactId>spring-boot-starter-data-jpa</artifactId>
+         </dependency>
+@@ -31,10 +35,5 @@
+             <artifactId>spring-boot-starter-test</artifactId>
+             <scope>test</scope>
+         </dependency>
+-        <dependency>
+-            <groupId>junit</groupId>
+-            <artifactId>junit</artifactId>
+-            <scope>test</scope>
+-        </dependency>
+     </dependencies>
+ </project>
+
+diff --git a/src/main/java/com/example/demo/PetController.java b/src/main/java/com/example/demo/PetController.java
+index bac2a70..bce18b7 100644
+--- a/src/main/java/com/example/demo/PetController.java
++++ b/src/main/java/com/example/demo/PetController.java
+@@ -1,6 +1,6 @@ org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5
+ package com.example.demo;
+ 
+-import javax.servlet.http.HttpServletRequest;
++import jakarta.servlet.http.HttpServletRequest;
+ 
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.RestController;
+
+diff --git a/src/main/java/com/example/demo/Pet.java b/src/main/java/com/example/demo/Pet.java
+index 13a9f9a..4c7eaa2 100644
+--- a/src/main/java/com/example/demo/Pet.java
++++ b/src/main/java/com/example/demo/Pet.java
+@@ -1,9 +1,9 @@ org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5
+ package com.example.demo;
+ 
+-import javax.persistence.Entity;
+-import javax.persistence.GeneratedValue;
+-import javax.persistence.Id;
+-import javax.validation.constraints.NotBlank;
++import jakarta.persistence.Entity;
++import jakarta.persistence.GeneratedValue;
++import jakarta.persistence.Id;
++import jakarta.validation.constraints.NotBlank;
+ 
+ @Entity
+ public class Pet {
+
+diff --git a/src/test/java/com/example/demo/PetTest.java b/src/test/java/com/example/demo/PetTest.java
+index 1c2a29b..3ca9c5b 100644
+--- a/src/test/java/com/example/demo/PetTest.java
++++ b/src/test/java/com/example/demo/PetTest.java
+@@ -1,8 +1,8 @@ org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5
+ package com.example.demo;
+ 
+-import static org.junit.Assert.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertEquals;
+ 
+-import org.junit.Test;
++import org.junit.jupiter.api.Test;
+ 
+ public class PetTest {
+ 
+
