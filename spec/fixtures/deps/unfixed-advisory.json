@@ -1,0 +1,17 @@
+{
+  "queries": { "org.example:old@1.0": ["GHSA-test-0001"] },
+  "vulns": {
+    "GHSA-test-0001": {
+      "id": "GHSA-test-0001",
+      "summary": "Unfixed flaw",
+      "aliases": ["CVE-2099-0001"],
+      "database_specific": { "severity": "MODERATE" },
+      "affected": [
+        {
+          "package": { "name": "org.example:old" },
+          "ranges": [{ "type": "ECOSYSTEM", "events": [{ "introduced": "0" }] }]
+        }
+      ]
+    }
+  }
+}

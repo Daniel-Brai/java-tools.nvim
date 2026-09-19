@@ -1,0 +1,5 @@
+[versions]
+snakeyaml = "1.30"
+
+[libraries]
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }

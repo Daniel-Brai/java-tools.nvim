@@ -1,0 +1,6037 @@
+{
+ "queries": {
+  "com.fasterxml.jackson.core:jackson-databind@2.10.5.1": [
+   "GHSA-3wrr-7qpf-2prh",
+   "GHSA-3x8x-79m2-3w2w",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j3rv-43j4-c7qm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rmj7-2vxq-3g9f",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.12.6.1": [
+   "GHSA-3wrr-7qpf-2prh",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-gx83-3vf8-gh7j",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j3rv-43j4-c7qm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rmj7-2vxq-3g9f",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.12.7.1": [
+   "GHSA-3wrr-7qpf-2prh",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-gx83-3vf8-gh7j",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j3rv-43j4-c7qm",
+   "GHSA-rmj7-2vxq-3g9f",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.13.2.1": [
+   "GHSA-3wrr-7qpf-2prh",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-gx83-3vf8-gh7j",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j3rv-43j4-c7qm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rmj7-2vxq-3g9f",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.13.4": [
+   "GHSA-3wrr-7qpf-2prh",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-gx83-3vf8-gh7j",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j3rv-43j4-c7qm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-rmj7-2vxq-3g9f",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.13.4.2": [
+   "GHSA-3wrr-7qpf-2prh",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-gx83-3vf8-gh7j",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j3rv-43j4-c7qm",
+   "GHSA-rmj7-2vxq-3g9f",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.18.10": [
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.18.11": [],
+  "com.fasterxml.jackson.core:jackson-databind@2.18.8": [
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-gx83-3vf8-gh7j",
+   "GHSA-mhm7-754m-9p8w",
+   "GHSA-q4xh-88c3-wmh7",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.18.9": [
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-gx83-3vf8-gh7j",
+   "GHSA-q4xh-88c3-wmh7",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.21.4": [
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-gx83-3vf8-gh7j",
+   "GHSA-mhm7-754m-9p8w",
+   "GHSA-q4xh-88c3-wmh7",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.21.5": [
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-gx83-3vf8-gh7j",
+   "GHSA-q4xh-88c3-wmh7",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.21.6": [
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.21.7": [],
+  "com.fasterxml.jackson.core:jackson-databind@2.22.1": [
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-gx83-3vf8-gh7j",
+   "GHSA-q4xh-88c3-wmh7",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.22.2": [
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.22.3": [],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.10": [
+   "GHSA-27xj-rqx5-2255",
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-4w82-r329-3q67",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-58pp-9c76-5625",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5p34-5m6p-p58g",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-758m-v56v-grj4",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-95cm-88f5-f2c7",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-9vvp-fxw6-jcxr",
+   "GHSA-c265-37vj-cwcc",
+   "GHSA-c2q3-4qrh-fm48",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-fmmc-742q-jg75",
+   "GHSA-fqwf-pjwf-7vqv",
+   "GHSA-gjmw-vf9h-g25v",
+   "GHSA-gww7-p5w4-wrfv",
+   "GHSA-h3cw-g4mq-c5x2",
+   "GHSA-h4rc-386g-6m85",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j823-4qch-3rgm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-mc6h-4qgp-37qh",
+   "GHSA-mx7p-6679-8g3q",
+   "GHSA-p43x-xfjf-5jhr",
+   "GHSA-q93h-jc49-78gg",
+   "GHSA-qjw2-hr98-qgfh",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rf6r-2c4q-2vwg",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rpr3-cw39-3pxh",
+   "GHSA-v3xw-c963-f5hc",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.10.1": [
+   "GHSA-27xj-rqx5-2255",
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-4w82-r329-3q67",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-58pp-9c76-5625",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5p34-5m6p-p58g",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-758m-v56v-grj4",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-95cm-88f5-f2c7",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-9vvp-fxw6-jcxr",
+   "GHSA-c265-37vj-cwcc",
+   "GHSA-c2q3-4qrh-fm48",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-fqwf-pjwf-7vqv",
+   "GHSA-gww7-p5w4-wrfv",
+   "GHSA-h3cw-g4mq-c5x2",
+   "GHSA-h4rc-386g-6m85",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j823-4qch-3rgm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-mc6h-4qgp-37qh",
+   "GHSA-p43x-xfjf-5jhr",
+   "GHSA-q93h-jc49-78gg",
+   "GHSA-qjw2-hr98-qgfh",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rf6r-2c4q-2vwg",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rpr3-cw39-3pxh",
+   "GHSA-v3xw-c963-f5hc",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.10.2": [
+   "GHSA-27xj-rqx5-2255",
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-4w82-r329-3q67",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-58pp-9c76-5625",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5p34-5m6p-p58g",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-758m-v56v-grj4",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-95cm-88f5-f2c7",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-9vvp-fxw6-jcxr",
+   "GHSA-c265-37vj-cwcc",
+   "GHSA-c2q3-4qrh-fm48",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-fqwf-pjwf-7vqv",
+   "GHSA-h3cw-g4mq-c5x2",
+   "GHSA-h4rc-386g-6m85",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j823-4qch-3rgm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-mc6h-4qgp-37qh",
+   "GHSA-p43x-xfjf-5jhr",
+   "GHSA-q93h-jc49-78gg",
+   "GHSA-qjw2-hr98-qgfh",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rf6r-2c4q-2vwg",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rpr3-cw39-3pxh",
+   "GHSA-v3xw-c963-f5hc",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.10.3": [
+   "GHSA-27xj-rqx5-2255",
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-58pp-9c76-5625",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5p34-5m6p-p58g",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-758m-v56v-grj4",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-95cm-88f5-f2c7",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-9vvp-fxw6-jcxr",
+   "GHSA-c265-37vj-cwcc",
+   "GHSA-c2q3-4qrh-fm48",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-fqwf-pjwf-7vqv",
+   "GHSA-h3cw-g4mq-c5x2",
+   "GHSA-h4rc-386g-6m85",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j823-4qch-3rgm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-mc6h-4qgp-37qh",
+   "GHSA-p43x-xfjf-5jhr",
+   "GHSA-q93h-jc49-78gg",
+   "GHSA-qjw2-hr98-qgfh",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rf6r-2c4q-2vwg",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rpr3-cw39-3pxh",
+   "GHSA-v3xw-c963-f5hc",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.10.4": [
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-c265-37vj-cwcc",
+   "GHSA-c2q3-4qrh-fm48",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-h3cw-g4mq-c5x2",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j823-4qch-3rgm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-mc6h-4qgp-37qh",
+   "GHSA-qjw2-hr98-qgfh",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.10.5": [
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-h3cw-g4mq-c5x2",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-qjw2-hr98-qgfh",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.10.6": [
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.10.7": [
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.10.8": [
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.8": [
+   "GHSA-27xj-rqx5-2255",
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-4w82-r329-3q67",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-58pp-9c76-5625",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5p34-5m6p-p58g",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-5ww9-j83m-q7qx",
+   "GHSA-6fpp-rgj9-8rwc",
+   "GHSA-758m-v56v-grj4",
+   "GHSA-85cw-hj65-qqv9",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-95cm-88f5-f2c7",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-9vvp-fxw6-jcxr",
+   "GHSA-c265-37vj-cwcc",
+   "GHSA-c2q3-4qrh-fm48",
+   "GHSA-cf6r-3wgc-h863",
+   "GHSA-cmfg-87vq-g5g4",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f3j5-rmmp-3fc5",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-fmmc-742q-jg75",
+   "GHSA-fqwf-pjwf-7vqv",
+   "GHSA-gjmw-vf9h-g25v",
+   "GHSA-gwp4-hfv6-p7hw",
+   "GHSA-gww7-p5w4-wrfv",
+   "GHSA-h3cw-g4mq-c5x2",
+   "GHSA-h4rc-386g-6m85",
+   "GHSA-h822-r4r5-v8jg",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j823-4qch-3rgm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-mc6h-4qgp-37qh",
+   "GHSA-mph4-vhrx-mv67",
+   "GHSA-mx7p-6679-8g3q",
+   "GHSA-p43x-xfjf-5jhr",
+   "GHSA-q93h-jc49-78gg",
+   "GHSA-qjw2-hr98-qgfh",
+   "GHSA-qmqc-x3r4-6v39",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rf6r-2c4q-2vwg",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rpr3-cw39-3pxh",
+   "GHSA-v3xw-c963-f5hc",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.9": [
+   "GHSA-27xj-rqx5-2255",
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-4w82-r329-3q67",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-58pp-9c76-5625",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5p34-5m6p-p58g",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-6fpp-rgj9-8rwc",
+   "GHSA-758m-v56v-grj4",
+   "GHSA-85cw-hj65-qqv9",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-95cm-88f5-f2c7",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-9vvp-fxw6-jcxr",
+   "GHSA-c265-37vj-cwcc",
+   "GHSA-c2q3-4qrh-fm48",
+   "GHSA-cf6r-3wgc-h863",
+   "GHSA-cmfg-87vq-g5g4",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f3j5-rmmp-3fc5",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-fmmc-742q-jg75",
+   "GHSA-fqwf-pjwf-7vqv",
+   "GHSA-gjmw-vf9h-g25v",
+   "GHSA-gwp4-hfv6-p7hw",
+   "GHSA-gww7-p5w4-wrfv",
+   "GHSA-h3cw-g4mq-c5x2",
+   "GHSA-h4rc-386g-6m85",
+   "GHSA-h822-r4r5-v8jg",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j823-4qch-3rgm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-mc6h-4qgp-37qh",
+   "GHSA-mph4-vhrx-mv67",
+   "GHSA-mx7p-6679-8g3q",
+   "GHSA-p43x-xfjf-5jhr",
+   "GHSA-q93h-jc49-78gg",
+   "GHSA-qjw2-hr98-qgfh",
+   "GHSA-qmqc-x3r4-6v39",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rf6r-2c4q-2vwg",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rpr3-cw39-3pxh",
+   "GHSA-v3xw-c963-f5hc",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.9.1": [
+   "GHSA-27xj-rqx5-2255",
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-4w82-r329-3q67",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-58pp-9c76-5625",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5p34-5m6p-p58g",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-6fpp-rgj9-8rwc",
+   "GHSA-758m-v56v-grj4",
+   "GHSA-85cw-hj65-qqv9",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-95cm-88f5-f2c7",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-9vvp-fxw6-jcxr",
+   "GHSA-c265-37vj-cwcc",
+   "GHSA-c2q3-4qrh-fm48",
+   "GHSA-cf6r-3wgc-h863",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f3j5-rmmp-3fc5",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-fmmc-742q-jg75",
+   "GHSA-fqwf-pjwf-7vqv",
+   "GHSA-gjmw-vf9h-g25v",
+   "GHSA-gwp4-hfv6-p7hw",
+   "GHSA-gww7-p5w4-wrfv",
+   "GHSA-h3cw-g4mq-c5x2",
+   "GHSA-h4rc-386g-6m85",
+   "GHSA-h822-r4r5-v8jg",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j823-4qch-3rgm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-mc6h-4qgp-37qh",
+   "GHSA-mx7p-6679-8g3q",
+   "GHSA-p43x-xfjf-5jhr",
+   "GHSA-q93h-jc49-78gg",
+   "GHSA-qjw2-hr98-qgfh",
+   "GHSA-qmqc-x3r4-6v39",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rf6r-2c4q-2vwg",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rpr3-cw39-3pxh",
+   "GHSA-v3xw-c963-f5hc",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@2.9.9.2": [
+   "GHSA-27xj-rqx5-2255",
+   "GHSA-288c-cq4h-88gq",
+   "GHSA-4w82-r329-3q67",
+   "GHSA-57j2-w4cx-62h2",
+   "GHSA-58pp-9c76-5625",
+   "GHSA-5949-rw7g-wx7w",
+   "GHSA-5gvw-p9qm-jgwh",
+   "GHSA-5jmj-h7xm-6q6v",
+   "GHSA-5p34-5m6p-p58g",
+   "GHSA-5r5r-6hpj-8gg9",
+   "GHSA-758m-v56v-grj4",
+   "GHSA-85cw-hj65-qqv9",
+   "GHSA-89qr-369f-5m5x",
+   "GHSA-8c4j-34r4-xr8g",
+   "GHSA-8w26-6f25-cm9x",
+   "GHSA-95cm-88f5-f2c7",
+   "GHSA-9gph-22xh-8x98",
+   "GHSA-9m6f-7xcq-8vf8",
+   "GHSA-9vvp-fxw6-jcxr",
+   "GHSA-c265-37vj-cwcc",
+   "GHSA-c2q3-4qrh-fm48",
+   "GHSA-cf6r-3wgc-h863",
+   "GHSA-cvm9-fjm9-3572",
+   "GHSA-cxp5-3px4-pw24",
+   "GHSA-f3j5-rmmp-3fc5",
+   "GHSA-f9xh-2qgp-cq57",
+   "GHSA-fmmc-742q-jg75",
+   "GHSA-fqwf-pjwf-7vqv",
+   "GHSA-gjmw-vf9h-g25v",
+   "GHSA-gww7-p5w4-wrfv",
+   "GHSA-h3cw-g4mq-c5x2",
+   "GHSA-h4rc-386g-6m85",
+   "GHSA-h822-r4r5-v8jg",
+   "GHSA-hgj6-7826-r7m5",
+   "GHSA-j823-4qch-3rgm",
+   "GHSA-jjjh-jjxp-wpff",
+   "GHSA-m6x4-97wx-4q27",
+   "GHSA-mc6h-4qgp-37qh",
+   "GHSA-mx7p-6679-8g3q",
+   "GHSA-p43x-xfjf-5jhr",
+   "GHSA-q93h-jc49-78gg",
+   "GHSA-qjw2-hr98-qgfh",
+   "GHSA-qmqc-x3r4-6v39",
+   "GHSA-r3gr-cxrf-hg25",
+   "GHSA-r695-7vr9-jgc2",
+   "GHSA-rf6r-2c4q-2vwg",
+   "GHSA-rgv9-q543-rqg4",
+   "GHSA-rpr3-cw39-3pxh",
+   "GHSA-v3xw-c963-f5hc",
+   "GHSA-v585-23hc-c647",
+   "GHSA-vfqx-33qm-g869",
+   "GHSA-vvgp-rfg2-7rr6",
+   "GHSA-wh8g-3j2c-rqj5",
+   "GHSA-wjgm-6hv5-3cvf",
+   "GHSA-wv8q-qhhj-9h54"
+  ],
+  "com.fasterxml.jackson.core:jackson-databind@3.1.4": [],
+  "org.yaml:snakeyaml@1.30": [
+   "GHSA-3mc7-4q67-w48m",
+   "GHSA-98wm-3w3q-mw94",
+   "GHSA-9w3m-gqgf-c4p9",
+   "GHSA-c4r9-r8fh-9vj2",
+   "GHSA-hhhw-99gj-p3c3",
+   "GHSA-mjmj-j48q-9wg2",
+   "GHSA-w37g-rhq8-7m4j"
+  ],
+  "org.yaml:snakeyaml@1.31": [
+   "GHSA-9w3m-gqgf-c4p9",
+   "GHSA-mjmj-j48q-9wg2",
+   "GHSA-w37g-rhq8-7m4j"
+  ],
+  "org.yaml:snakeyaml@1.32": [
+   "GHSA-mjmj-j48q-9wg2"
+  ],
+  "org.yaml:snakeyaml@2.0": []
+ },
+ "vulns": {
+  "GHSA-27xj-rqx5-2255": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-27xj-rqx5-2255/GHSA-27xj-rqx5-2255.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-11619"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-23T19:32:22Z",
+    "nvd_published_at": "2020-04-07T23:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-27xj-rqx5-2255",
+   "modified": "2026-08-07T08:12:03.357989311Z",
+   "published": "2020-05-15T18:58:44Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-288c-cq4h-88gq": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.6.7.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/02/GHSA-288c-cq4h-88gq/GHSA-288c-cq4h-88gq.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.6.0"
+        },
+        {
+         "fixed": "2.6.7.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.6",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/02/GHSA-288c-cq4h-88gq/GHSA-288c-cq4h-88gq.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0.0"
+        },
+        {
+         "fixed": "2.9.10.7"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.10.5.0",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/02/GHSA-288c-cq4h-88gq/GHSA-288c-cq4h-88gq.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.10.0.0"
+        },
+        {
+         "fixed": "2.10.5.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-25649"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-611"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-02-18T20:41:26Z",
+    "nvd_published_at": "2020-12-03T17:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-288c-cq4h-88gq",
+   "modified": "2026-08-07T08:12:29.488548796Z",
+   "published": "2021-02-18T20:51:54Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "XML External Entity (XXE) Injection in Jackson Databind"
+  },
+  "GHSA-3mc7-4q67-w48m": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/08/GHSA-3mc7-4q67-w48m/GHSA-3mc7-4q67-w48m.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.yaml:snakeyaml",
+      "purl": "pkg:maven/org.yaml/snakeyaml"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.31"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2022-25857"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-400",
+     "CWE-776"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-09-09T17:53:43Z",
+    "nvd_published_at": "2022-08-30T05:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-3mc7-4q67-w48m",
+   "modified": "2026-09-10T03:49:45.081110360Z",
+   "published": "2022-08-31T00:00:24Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Uncontrolled Resource Consumption in snakeyaml"
+  },
+  "GHSA-4w82-r329-3q67": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.6.7.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/03/GHSA-4w82-r329-3q67/GHSA-4w82-r329-3q67.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.7.9.6",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/03/GHSA-4w82-r329-3q67/GHSA-4w82-r329-3q67.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.7.9.7"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.8.11.4",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/03/GHSA-4w82-r329-3q67/GHSA-4w82-r329-3q67.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.8.11.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.2",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/03/GHSA-4w82-r329-3q67/GHSA-4w82-r329-3q67.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-8840"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-02-25T20:56:51Z",
+    "nvd_published_at": "2020-02-10T21:56:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-4w82-r329-3q67",
+   "modified": "2024-03-16T05:18:54.922179Z",
+   "published": "2020-03-04T20:52:14Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of Untrusted Data in jackson-databind"
+  },
+  "GHSA-57j2-w4cx-62h2": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.13.2.0",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/03/GHSA-57j2-w4cx-62h2/GHSA-57j2-w4cx-62h2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.13.0"
+        },
+        {
+         "fixed": "2.13.2.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.12.6.0",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/03/GHSA-57j2-w4cx-62h2/GHSA-57j2-w4cx-62h2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.12.6.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36518"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-787"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-03-22T14:36:44Z",
+    "nvd_published_at": "2022-03-11T07:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-57j2-w4cx-62h2",
+   "modified": "2026-09-10T03:49:13.050028320Z",
+   "published": "2022-03-12T00:00:36Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deeply nested json in jackson-databind"
+  },
+  "GHSA-58pp-9c76-5625": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/06/GHSA-58pp-9c76-5625/GHSA-58pp-9c76-5625.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-11112"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-06-10T21:11:14Z",
+    "nvd_published_at": "2020-03-31T05:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-58pp-9c76-5625",
+   "modified": "2026-08-07T08:12:20.145975046Z",
+   "published": "2020-06-10T21:12:41Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-5949-rw7g-wx7w": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/01/GHSA-5949-rw7g-wx7w/GHSA-5949-rw7g-wx7w.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.9.10.7"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/01/GHSA-5949-rw7g-wx7w/GHSA-5949-rw7g-wx7w.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.6.7.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "BIT-nifi-2021-20190",
+    "CVE-2021-20190"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-01-20T04:44:51Z",
+    "nvd_published_at": "2021-01-19T17:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-5949-rw7g-wx7w",
+   "modified": "2025-09-15T07:42:14.888352Z",
+   "published": "2021-01-20T21:20:15Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of untrusted data in jackson-databind"
+  },
+  "GHSA-5gvw-p9qm-jgwh": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/07/GHSA-5gvw-p9qm-jgwh/GHSA-5gvw-p9qm-jgwh.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.19.0"
+        },
+        {
+         "fixed": "2.21.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 3.1.4",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/07/GHSA-5gvw-p9qm-jgwh/GHSA-5gvw-p9qm-jgwh.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.0.0"
+        },
+        {
+         "fixed": "3.1.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/07/GHSA-5gvw-p9qm-jgwh/GHSA-5gvw-p9qm-jgwh.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0-RC1"
+        },
+        {
+         "fixed": "2.18.9"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/07/GHSA-5gvw-p9qm-jgwh/GHSA-5gvw-p9qm-jgwh.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.22.0"
+        },
+        {
+         "fixed": "2.22.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/07/GHSA-5gvw-p9qm-jgwh/GHSA-5gvw-p9qm-jgwh.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.2.0"
+        },
+        {
+         "fixed": "3.2.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2026-59889"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-863"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2026-07-21T22:00:43Z",
+    "nvd_published_at": "2026-07-14T21:17:06Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-5gvw-p9qm-jgwh",
+   "modified": "2026-10-19T19:45:04.650428177Z",
+   "published": "2026-07-21T22:00:43Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind: @JsonView bypassed for @JsonUnwrapped container properties on deserialization"
+  },
+  "GHSA-5jmj-h7xm-6q6v": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/06/GHSA-5jmj-h7xm-6q6v/GHSA-5jmj-h7xm-6q6v.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.1.0"
+        },
+        {
+         "fixed": "3.1.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/06/GHSA-5jmj-h7xm-6q6v/GHSA-5jmj-h7xm-6q6v.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.1.0"
+        },
+        {
+         "fixed": "3.1.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/06/GHSA-5jmj-h7xm-6q6v/GHSA-5jmj-h7xm-6q6v.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.18.9"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/06/GHSA-5jmj-h7xm-6q6v/GHSA-5jmj-h7xm-6q6v.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.19.0"
+        },
+        {
+         "fixed": "2.21.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/06/GHSA-5jmj-h7xm-6q6v/GHSA-5jmj-h7xm-6q6v.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.22.0"
+        },
+        {
+         "fixed": "2.22.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2026-54515"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-915"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2026-06-23T21:23:58Z",
+    "nvd_published_at": "2026-06-23T21:17:02Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-5jmj-h7xm-6q6v",
+   "modified": "2026-09-10T03:51:08.069993966Z",
+   "published": "2026-06-23T21:23:58Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind has case-insensitive deserialization bypasses per-property @JsonIgnoreProperties"
+  },
+  "GHSA-5p34-5m6p-p58g": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/04/GHSA-5p34-5m6p-p58g/GHSA-5p34-5m6p-p58g.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-9546"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-23T19:26:40Z",
+    "nvd_published_at": "2020-03-02T04:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-5p34-5m6p-p58g",
+   "modified": "2026-08-07T08:12:08.613510126Z",
+   "published": "2020-04-23T21:08:40Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-5r5r-6hpj-8gg9": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.7",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-5r5r-6hpj-8gg9/GHSA-5r5r-6hpj-8gg9.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-35728"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-04-07T22:24:20Z",
+    "nvd_published_at": "2020-12-27T05:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-5r5r-6hpj-8gg9",
+   "modified": "2024-02-18T05:42:28.539166Z",
+   "published": "2021-12-09T19:15:24Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Serialization gadget exploit in jackson-databind"
+  },
+  "GHSA-5ww9-j83m-q7qx": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/05/GHSA-5ww9-j83m-q7qx/GHSA-5ww9-j83m-q7qx.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.9"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/05/GHSA-5ww9-j83m-q7qx/GHSA-5ww9-j83m-q7qx.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.8.11.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/05/GHSA-5ww9-j83m-q7qx/GHSA-5ww9-j83m-q7qx.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.7.9.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/05/GHSA-5ww9-j83m-q7qx/GHSA-5ww9-j83m-q7qx.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-12086"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2019-05-22T04:34:56Z",
+    "nvd_published_at": "2019-05-17T17:29:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-5ww9-j83m-q7qx",
+   "modified": "2024-03-15T01:17:50.016820Z",
+   "published": "2019-05-23T09:32:24Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Information exposure in FasterXML jackson-databind"
+  },
+  "GHSA-6fpp-rgj9-8rwc": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/08/GHSA-6fpp-rgj9-8rwc/GHSA-6fpp-rgj9-8rwc.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.9.2"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/08/GHSA-6fpp-rgj9-8rwc/GHSA-6fpp-rgj9-8rwc.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.8.11.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/08/GHSA-6fpp-rgj9-8rwc/GHSA-6fpp-rgj9-8rwc.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.7.9.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-14379"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-1321",
+     "CWE-915"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2019-08-01T15:38:02Z",
+    "nvd_published_at": "2019-07-29T12:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-6fpp-rgj9-8rwc",
+   "modified": "2024-03-15T05:18:54.134884Z",
+   "published": "2019-08-01T19:18:00Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of untrusted data in FasterXML jackson-databind"
+  },
+  "GHSA-758m-v56v-grj4": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/04/GHSA-758m-v56v-grj4/GHSA-758m-v56v-grj4.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-10969"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-23T19:28:10Z",
+    "nvd_published_at": "2020-03-26T13:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-758m-v56v-grj4",
+   "modified": "2026-08-07T08:12:02.806570427Z",
+   "published": "2020-04-23T21:36:03Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-85cw-hj65-qqv9": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/09/GHSA-85cw-hj65-qqv9/GHSA-85cw-hj65-qqv9.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/09/GHSA-85cw-hj65-qqv9/GHSA-85cw-hj65-qqv9.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.8.11.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/09/GHSA-85cw-hj65-qqv9/GHSA-85cw-hj65-qqv9.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.6.7.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-16335"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2019-09-19T09:22:56Z",
+    "nvd_published_at": "2019-09-15T22:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-85cw-hj65-qqv9",
+   "modified": "2024-03-15T05:20:15.574552Z",
+   "published": "2019-09-23T18:33:45Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Polymorphic Typing issue in FasterXML jackson-databind"
+  },
+  "GHSA-89qr-369f-5m5x": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-89qr-369f-5m5x/GHSA-89qr-369f-5m5x.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-89qr-369f-5m5x/GHSA-89qr-369f-5m5x.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36182"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:37:58Z",
+    "nvd_published_at": "2021-01-07T00:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-89qr-369f-5m5x",
+   "modified": "2024-02-18T05:37:27.581808Z",
+   "published": "2021-12-09T19:15:46Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-8c4j-34r4-xr8g": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-8c4j-34r4-xr8g/GHSA-8c4j-34r4-xr8g.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-8c4j-34r4-xr8g/GHSA-8c4j-34r4-xr8g.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36180"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:36:46Z",
+    "nvd_published_at": "2021-01-07T00:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-8c4j-34r4-xr8g",
+   "modified": "2024-02-18T05:31:52.762759Z",
+   "published": "2021-12-09T19:16:18Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-8w26-6f25-cm9x": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-8w26-6f25-cm9x/GHSA-8w26-6f25-cm9x.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36185"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:37:42Z",
+    "nvd_published_at": "2021-01-06T23:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-8w26-6f25-cm9x",
+   "modified": "2024-02-18T05:30:48.085017Z",
+   "published": "2021-12-09T19:16:02Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-95cm-88f5-f2c7": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/04/GHSA-95cm-88f5-f2c7/GHSA-95cm-88f5-f2c7.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-10672"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-22T21:12:55Z",
+    "nvd_published_at": "2020-03-18T22:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-95cm-88f5-f2c7",
+   "modified": "2026-08-07T08:12:26.040246952Z",
+   "published": "2020-04-23T16:32:59Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-98wm-3w3q-mw94": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/09/GHSA-98wm-3w3q-mw94/GHSA-98wm-3w3q-mw94.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.yaml:snakeyaml",
+      "purl": "pkg:maven/org.yaml/snakeyaml"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.31"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2022-38751"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-121",
+     "CWE-787"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-09-16T17:45:10Z",
+    "nvd_published_at": "2022-09-05T10:15:00Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-98wm-3w3q-mw94",
+   "modified": "2026-09-10T03:49:45.311849940Z",
+   "published": "2022-09-06T00:00:27Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "snakeYAML before 1.31 vulnerable to Denial of Service due to Out-of-bounds Write"
+  },
+  "GHSA-9gph-22xh-8x98": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-9gph-22xh-8x98/GHSA-9gph-22xh-8x98.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-9gph-22xh-8x98/GHSA-9gph-22xh-8x98.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36179"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:37:47Z",
+    "nvd_published_at": "2021-01-07T00:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-9gph-22xh-8x98",
+   "modified": "2024-02-18T05:33:27.617261Z",
+   "published": "2021-12-09T19:15:54Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-9m6f-7xcq-8vf8": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-9m6f-7xcq-8vf8/GHSA-9m6f-7xcq-8vf8.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.00"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-9m6f-7xcq-8vf8/GHSA-9m6f-7xcq-8vf8.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36183"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:27:59Z",
+    "nvd_published_at": "2021-01-07T00:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-9m6f-7xcq-8vf8",
+   "modified": "2026-05-06T18:48:47.299219Z",
+   "published": "2021-12-09T19:16:34Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-9vvp-fxw6-jcxr": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-9vvp-fxw6-jcxr/GHSA-9vvp-fxw6-jcxr.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-11113"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-23T19:31:52Z",
+    "nvd_published_at": "2020-03-31T05:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-9vvp-fxw6-jcxr",
+   "modified": "2026-08-07T08:12:13.716510152Z",
+   "published": "2020-05-15T18:58:47Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-9w3m-gqgf-c4p9": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/09/GHSA-9w3m-gqgf-c4p9/GHSA-9w3m-gqgf-c4p9.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.yaml:snakeyaml",
+      "purl": "pkg:maven/org.yaml/snakeyaml"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.32"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2022-38752"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-121",
+     "CWE-787"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-09-13T21:29:45Z",
+    "nvd_published_at": "2022-09-05T10:15:00Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-9w3m-gqgf-c4p9",
+   "modified": "2026-09-10T03:49:45.319354474Z",
+   "published": "2022-09-06T00:00:27Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "snakeYAML before 1.32 vulnerable to Denial of Service due to Out-of-bounds Write"
+  },
+  "GHSA-c265-37vj-cwcc": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.4",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/06/GHSA-c265-37vj-cwcc/GHSA-c265-37vj-cwcc.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-14062"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-06-18T13:06:04Z",
+    "nvd_published_at": "2020-06-14T20:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-c265-37vj-cwcc",
+   "modified": "2026-08-07T08:12:24.680510172Z",
+   "published": "2020-06-18T14:44:48Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of untrusted data in Jackson Databind"
+  },
+  "GHSA-c2q3-4qrh-fm48": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.4",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/06/GHSA-c2q3-4qrh-fm48/GHSA-c2q3-4qrh-fm48.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-14061"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-06-18T13:06:14Z",
+    "nvd_published_at": "2020-06-14T20:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-c2q3-4qrh-fm48",
+   "modified": "2026-08-07T08:12:10.157882651Z",
+   "published": "2020-06-18T14:44:50Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of untrusted data in Jackson Databind"
+  },
+  "GHSA-c4r9-r8fh-9vj2": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/09/GHSA-c4r9-r8fh-9vj2/GHSA-c4r9-r8fh-9vj2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.yaml:snakeyaml",
+      "purl": "pkg:maven/org.yaml/snakeyaml"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.31"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/09/GHSA-c4r9-r8fh-9vj2/GHSA-c4r9-r8fh-9vj2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "be.cylab:snakeyaml",
+      "purl": "pkg:maven/be.cylab/snakeyaml"
+     }
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/09/GHSA-c4r9-r8fh-9vj2/GHSA-c4r9-r8fh-9vj2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.alipay.sofa.acts:acts-common-util",
+      "purl": "pkg:maven/com.alipay.sofa.acts/acts-common-util"
+     }
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/09/GHSA-c4r9-r8fh-9vj2/GHSA-c4r9-r8fh-9vj2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "io.prometheus.jmx:jmx_prometheus_httpserver",
+      "purl": "pkg:maven/io.prometheus.jmx/jmx_prometheus_httpserver"
+     }
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/09/GHSA-c4r9-r8fh-9vj2/GHSA-c4r9-r8fh-9vj2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "io.prometheus.jmx:jmx_prometheus_httpserver_java6",
+      "purl": "pkg:maven/io.prometheus.jmx/jmx_prometheus_httpserver_java6"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "0.18.0"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/09/GHSA-c4r9-r8fh-9vj2/GHSA-c4r9-r8fh-9vj2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.testifyproject.external:external-snakeyaml",
+      "purl": "pkg:maven/org.testifyproject.external/external-snakeyaml"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.0.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/09/GHSA-c4r9-r8fh-9vj2/GHSA-c4r9-r8fh-9vj2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "pl.droidsonroids.yaml:snakeyaml",
+      "purl": "pkg:maven/pl.droidsonroids.yaml/snakeyaml"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "1.18.2"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2022-38749"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-121",
+     "CWE-787"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-09-15T03:27:43Z",
+    "nvd_published_at": "2022-09-05T10:15:00Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-c4r9-r8fh-9vj2",
+   "modified": "2026-09-10T03:49:45.518714221Z",
+   "published": "2022-09-06T00:00:27Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "snakeYAML before 1.31 vulnerable to Denial of Service due to Out-of-bounds Write"
+  },
+  "GHSA-cf6r-3wgc-h863": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.6.7.2",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-cf6r-3wgc-h863/GHSA-cf6r-3wgc-h863.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.6.7.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.8.11.4",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-cf6r-3wgc-h863/GHSA-cf6r-3wgc-h863.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.8.11.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-cf6r-3wgc-h863/GHSA-cf6r-3wgc-h863.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-14892"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-200",
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-23T19:29:41Z",
+    "nvd_published_at": "2020-03-02T17:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-cf6r-3wgc-h863",
+   "modified": "2024-02-18T05:32:56.325249Z",
+   "published": "2020-05-15T18:58:58Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Polymorphic deserialization of malicious object in jackson-databind"
+  },
+  "GHSA-cmfg-87vq-g5g4": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/07/GHSA-cmfg-87vq-g5g4/GHSA-cmfg-87vq-g5g4.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.9.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/07/GHSA-cmfg-87vq-g5g4/GHSA-cmfg-87vq-g5g4.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.8.11.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/07/GHSA-cmfg-87vq-g5g4/GHSA-cmfg-87vq-g5g4.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.7.9.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/07/GHSA-cmfg-87vq-g5g4/GHSA-cmfg-87vq-g5g4.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-12814"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2019-07-17T14:51:50Z",
+    "nvd_published_at": "2019-06-19T14:15:10Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-cmfg-87vq-g5g4",
+   "modified": "2024-03-15T01:18:17.903231Z",
+   "published": "2019-07-17T15:26:12Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of untrusted data in FasterXML jackson-databind"
+  },
+  "GHSA-cvm9-fjm9-3572": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-cvm9-fjm9-3572/GHSA-cvm9-fjm9-3572.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-cvm9-fjm9-3572/GHSA-cvm9-fjm9-3572.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36181"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:37:23Z",
+    "nvd_published_at": "2021-01-06T23:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-cvm9-fjm9-3572",
+   "modified": "2024-02-18T05:25:36.165759Z",
+   "published": "2021-12-09T19:16:10Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-cxp5-3px4-pw24": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.21.6",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-cxp5-3px4-pw24/GHSA-cxp5-3px4-pw24.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.19.0"
+        },
+        {
+         "fixed": "2.21.7"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 3.1.6",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-cxp5-3px4-pw24/GHSA-cxp5-3px4-pw24.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.0.0"
+        },
+        {
+         "fixed": "3.1.7"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 3.2.2",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-cxp5-3px4-pw24/GHSA-cxp5-3px4-pw24.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.2.0"
+        },
+        {
+         "fixed": "3.2.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.18.10",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-cxp5-3px4-pw24/GHSA-cxp5-3px4-pw24.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.5.0"
+        },
+        {
+         "fixed": "2.18.11"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.22.2",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-cxp5-3px4-pw24/GHSA-cxp5-3px4-pw24.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.22.0"
+        },
+        {
+         "fixed": "2.22.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2026-91777"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-400"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2026-09-30T15:37:24Z",
+    "nvd_published_at": "2026-09-23T03:17:04Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-cxp5-3px4-pw24",
+   "modified": "2026-09-30T15:46:18.051343022Z",
+   "published": "2026-09-30T15:37:24Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind quadratic forward-reference completion "
+  },
+  "GHSA-f3j5-rmmp-3fc5": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/06/GHSA-f3j5-rmmp-3fc5/GHSA-f3j5-rmmp-3fc5.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/06/GHSA-f3j5-rmmp-3fc5/GHSA-f3j5-rmmp-3fc5.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.8.11.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-17267"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-06-11T21:47:17Z",
+    "nvd_published_at": "2019-10-07T00:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-f3j5-rmmp-3fc5",
+   "modified": "2024-03-15T05:20:35.120151Z",
+   "published": "2020-06-15T18:44:48Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Improper Input Validation in jackson-databind"
+  },
+  "GHSA-f9xh-2qgp-cq57": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-f9xh-2qgp-cq57/GHSA-f9xh-2qgp-cq57.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-f9xh-2qgp-cq57/GHSA-f9xh-2qgp-cq57.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36188"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:25:02Z",
+    "nvd_published_at": "2021-01-06T23:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-f9xh-2qgp-cq57",
+   "modified": "2024-02-18T05:32:05.421673Z",
+   "published": "2021-12-09T19:16:42Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-fmmc-742q-jg75": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/11/GHSA-fmmc-742q-jg75/GHSA-fmmc-742q-jg75.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/11/GHSA-fmmc-742q-jg75/GHSA-fmmc-742q-jg75.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.8.11.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/11/GHSA-fmmc-742q-jg75/GHSA-fmmc-742q-jg75.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.6.7.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-16943"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2019-11-13T00:30:39Z",
+    "nvd_published_at": "2019-10-01T17:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-fmmc-742q-jg75",
+   "modified": "2024-03-16T05:19:55.172981Z",
+   "published": "2019-11-13T00:32:27Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind polymorphic typing issue"
+  },
+  "GHSA-fqwf-pjwf-7vqv": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-fqwf-pjwf-7vqv/GHSA-fqwf-pjwf-7vqv.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-fqwf-pjwf-7vqv/GHSA-fqwf-pjwf-7vqv.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-10673"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-22T20:59:03Z",
+    "nvd_published_at": "2020-03-18T22:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-fqwf-pjwf-7vqv",
+   "modified": "2024-07-03T21:22:37.578162Z",
+   "published": "2020-05-15T18:59:04Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-gjmw-vf9h-g25v": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/11/GHSA-gjmw-vf9h-g25v/GHSA-gjmw-vf9h-g25v.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/11/GHSA-gjmw-vf9h-g25v/GHSA-gjmw-vf9h-g25v.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.8.11.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/11/GHSA-gjmw-vf9h-g25v/GHSA-gjmw-vf9h-g25v.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.6.7.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-17531"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2019-11-13T00:30:58Z",
+    "nvd_published_at": "2019-10-12T21:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-gjmw-vf9h-g25v",
+   "modified": "2024-03-16T05:19:37.211801Z",
+   "published": "2019-11-13T00:32:38Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind polymorphic typing issue"
+  },
+  "GHSA-gwp4-hfv6-p7hw": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/08/GHSA-gwp4-hfv6-p7hw/GHSA-gwp4-hfv6-p7hw.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.9.2"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/08/GHSA-gwp4-hfv6-p7hw/GHSA-gwp4-hfv6-p7hw.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.8.11.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/08/GHSA-gwp4-hfv6-p7hw/GHSA-gwp4-hfv6-p7hw.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.7.9.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/08/GHSA-gwp4-hfv6-p7hw/GHSA-gwp4-hfv6-p7hw.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.6.7.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-14439"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2019-08-01T15:37:50Z",
+    "nvd_published_at": "2019-07-30T11:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-gwp4-hfv6-p7hw",
+   "modified": "2024-03-13T05:27:58.436849Z",
+   "published": "2019-08-01T19:18:06Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of untrusted data in FasterXML jackson-databind"
+  },
+  "GHSA-gww7-p5w4-wrfv": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.6.7.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/03/GHSA-gww7-p5w4-wrfv/GHSA-gww7-p5w4-wrfv.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.7.9.6",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/03/GHSA-gww7-p5w4-wrfv/GHSA-gww7-p5w4-wrfv.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.7.9.7"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.8.11.4",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/03/GHSA-gww7-p5w4-wrfv/GHSA-gww7-p5w4-wrfv.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.8.11.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.1",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/03/GHSA-gww7-p5w4-wrfv/GHSA-gww7-p5w4-wrfv.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.2"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-20330"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-02-25T02:46:33Z",
+    "nvd_published_at": "2020-01-03T04:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-gww7-p5w4-wrfv",
+   "modified": "2024-03-15T01:05:18.790961Z",
+   "published": "2020-03-04T20:52:11Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of Untrusted Data in jackson-databind"
+  },
+  "GHSA-h3cw-g4mq-c5x2": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.5",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-h3cw-g4mq-c5x2/GHSA-h3cw-g4mq-c5x2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.9.10.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-24616"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502",
+     "CWE-94"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-04-27T17:38:11Z",
+    "nvd_published_at": "2020-08-25T18:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-h3cw-g4mq-c5x2",
+   "modified": "2024-02-18T05:30:45.329621Z",
+   "published": "2021-12-09T19:14:51Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Code Injection in jackson-databind"
+  },
+  "GHSA-h4rc-386g-6m85": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/04/GHSA-h4rc-386g-6m85/GHSA-h4rc-386g-6m85.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-11620"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-22T21:17:03Z",
+    "nvd_published_at": "2020-04-07T23:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-h4rc-386g-6m85",
+   "modified": "2026-08-07T08:12:20.696129162Z",
+   "published": "2020-04-23T20:19:02Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-h822-r4r5-v8jg": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/09/GHSA-h822-r4r5-v8jg/GHSA-h822-r4r5-v8jg.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/09/GHSA-h822-r4r5-v8jg/GHSA-h822-r4r5-v8jg.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.8.11.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/09/GHSA-h822-r4r5-v8jg/GHSA-h822-r4r5-v8jg.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.6.7.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-14540"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2019-09-19T09:23:48Z",
+    "nvd_published_at": "2019-09-15T22:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-h822-r4r5-v8jg",
+   "modified": "2026-09-10T03:48:44.515111793Z",
+   "published": "2019-09-23T18:33:25Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Polymorphic Typing issue in FasterXML jackson-databind"
+  },
+  "GHSA-hgj6-7826-r7m5": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/06/GHSA-hgj6-7826-r7m5/GHSA-hgj6-7826-r7m5.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.18.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/06/GHSA-hgj6-7826-r7m5/GHSA-hgj6-7826-r7m5.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.19.0"
+        },
+        {
+         "fixed": "2.21.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/06/GHSA-hgj6-7826-r7m5/GHSA-hgj6-7826-r7m5.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.0.0"
+        },
+        {
+         "fixed": "3.1.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2026-54514"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-918"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2026-06-23T21:22:54Z",
+    "nvd_published_at": "2026-06-23T21:17:02Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-hgj6-7826-r7m5",
+   "modified": "2026-11-10T19:45:35.335928286Z",
+   "published": "2026-06-23T21:22:54Z",
+   "schema_version": "1.9.2",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind: InetSocketAddress deserialization triggers eager DNS resolution (SSRF)"
+  },
+  "GHSA-hhhw-99gj-p3c3": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/09/GHSA-hhhw-99gj-p3c3/GHSA-hhhw-99gj-p3c3.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.yaml:snakeyaml",
+      "purl": "pkg:maven/org.yaml/snakeyaml"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.31"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2022-38750"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-121",
+     "CWE-787"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-09-16T21:17:07Z",
+    "nvd_published_at": "2022-09-05T10:15:00Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-hhhw-99gj-p3c3",
+   "modified": "2026-09-10T03:49:45.766537032Z",
+   "published": "2022-09-06T00:00:27Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "snakeYAML before 1.31 vulnerable to Denial of Service due to Out-of-bounds Write"
+  },
+  "GHSA-j823-4qch-3rgm": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.4",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/06/GHSA-j823-4qch-3rgm/GHSA-j823-4qch-3rgm.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-14060"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-06-18T13:05:54Z",
+    "nvd_published_at": "2020-06-14T21:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-j823-4qch-3rgm",
+   "modified": "2026-08-07T08:12:19.124196052Z",
+   "published": "2020-06-18T14:44:46Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of untrusted data in Jackson Databind"
+  },
+  "GHSA-jjjh-jjxp-wpff": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/10/GHSA-jjjh-jjxp-wpff/GHSA-jjjh-jjxp-wpff.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.4.0-rc1"
+        },
+        {
+         "fixed": "2.12.7.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/10/GHSA-jjjh-jjxp-wpff/GHSA-jjjh-jjxp-wpff.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.13.0"
+        },
+        {
+         "fixed": "2.13.4.2"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2022-42003"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-400",
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-10-04T21:55:46Z",
+    "nvd_published_at": "2022-10-02T05:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-jjjh-jjxp-wpff",
+   "modified": "2026-09-10T03:49:49.858752198Z",
+   "published": "2022-10-03T00:00:31Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Uncontrolled Resource Consumption in Jackson-databind"
+  },
+  "GHSA-m6x4-97wx-4q27": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-m6x4-97wx-4q27/GHSA-m6x4-97wx-4q27.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36184"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:30:19Z",
+    "nvd_published_at": "2021-01-06T23:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-m6x4-97wx-4q27",
+   "modified": "2024-02-18T05:21:54.725837Z",
+   "published": "2021-12-09T19:16:26Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-mc6h-4qgp-37qh": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.4",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/06/GHSA-mc6h-4qgp-37qh/GHSA-mc6h-4qgp-37qh.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-14195"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-06-18T13:05:45Z",
+    "nvd_published_at": "2020-06-16T16:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-mc6h-4qgp-37qh",
+   "modified": "2026-08-07T08:12:25.680646289Z",
+   "published": "2020-06-18T14:44:43Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of untrusted data in Jackson Databind"
+  },
+  "GHSA-mjmj-j48q-9wg2": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 1.33",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/12/GHSA-mjmj-j48q-9wg2/GHSA-mjmj-j48q-9wg2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.yaml:snakeyaml",
+      "purl": "pkg:maven/org.yaml/snakeyaml"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.0"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2022-1471"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-20",
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-12-12T21:19:47Z",
+    "nvd_published_at": "2022-12-01T11:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-mjmj-j48q-9wg2",
+   "modified": "2026-09-10T03:49:50.365884036Z",
+   "published": "2022-12-12T21:19:47Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:L",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "SnakeYaml Constructor Deserialization Remote Code Execution"
+  },
+  "GHSA-mph4-vhrx-mv67": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/07/GHSA-mph4-vhrx-mv67/GHSA-mph4-vhrx-mv67.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.9.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/07/GHSA-mph4-vhrx-mv67/GHSA-mph4-vhrx-mv67.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.8.11.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/07/GHSA-mph4-vhrx-mv67/GHSA-mph4-vhrx-mv67.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.7.9.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/07/GHSA-mph4-vhrx-mv67/GHSA-mph4-vhrx-mv67.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-12384"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2019-06-27T11:07:42Z",
+    "nvd_published_at": "2019-06-24T16:15:15Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-mph4-vhrx-mv67",
+   "modified": "2024-03-15T01:16:21.467932Z",
+   "published": "2019-07-05T21:07:27Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Deserialization of Untrusted Data in FasterXML jackson-databind"
+  },
+  "GHSA-mx7p-6679-8g3q": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/10/GHSA-mx7p-6679-8g3q/GHSA-mx7p-6679-8g3q.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/10/GHSA-mx7p-6679-8g3q/GHSA-mx7p-6679-8g3q.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.8.11.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2019/10/GHSA-mx7p-6679-8g3q/GHSA-mx7p-6679-8g3q.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.6.7.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-16942"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2019-10-28T19:19:01Z",
+    "nvd_published_at": "2019-10-01T17:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-mx7p-6679-8g3q",
+   "modified": "2024-03-15T01:01:46.432481Z",
+   "published": "2019-10-28T20:51:15Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Polymorphic Typing in FasterXML jackson-databind"
+  },
+  "GHSA-p43x-xfjf-5jhr": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-p43x-xfjf-5jhr/GHSA-p43x-xfjf-5jhr.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-p43x-xfjf-5jhr/GHSA-p43x-xfjf-5jhr.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.8.11.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-p43x-xfjf-5jhr/GHSA-p43x-xfjf-5jhr.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.7.9.7"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-9548"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-23T19:24:13Z",
+    "nvd_published_at": "2020-03-02T04:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-p43x-xfjf-5jhr",
+   "modified": "2024-03-15T00:33:14.700288Z",
+   "published": "2020-05-15T18:59:01Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-q93h-jc49-78gg": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-q93h-jc49-78gg/GHSA-q93h-jc49-78gg.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-q93h-jc49-78gg/GHSA-q93h-jc49-78gg.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.8.11.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-q93h-jc49-78gg/GHSA-q93h-jc49-78gg.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.7.9.7"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-9547"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-22T20:58:56Z",
+    "nvd_published_at": "2020-03-02T04:15:00Z",
+    "severity": "CRITICAL"
+   },
+   "id": "GHSA-q93h-jc49-78gg",
+   "modified": "2024-03-16T05:19:47.711015Z",
+   "published": "2020-05-15T18:59:10Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-qjw2-hr98-qgfh": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.6.7.4",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-qjw2-hr98-qgfh/GHSA-qjw2-hr98-qgfh.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0"
+        },
+        {
+         "fixed": "2.6.7.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.5",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-qjw2-hr98-qgfh/GHSA-qjw2-hr98-qgfh.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.9.10.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-24750"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:41:09Z",
+    "nvd_published_at": "2020-09-17T19:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-qjw2-hr98-qgfh",
+   "modified": "2024-02-18T05:20:56.894470Z",
+   "published": "2021-12-09T19:15:36Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-qmqc-x3r4-6v39": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-qmqc-x3r4-6v39/GHSA-qmqc-x3r4-6v39.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2019-14893"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-22T20:58:45Z",
+    "nvd_published_at": "2020-03-02T21:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-qmqc-x3r4-6v39",
+   "modified": "2026-08-07T08:12:32.244710454Z",
+   "published": "2020-05-15T18:59:07Z",
+   "schema_version": "1.9.0",
+   "summary": "Polymorphic deserialization of malicious object in jackson-databind"
+  },
+  "GHSA-r3gr-cxrf-hg25": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.7",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-r3gr-cxrf-hg25/GHSA-r3gr-cxrf-hg25.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-35491"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502",
+     "CWE-913"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-04-08T21:05:38Z",
+    "nvd_published_at": "2020-12-17T19:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-r3gr-cxrf-hg25",
+   "modified": "2024-06-25T14:20:21.323050Z",
+   "published": "2021-12-09T19:15:11Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Serialization gadgets exploit in jackson-databind"
+  },
+  "GHSA-r695-7vr9-jgc2": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-r695-7vr9-jgc2/GHSA-r695-7vr9-jgc2.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36187"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:23:27Z",
+    "nvd_published_at": "2021-01-06T23:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-r695-7vr9-jgc2",
+   "modified": "2024-02-18T05:30:45.856594Z",
+   "published": "2021-12-09T19:16:51Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-rf6r-2c4q-2vwg": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-rf6r-2c4q-2vwg/GHSA-rf6r-2c4q-2vwg.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-10968"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-23T19:30:49Z",
+    "nvd_published_at": "2020-03-26T13:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-rf6r-2c4q-2vwg",
+   "modified": "2026-08-07T08:12:05.828795573Z",
+   "published": "2020-05-15T18:58:54Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-rgv9-q543-rqg4": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/10/GHSA-rgv9-q543-rqg4/GHSA-rgv9-q543-rqg4.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.4.0-rc1"
+        },
+        {
+         "fixed": "2.12.7.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/10/GHSA-rgv9-q543-rqg4/GHSA-rgv9-q543-rqg4.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.13.0"
+        },
+        {
+         "fixed": "2.13.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2022-42004"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-400",
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-10-04T21:56:21Z",
+    "nvd_published_at": "2022-10-02T05:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-rgv9-q543-rqg4",
+   "modified": "2026-09-10T03:49:46.655422609Z",
+   "published": "2022-10-03T00:00:31Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    },
+    {
+     "score": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+     "type": "CVSS_V4"
+    }
+   ],
+   "summary": "Uncontrolled Resource Consumption in FasterXML jackson-databind"
+  },
+  "GHSA-rpr3-cw39-3pxh": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/07/GHSA-rpr3-cw39-3pxh/GHSA-rpr3-cw39-3pxh.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-10650"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-07-15T19:41:47Z",
+    "nvd_published_at": "2022-12-26T20:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-rpr3-cw39-3pxh",
+   "modified": "2026-07-08T06:00:01.572650992Z",
+   "published": "2022-07-15T19:41:47Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind vulnerable to unsafe deserialization"
+  },
+  "GHSA-v3xw-c963-f5hc": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.3",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2020/05/GHSA-v3xw-c963-f5hc/GHSA-v3xw-c963-f5hc.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.9.0"
+        },
+        {
+         "fixed": "2.9.10.4"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-11111"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2020-04-23T19:31:18Z",
+    "nvd_published_at": "2020-03-31T05:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-v3xw-c963-f5hc",
+   "modified": "2026-08-07T08:12:21.424086947Z",
+   "published": "2020-05-15T18:58:50Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind mishandles the interaction between serialization gadgets and typing"
+  },
+  "GHSA-v585-23hc-c647": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/11/GHSA-v585-23hc-c647/GHSA-v585-23hc-c647.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36186"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:16:26Z",
+    "nvd_published_at": "2021-01-06T23:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-v585-23hc-c647",
+   "modified": "2024-02-18T05:22:38.024460Z",
+   "published": "2021-11-19T20:13:06Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-vfqx-33qm-g869": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-vfqx-33qm-g869/GHSA-vfqx-33qm-g869.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.7.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-vfqx-33qm-g869/GHSA-vfqx-33qm-g869.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.6.7.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-36189"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-03-18T23:14:22Z",
+    "nvd_published_at": "2021-01-06T23:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-vfqx-33qm-g869",
+   "modified": "2024-02-18T05:24:26.785781Z",
+   "published": "2021-12-09T19:16:59Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Unsafe Deserialization in jackson-databind"
+  },
+  "GHSA-vvgp-rfg2-7rr6": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-vvgp-rfg2-7rr6/GHSA-vvgp-rfg2-7rr6.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.18.9"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-vvgp-rfg2-7rr6/GHSA-vvgp-rfg2-7rr6.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.19.0"
+        },
+        {
+         "fixed": "2.21.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-vvgp-rfg2-7rr6/GHSA-vvgp-rfg2-7rr6.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.22.0"
+        },
+        {
+         "fixed": "2.22.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-vvgp-rfg2-7rr6/GHSA-vvgp-rfg2-7rr6.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.0.0"
+        },
+        {
+         "fixed": "3.1.5"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-vvgp-rfg2-7rr6/GHSA-vvgp-rfg2-7rr6.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.2.0"
+        },
+        {
+         "fixed": "3.2.1"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2026-77310"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-918"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2026-09-28T20:17:41Z",
+    "nvd_published_at": "2026-08-24T20:17:20Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-vvgp-rfg2-7rr6",
+   "modified": "2026-09-28T20:30:05.324367371Z",
+   "published": "2026-09-28T20:17:41Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind: Incomplete fix for CVE-2026-54514: eager DNS resolution (SSRF) still present in InetAddress deserialization"
+  },
+  "GHSA-w37g-rhq8-7m4j": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2022/11/GHSA-w37g-rhq8-7m4j/GHSA-w37g-rhq8-7m4j.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "org.yaml:snakeyaml",
+      "purl": "pkg:maven/org.yaml/snakeyaml"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.32"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2022-41854"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-121",
+     "CWE-787"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2022-11-21T22:27:27Z",
+    "nvd_published_at": "2022-11-11T13:15:00Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-w37g-rhq8-7m4j",
+   "modified": "2026-09-10T03:50:07.647199817Z",
+   "published": "2022-11-11T19:00:31Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Snakeyaml vulnerable to Stack overflow leading to denial of service"
+  },
+  "GHSA-wh8g-3j2c-rqj5": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.9.10.7",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2021/12/GHSA-wh8g-3j2c-rqj5/GHSA-wh8g-3j2c-rqj5.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.9.10.8"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2020-35490"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-502"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2021-04-08T21:06:39Z",
+    "nvd_published_at": "2020-12-17T19:15:00Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-wh8g-3j2c-rqj5",
+   "modified": "2024-03-15T00:31:15.123603Z",
+   "published": "2021-12-09T19:15:00Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "Serialization gadgets exploit in jackson-databind"
+  },
+  "GHSA-wjgm-6hv5-3cvf": {
+   "affected": [
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-wjgm-6hv5-3cvf/GHSA-wjgm-6hv5-3cvf.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.0.0"
+        },
+        {
+         "fixed": "3.1.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-wjgm-6hv5-3cvf/GHSA-wjgm-6hv5-3cvf.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.2.0"
+        },
+        {
+         "fixed": "3.2.2"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-wjgm-6hv5-3cvf/GHSA-wjgm-6hv5-3cvf.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.8.0"
+        },
+        {
+         "fixed": "2.18.10"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-wjgm-6hv5-3cvf/GHSA-wjgm-6hv5-3cvf.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.19.0"
+        },
+        {
+         "fixed": "2.21.6"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-wjgm-6hv5-3cvf/GHSA-wjgm-6hv5-3cvf.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.22.0"
+        },
+        {
+         "fixed": "2.22.2"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2026-19032"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-470",
+     "CWE-610"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2026-09-28T20:19:19Z",
+    "nvd_published_at": "2026-09-01T04:18:00Z",
+    "severity": "MODERATE"
+   },
+   "id": "GHSA-wjgm-6hv5-3cvf",
+   "modified": "2026-09-28T20:30:05.331167692Z",
+   "published": "2026-09-28T20:19:19Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind: Path Deserialization Missing Scheme Allowlist for FileSystemProvider Resolution"
+  },
+  "GHSA-wv8q-qhhj-9h54": {
+   "affected": [
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.18.10",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-wv8q-qhhj-9h54/GHSA-wv8q-qhhj-9h54.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.0.0"
+        },
+        {
+         "fixed": "2.18.11"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.21.6",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-wv8q-qhhj-9h54/GHSA-wv8q-qhhj-9h54.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.19.0"
+        },
+        {
+         "fixed": "2.21.7"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 2.22.2",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-wv8q-qhhj-9h54/GHSA-wv8q-qhhj-9h54.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "com.fasterxml.jackson.core:jackson-databind",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "2.22.0"
+        },
+        {
+         "fixed": "2.22.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 3.1.6",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-wv8q-qhhj-9h54/GHSA-wv8q-qhhj-9h54.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.0.0"
+        },
+        {
+         "fixed": "3.1.7"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    },
+    {
+     "database_specific": {
+      "last_known_affected_version_range": "<= 3.2.2",
+      "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/09/GHSA-wv8q-qhhj-9h54/GHSA-wv8q-qhhj-9h54.json"
+     },
+     "package": {
+      "ecosystem": "Maven",
+      "name": "tools.jackson.core:jackson-databind",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind"
+     },
+     "ranges": [
+      {
+       "events": [
+        {
+         "introduced": "3.2.0"
+        },
+        {
+         "fixed": "3.2.3"
+        }
+       ],
+       "type": "ECOSYSTEM"
+      }
+     ]
+    }
+   ],
+   "aliases": [
+    "CVE-2026-91776"
+   ],
+   "database_specific": {
+    "cwe_ids": [
+     "CWE-400"
+    ],
+    "github_reviewed": true,
+    "github_reviewed_at": "2026-09-30T15:36:55Z",
+    "nvd_published_at": "2026-09-23T03:17:04Z",
+    "severity": "HIGH"
+   },
+   "id": "GHSA-wv8q-qhhj-9h54",
+   "modified": "2026-09-30T15:46:18.451708212Z",
+   "published": "2026-09-30T15:36:55Z",
+   "schema_version": "1.9.0",
+   "severity": [
+    {
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+     "type": "CVSS_V3"
+    }
+   ],
+   "summary": "jackson-databind retains every unknown raw type ID "
+  }
+ }
+}
