@@ -18,6 +18,9 @@
 ---  ddl         Show the DDL of an entity                       <leader>jpD
 ---  entity      Create an entity from a table                   <leader>jpt
 ---  goto        Jump between entity, repository and table       <leader>jpg
+---  run         Run the JPQL or derived method under the cursor <leader>jpq
+---              in the grid, with the SQL Hibernate generates
+---  sql-log     Restart an app with SQL logging and flag N+1    <leader>jpl
 ---@brief ]]
 
 local M = {
@@ -82,6 +85,18 @@ M.actions = {
       require('java-tools.tools.jpa.gen').entity(root(), args[1])
     end,
   },
+  run = {
+    desc = 'Run the JPQL or derived query method under the cursor',
+    impl = function()
+      require('java-tools.tools.jpa.console').run()
+    end,
+  },
+  ['sql-log'] = {
+    desc = 'Log the SQL of a running app and flag N+1 selects',
+    impl = function()
+      require('java-tools.tools.jpa.console.sqllog').open(root())
+    end,
+  },
   ['goto'] = {
     desc = 'Jump between entity, repository, table and migrations',
     impl = function()
@@ -98,6 +113,8 @@ M.keys = {
   { 'pD', 'ddl' },
   { 'pt', 'entity' },
   { 'pg', 'goto', ft = { 'java', 'sql' } },
+  { 'pq', 'run' },
+  { 'pl', 'sql-log' },
 }
 
 M.server = {
@@ -136,8 +153,8 @@ function M.setup()
   vim.api.nvim_create_autocmd('User', {
     pattern = 'JavaToolsIndex',
     group = vim.api.nvim_create_augroup('java-tools.jpa', { clear = true }),
-    callback = function()
-      require('java-tools.core.server').diagnose_all()
+    callback = function(args)
+      require('java-tools.core.server').diagnose_all(args.data and args.data.root)
     end,
   })
 end

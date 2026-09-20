@@ -152,7 +152,7 @@ end
 ---`OrderBy` is left alone by the caller.
 ---@param s string
 ---@return { text: string, start: integer }[]
-local function split_criteria(s)
+function M.split_criteria(s)
   local parts = {}
   local start = 1
   local i = 1
@@ -173,6 +173,44 @@ local function split_criteria(s)
   parts[#parts + 1] = { text = s:sub(start), start = start }
 
   return parts
+end
+
+---Splits what follows `OrderBy` into its properties and directions: `AuthorDescYearAsc` gives
+---`Author` descending and `Year` ascending.
+---@param order string
+---@return { property: string, start: integer, desc: boolean }[]
+function M.order_parts(order)
+  local out = {}
+  local i = 1
+
+  while i <= #order do
+    local seg_end = #order
+    local dir_len = 0
+    local desc = false
+    local a = order:find('Asc', i, true)
+    local d = order:find('Desc', i, true)
+    local cut
+
+    if a and (not d or a < d) and (order:sub(a + 3, a + 3) == '' or order:sub(a + 3, a + 3):match('%u')) then
+      cut, dir_len = a, 3
+    elseif d and (order:sub(d + 4, d + 4) == '' or order:sub(d + 4, d + 4):match('%u')) then
+      cut, dir_len, desc = d, 4, true
+    end
+
+    if cut then
+      seg_end = cut - 1
+    end
+
+    local prop = order:sub(i, seg_end)
+
+    if prop ~= '' then
+      out[#out + 1] = { property = prop, start = i, desc = desc }
+    end
+
+    i = seg_end + 1 + dir_len
+  end
+
+  return out
 end
 
 ---@class java-tools.derived.Result
@@ -215,7 +253,7 @@ function M.check(model, ent, name)
   local order = order_at and rest:sub(order_at + 7) or nil
 
   if criteria ~= '' then
-    for _, part in ipairs(split_criteria(criteria)) do
+    for _, part in ipairs(M.split_criteria(criteria)) do
       local prop = M.split_operator(part.text)
       local path = M.property(model, ent, prop)
       local s = rest_start + part.start - 1
@@ -235,44 +273,24 @@ function M.check(model, ent, name)
 
   if order then
     local base = rest_start + order_at + 6
-    local i = 1
 
-    while i <= #order do
-      local seg_end = #order
-      local dir_len = 0
-      local a = order:find('Asc', i, true)
-      local d = order:find('Desc', i, true)
-      local cut
+    for _, seg in ipairs(M.order_parts(order)) do
+      local path = M.property(model, ent, seg.property)
+      local s = base + seg.start - 1
 
-      if a and (not d or a < d) and (order:sub(a + 3, a + 3) == '' or order:sub(a + 3, a + 3):match('%u')) then
-        cut, dir_len = a, 3
-      elseif d and (order:sub(d + 4, d + 4) == '' or order:sub(d + 4, d + 4):match('%u')) then
-        cut, dir_len = d, 4
+      if path then
+        res.properties[#res.properties + 1] = { s = s, e = s + #seg.property - 1, path = path }
+      else
+        res.ok = false
+        res.problems[#res.problems + 1] = {
+          s = s,
+          e = s + #seg.property - 1,
+          message = ("No property '%s' on %s to order by"):format(
+            seg.property:sub(1, 1):lower() .. seg.property:sub(2),
+            ent.class
+          ),
+        }
       end
-
-      if cut then
-        seg_end = cut - 1
-      end
-
-      local prop = order:sub(i, seg_end)
-
-      if prop ~= '' then
-        local path = M.property(model, ent, prop)
-        local s = base + i - 1
-
-        if path then
-          res.properties[#res.properties + 1] = { s = s, e = s + #prop - 1, path = path }
-        else
-          res.ok = false
-          res.problems[#res.problems + 1] = {
-            s = s,
-            e = s + #prop - 1,
-            message = ("No property '%s' on %s to order by"):format(prop:sub(1, 1):lower() .. prop:sub(2), ent.class),
-          }
-        end
-      end
-
-      i = seg_end + 1 + dir_len
     end
   end
 

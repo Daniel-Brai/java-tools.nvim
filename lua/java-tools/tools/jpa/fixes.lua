@@ -55,20 +55,7 @@ local function column_name_edits(ctx, field, name, namespace)
   local at = lsputil.pos(ctx.lines, row, 0)
   local edits = { { range = { start = at, ['end'] = at }, newText = indent .. '@Column(name = ' .. literal .. ')\n' } }
 
-  local import = 'import ' .. namespace .. '.persistence.Column;'
-
-  if not ctx.text:find(import, 1, true) and not ctx.text:find(namespace .. '.persistence.*', 1, true) then
-    local last_import
-
-    for i, line in ipairs(ctx.lines) do
-      if line:match('^import ') then
-        last_import = i
-      end
-    end
-
-    local pos = lsputil.pos(ctx.lines, last_import or 1, 0)
-    table.insert(edits, { range = { start = pos, ['end'] = pos }, newText = import .. '\n' })
-  end
+  vim.list_extend(edits, require('java-tools.java.imports').edits(ctx.lines, { namespace .. '.persistence.Column' }))
 
   return edits
 end
@@ -102,7 +89,9 @@ function M.reserved_columns(ctx, model, range, dialects)
           actions[#actions + 1] = {
             title = ("Quote column '%s' so every query quotes it"):format(attr.column),
             kind = 'quickfix',
-            edit = { changes = { [uri] = column_name_edits(ctx, f, reserved.quoted_for_java(attr.column), namespace) } },
+            edit = {
+              changes = { [uri] = column_name_edits(ctx, f, reserved.quoted_for_java(attr.column), namespace) },
+            },
           }
         end
       end

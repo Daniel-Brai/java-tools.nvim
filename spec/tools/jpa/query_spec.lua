@@ -1,6 +1,7 @@
 -- luassert takes a failure message after the value. The lua-language-server stubs don't know that.
 ---@diagnostic disable: redundant-parameter
 
+local fixture = require('spec.support.fixture')
 local scanner = require('java-tools.java.scanner')
 
 -- A model built the way the index builds it, from in-memory sources.
@@ -8,40 +9,29 @@ local function model(sources)
   local index = require('java-tools.java.index')
   local root = vim.fn.tempname()
 
-  for name, lines in pairs(sources) do
+  for name, text in pairs(sources) do
     local path = vim.fs.joinpath(root, 'src', 'main', 'java', 'app', name .. '.java')
     vim.fn.mkdir(vim.fs.dirname(path), 'p')
-    vim.fn.writefile(lines, path)
+    vim.fn.writefile(vim.split(text, '\n'), path)
   end
 
-  vim.fn.writefile({ '<project><artifactId>spring-boot-starter-data-jpa</artifactId></project>' }, root .. '/pom.xml')
+  vim.fn.writefile(vim.split(fixture.text('jpa/shelf/pom.xml'), '\n'), root .. '/pom.xml')
   index.wait(root)
 
   return index.model(root), root
 end
 
-local m, m_root = model {
-  User = {
-    'package app;',
-    '@Entity @Table(name = "users")',
-    'public class User {',
-    '  @Id Long id;',
-    '  String email;',
-    '  String displayName;',
-    '  boolean enabled;',
-    '  @ManyToMany Set<Role> roles;',
-    '  @Embedded Address address;',
-    '}',
-  },
-  Role = {
-    'package app;',
-    '@Entity class Role { @Id Long id; String name; @ManyToMany(mappedBy = "roles") Set<User> users; }',
-  },
-  Address = {
-    'package app;',
-    '@Embeddable class Address { String city; String zipCode; }',
-  },
-}
+-- A model of a fixture project, copied so the index has a folder of its own.
+local function model_of(rel)
+  local index = require('java-tools.java.index')
+  local root = fixture.project(rel)
+
+  index.wait(root)
+
+  return index.model(root), root
+end
+
+local m, m_root = model_of('jpa/accounts')
 
 describe('JPQL analysis', function()
   local jpql = require('java-tools.tools.jpa.jpql')
@@ -91,12 +81,12 @@ describe('JPQL analysis', function()
     local q = 'select u from User u where u.email = 1'
     local def = jpql.definition(m, q, q:find('email') + 1)
     assert.truthy(def and def.path:match('User%.java$'))
-    assert.equal(4, def.row)
+    assert.equal(15, def.row)
   end)
 
   it('maps query offsets back to the buffer across concatenated strings', function()
     local queries = require('java-tools.tools.jpa.queries')
-    local text = 'interface R {\n  @Query("select u " +\n    "from User u")\n  List<User> all();\n}'
+    local text = fixture.text('jpa/queries/UserRepository.java')
     local q = queries.find(text)[1]
     assert.equal('select u from User u', q.text)
     assert.equal('all', q.method)
@@ -153,26 +143,9 @@ end)
 
 describe('entity inspections', function()
   it('flags a final entity without @Id and a bad mappedBy', function()
-    local mm = model {
-      Bad = {
-        'package app;',
-        '@Entity @Data public final class Bad {',
-        '  String name;',
-        '  @OneToMany(mappedBy = "owner") List<Item> items;',
-        '  public Bad(String n) {}',
-        '}',
-      },
-      Item = { 'package app;', '@Entity class Item { @Id Long id; @ManyToOne Bad bad; }' },
-    }
+    local mm = model_of('jpa/bad-entity')
     local inspect = require('java-tools.tools.jpa.inspect')
-    local file = scanner.scan(table.concat({
-      'package app;',
-      '@Entity @Data public final class Bad {',
-      '  String name;',
-      '  @OneToMany(mappedBy = "owner") List<Item> items;',
-      '  public Bad(String n) {}',
-      '}',
-    }, '\n'))
+    local file = scanner.scan(fixture.text('jpa/bad-entity/src/main/java/app/Bad.java'))
     local codes = {}
 
     for _, d in ipairs(inspect.file(mm, file, {})) do
@@ -183,6 +156,41 @@ describe('entity inspections', function()
     assert.is_true(codes['jpa.final'])
     assert.is_true(codes['jpa.mapped-by'])
     assert.is_true(codes['jpa.lombok'])
+  end)
+end)
+
+describe('Lombok on entities', function()
+  local inspect = require('java-tools.tools.jpa.inspect')
+
+  local function lombok(name)
+    local found = {}
+    local src = fixture.text('jpa/lombok/' .. name .. '.java')
+    local mm = model {
+      [name] = src,
+      Customer = fixture.text('jpa/lombok/Customer.java'),
+    }
+
+    for _, d in ipairs(inspect.file(mm, scanner.scan(src), {})) do
+      if d.code == 'jpa.lombok' then
+        table.insert(found, d.message)
+      end
+    end
+
+    return found
+  end
+
+  it('leaves @ToString alone on an entity without relations, or with them excluded', function()
+    assert.same({}, lombok('PersonWithToString'))
+    assert.same({}, lombok('OrderWithExcludedToString'))
+  end)
+
+  it('flags @ToString that walks relations, and @Data even without them', function()
+    assert.equal(1, #lombok('OrderWithToString'))
+
+    local data = lombok('PersonWithData')
+    assert.equal(1, #data)
+    assert.truthy(data[1]:find('lost in sets', 1, true))
+    assert.falsy(data[1]:find('lazy', 1, true))
   end)
 end)
 
@@ -211,21 +219,12 @@ describe('queries by context', function()
   end
 
   it('leaves alone calls that only look like JDBC', function()
-    assert.same({}, kinds('class A { void m() { repo.query("select 1"); list.update(sql); } }'))
-    assert.same({}, kinds('class A { JdbcTemplate jdbc; void m() { jdbc.query(SQL, mapper); } }'))
+    assert.same({}, kinds(fixture.text('jpa/queries/LookalikeCalls.java')))
+    assert.same({}, kinds(fixture.text('jpa/queries/ConstantSql.java')))
   end)
 
   it('reads SQL from JdbcTemplate, NamedParameterJdbcTemplate and JdbcClient', function()
-    local text = table.concat({
-      'class A {',
-      '  private final JdbcTemplate db;',
-      '  void m(NamedParameterJdbcTemplate named) {',
-      '    db.query("select * from book", mapper);',
-      '    named.update("update book set title = :t", params);',
-      '    jdbcClient.sql("select count(*) from book").query(Long.class);',
-      '  }',
-      '}',
-    }, '\n')
+    local text = fixture.text('jpa/queries/JdbcCalls.java')
 
     assert.same({
       'jdbc:sql=select * from book',
@@ -237,7 +236,7 @@ describe('queries by context', function()
   it('reads each @Sql statement as its own SQL', function()
     assert.same(
       { 'Sql:sql=delete from book', 'Sql:sql=insert into book(id) values (1)' },
-      kinds('@Sql(statements = { "delete from book", "insert into book(id) values (1)" }) class T {}')
+      kinds(fixture.text('jpa/queries/SqlStatements.java'))
     )
   end)
 
@@ -251,18 +250,25 @@ describe('queries by context', function()
   it('leaves completion inside :#{...} to SpEL', function()
     local provider = require('java-tools.tools.jpa.provider')
     local buf = vim.api.nvim_create_buf(false, true)
-    vim.api.nvim_buf_set_name(buf, m_root .. '/src/main/java/app/R.java')
-    local line = '  @Query("select r from Role r where r.name = :#{#na") List<Role> f(String name);'
-    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { 'interface R {', line, '}' })
+    vim.api.nvim_buf_set_name(buf, m_root .. '/src/main/java/app/RoleRepository.java')
+    local source = fixture.lines('jpa/queries/SpelRepository.java')
+    local row
+    for i, text in ipairs(source) do
+      if text:find('#na', 1, true) then
+        row = i - 1
+      end
+    end
+    local line = source[row + 1]
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, source)
     local ctx = {
       buf = buf,
       filetype = 'java',
-      lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false),
-      text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), '\n'),
+      lines = source,
+      text = table.concat(source, '\n'),
       root = m_root,
-      row = 1,
+      row = row,
       col = line:find('#na', 1, true) + 2,
-      position = { line = 1, character = line:find('#na', 1, true) + 2 },
+      position = { line = row, character = line:find('#na', 1, true) + 2 },
     }
     ctx.line = line
     ctx.before = line:sub(1, ctx.col)

@@ -28,6 +28,7 @@ local M = {}
 
 ---@class java-tools.jpa.FindOpts
 ---@field query_is_sql? boolean @Query holds SQL, as in Spring Data JDBC projects.
+---@field skip_query? boolean @Query belongs to a store whose queries are not checked.
 
 local ANNOTATIONS = {
   Query = 'value',
@@ -35,6 +36,19 @@ local ANNOTATIONS = {
   NativeQuery = 'value',
   NamedNativeQuery = 'query',
   Formula = 'value',
+}
+
+-- Stores whose own @Query holds something other than JPQL: SQL for the relational ones,
+-- JSON, Cypher or CQL for the rest, which no check here reads.
+local QUERY_STORES = {
+  jdbc = 'sql',
+  r2dbc = 'sql',
+  mongodb = false,
+  neo4j = false,
+  cassandra = false,
+  elasticsearch = false,
+  couchbase = false,
+  redis = false,
 }
 
 local NATIVE_ANNOTATIONS = { NativeQuery = true, NamedNativeQuery = true, Formula = true }
@@ -64,7 +78,8 @@ local JDBC_TYPES = {
   JdbcClient = true,
 }
 
-local cache = {} ---@type table<integer, { key: string, queries: java-tools.jpa.Query[], starts: integer[] }>
+---@type table<integer, { analysis: java-tools.java.Analysis, sql: boolean, queries: java-tools.jpa.Query[] }>
+local cache = require('java-tools.core.server').track {}
 
 ---String tokens of a value from toks[i] up to `,` or `)` at depth 0.
 local function collect(toks, i)
@@ -245,24 +260,60 @@ local function read_sql_annotation(toks, i, queries)
   return j + 1
 end
 
+---What @Query holds in a file, by the store its import names: 'sql', false for a store
+---whose queries are not SQL or JPQL, nil for JPQL.
+---@param toks java-tools.java.Token[]
+---@return 'sql'|false|nil
+local function query_store(toks)
+  for i = 1, #toks - 1 do
+    local t = toks[i]
+
+    if t.t == 'ident' and t.v == 'import' then
+      local parts, k = {}, i + 1
+
+      while toks[k] and toks[k].v ~= ';' do
+        if toks[k].t == 'ident' then
+          parts[#parts + 1] = toks[k].v
+        end
+
+        k = k + 1
+      end
+
+      if parts[3] == 'data' and parts[#parts] == 'Query' and QUERY_STORES[parts[4]] ~= nil then
+        return QUERY_STORES[parts[4]]
+      end
+    elseif t.t == 'ident' and (t.v == 'class' or t.v == 'interface') then
+      return nil
+    end
+  end
+end
+
 ---Finds queries in Java text.
 ---@param text string
 ---@param opts? java-tools.jpa.FindOpts
+---@param tokens? java-tools.java.Token[] Tokens of `text`, when they are already at hand.
 ---@return java-tools.jpa.Query[]
-function M.find(text, opts)
+function M.find(text, opts, tokens)
   opts = opts or {}
-  local toks = scanner.tokenize(text)
+  local toks = tokens or scanner.tokenize(text)
   local names = jdbc_names(toks)
   local queries = {}
   local n = #toks
   local i = 1
+  local store = query_store(toks)
+
+  if store ~= nil then
+    opts = vim.tbl_extend('force', opts, { query_is_sql = store == 'sql', skip_query = store == false })
+  end
 
   while i <= n do
     local t = toks[i]
     local at = toks[i - 1] and toks[i - 1].v == '@'
     local open = toks[i + 1] and toks[i + 1].v == '('
 
-    if t.t == 'ident' and at and open and ANNOTATIONS[t.v] then
+    if t.t == 'ident' and at and open and t.v == 'Query' and opts.skip_query then
+      i = i + 1
+    elseif t.t == 'ident' and at and open and ANNOTATIONS[t.v] then
       i = read_annotation(toks, i, queries, opts)
     elseif t.t == 'ident' and at and open and t.v == 'Sql' then
       i = read_sql_annotation(toks, i, queries)
@@ -299,25 +350,21 @@ function M.find(text, opts)
   return queries
 end
 
----Queries of a buffer, cached until it changes.
+---Queries of a buffer, found once per text.
 ---@param buf integer
 ---@param opts? java-tools.jpa.FindOpts
 ---@return java-tools.jpa.Query[], integer[] line_starts
 function M.of_buffer(buf, opts)
-  opts = opts or {}
-  local key = vim.api.nvim_buf_get_changedtick(buf) .. (opts.query_is_sql and ':sql' or '')
+  local sql = opts ~= nil and opts.query_is_sql == true
+  local analysis = require('java-tools.java.analysis').of(buf)
   local c = cache[buf]
 
-  if c and c.key == key then
-    return c.queries, c.starts
+  if not (c and c.analysis == analysis and c.sql == sql) then
+    c = { analysis = analysis, sql = sql, queries = M.find(analysis.text, opts, analysis.tokens) }
+    cache[buf] = c
   end
 
-  local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), '\n')
-  local queries = M.find(text, opts)
-  local starts = scanner.line_starts(text)
-  cache[buf] = { key = key, queries = queries, starts = starts }
-
-  return queries, starts
+  return c.queries, analysis.starts
 end
 
 ---Buffer offset (1-based) of a query offset.

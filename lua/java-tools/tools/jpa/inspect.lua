@@ -1,13 +1,13 @@
 ---@mod java-tools.tools.jpa.inspect entity inspections
 ---
 ---@brief [[
----Checks entities the way JPA Buddy and IntelliJ do:
+---Checks entities for the mistakes JPA and Hibernate reject or misbehave on:
 ---
 ---  - an entity needs an @Id, a no-argument constructor and must not be final
 ---  - `mappedBy` must name a field of the target that points back
 ---  - relations must target an entity
 ---  - @OneToMany without mappedBy or @JoinColumn makes a join table (hint)
----  - Lombok @Data, @EqualsAndHashCode and @ToString on entities break with lazy relations
+---  - Lombok @Data and @EqualsAndHashCode on entities, and @ToString over relations
 ---  - Hibernate pitfalls: EAGER to-many, @ManyToOne without LAZY, cascading removes
 ---    from the many side, GenerationType.AUTO on PostgreSQL, @Where (deprecated),
 ---    ORDINAL enums
@@ -87,21 +87,31 @@ function M.file(model, file, opts)
         )
       end
 
+      -- Relations toString would walk: lazy loads, and endless recursion both ways.
+      local walked = vim.iter(t.fields):any(function(f)
+        return scanner.find_any(f.annotations, { 'ManyToOne', 'OneToMany', 'OneToOne', 'ManyToMany' }) ~= nil
+          and not scanner.find(f.annotations, 'Exclude')
+      end)
+
       for _, name in ipairs { 'Data', 'EqualsAndHashCode', 'ToString' } do
         local a = scanner.find(t.annotations, name)
+        local message
 
-        if a and (name ~= 'EqualsAndHashCode' or not scanner.arg_text(a, 'onlyExplicitlyIncluded')) then
-          push(
-            d,
-            a.row,
-            a.col,
-            #name + 1,
-            WARN,
-            ('Lombok @%s on an entity: equals, hashCode and toString walk lazy relations and break in sets. Use @Getter/@Setter and an id-based equals.'):format(
-              name
-            ),
-            'jpa.lombok'
-          )
+        if not a or (name == 'EqualsAndHashCode' and scanner.arg_text(a, 'onlyExplicitlyIncluded')) then
+          message = nil
+        elseif name == 'ToString' then
+          message = walked
+            and 'Lombok @ToString on an entity walks its relations, which loads lazy ones and can recurse forever. '
+              .. 'Mark them @ToString.Exclude.'
+        else
+          message = (
+            'Lombok @%s on an entity: hashCode uses every field, so it changes once the generated id is set and the '
+            .. 'entity gets lost in sets%s. Use @Getter/@Setter and an id-based equals.'
+          ):format(name, walked and ', and it walks lazy relations' or '')
+        end
+
+        if message then
+          push(d, a.row, a.col, #name + 1, WARN, message, 'jpa.lombok')
         end
       end
 
@@ -209,7 +219,8 @@ function M.file(model, file, opts)
                   a.col,
                   #rel + 1,
                   WARN,
-                  'EAGER on a to-many relation loads the whole collection on every load. Prefer LAZY with a fetch join or @EntityGraph.',
+                  'EAGER on a to-many relation loads the whole collection on every load. Prefer LAZY with a fetch '
+                    .. 'join or @EntityGraph.',
                   'hibernate.eager'
                 )
               end
@@ -275,7 +286,8 @@ function M.file(model, file, opts)
                 gen.col,
                 #'@GeneratedValue',
                 INFO,
-                'GenerationType.AUTO uses a sequence with allocation size 50 on PostgreSQL. Say IDENTITY or SEQUENCE explicitly.',
+                'GenerationType.AUTO uses a sequence with allocation size 50 on PostgreSQL. Say IDENTITY or SEQUENCE '
+                  .. 'explicitly.',
                 'hibernate.auto'
               )
             end
