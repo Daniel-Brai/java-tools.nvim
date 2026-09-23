@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}/app   # trailing comment
+    username: 'it''s'
+    password: "p#ss"
+servers:
+  - name: one
+  - name: two
+---
+spring.config.activate.on-profile: dev

@@ -33,6 +33,7 @@ local function stamp(root)
   end
 
   table.insert(parts, tostring(util.mtime(sources.saved_file(root))))
+  table.insert(parts, sources.provider_stamp(root))
 
   return table.concat(parts, '|')
 end

@@ -13,12 +13,11 @@
 ---database whose driver is missing restarts the helper with it added.
 ---@brief ]]
 
-local ui = require('java-tools.core.ui')
 local util = require('java-tools.core.util')
 
 local M = {}
 
-local SOURCE = vim.fs.joinpath(vim.fs.dirname(debug.getinfo(1, 'S').source:sub(2)), 'JavaToolsDb.java')
+local helper = require('java-tools.tools.database.helper')
 
 ---@class java-tools.db.Proc
 ---@field sys vim.SystemObj
@@ -35,51 +34,6 @@ local SOURCE = vim.fs.joinpath(vim.fs.dirname(debug.getinfo(1, 'S').source:sub(2
 
 ---@type table<string, java-tools.db.Proc>
 local procs = {}
-
----@param cb fun(cmd: string[]|nil, err: string|nil) the java command before the classpath
-local function helper_cmd(cb)
-  local runtimes = require('java-tools.core.runtimes')
-  local java = runtimes.server_java()
-
-  if not java then
-    return cb(nil, 'No JDK 21 or newer found to run the database helper')
-  end
-
-  local src = util.read_file(SOURCE)
-
-  if not src then
-    return cb(nil, 'JavaToolsDb.java is missing from the plugin')
-  end
-
-  local out = vim.fs.joinpath(
-    vim.fn.stdpath('cache') --[[@as string]],
-    'java-tools',
-    'db',
-    'helper-' .. vim.fn.sha256(src):sub(1, 12)
-  )
-
-  if util.exists(vim.fs.joinpath(out, 'JavaToolsDb.class')) then
-    return cb({ java, '-XX:+UseSerialGC', '-Xss512k', '-XX:TieredStopAtLevel=1', '-cp' }, nil, out)
-  end
-
-  local javac = vim.fs.joinpath(vim.fs.dirname(java), util.is_win and 'javac.exe' or 'javac')
-
-  if vim.fn.executable(javac) ~= 1 then
-    -- A JRE has no javac. Java's source launcher still runs the file directly.
-    return cb({ java, '-XX:+UseSerialGC', SOURCE, '--classpath-from-env' }, nil, nil)
-  end
-
-  vim.fn.mkdir(out, 'p')
-  vim.system({ javac, '-nowarn', '-d', out, SOURCE }, { text = true }, function(res)
-    vim.schedule(function()
-      if res.code ~= 0 then
-        cb(nil, 'Could not compile the database helper: ' .. (res.stderr or ''))
-      else
-        cb({ java, '-XX:+UseSerialGC', '-Xss512k', '-XX:TieredStopAtLevel=1', '-cp' }, nil, out)
-      end
-    end)
-  end)
-end
 
 ---@param proc java-tools.db.Proc
 ---@param line string
@@ -116,20 +70,22 @@ local function on_line(proc, line)
   end
 end
 
----Starts the helper for `root` with these jars, stopping an older one.
+---Starts the helper of `key` for the project `root` with these jars, stopping an older one.
+---@param key string
 ---@param root string
 ---@param jars string[]
+---@param spec java-tools.db.HelperSpec
 ---@param cb fun(proc: java-tools.db.Proc|nil, err: string|nil)
-local function start(root, jars, cb)
-  helper_cmd(function(cmd, err, classes)
+local function start(key, root, jars, spec, cb)
+  helper.command(spec, jars, function(cmd, err, classes)
     if not cmd then
       return cb(nil, err)
     end
 
-    local old = procs[root]
+    local old = procs[key]
 
     if old then
-      M.stop(root)
+      M.stop(key)
     end
 
     local cp = vim.list_extend(classes and { classes } or {}, jars)
@@ -138,7 +94,7 @@ local function start(root, jars, cb)
 
     if classes then
       table.insert(argv, table.concat(cp, util.sep))
-      table.insert(argv, 'JavaToolsDb')
+      table.insert(argv, spec.main)
     else
       -- Source-launcher mode: the classpath goes through the environment.
       table.remove(argv)
@@ -193,8 +149,8 @@ local function start(root, jars, cb)
       end,
     }, function(res)
       vim.schedule(function()
-        if procs[root] == proc then
-          procs[root] = nil
+        if procs[key] == proc then
+          procs[key] = nil
         end
 
         for id, pcb in pairs(proc.pending) do
@@ -209,13 +165,13 @@ local function start(root, jars, cb)
     end
 
     proc.sys = sys
-    procs[root] = proc
+    procs[key] = proc
 
     -- Connections of the process this one replaces come back on their own.
     if old then
       for id, msg in pairs(old.connects) do
         proc.connects[id] = msg
-        M.send(root, vim.deepcopy(msg), function(res)
+        M.send(key, vim.deepcopy(msg), function(res)
           if res.ok then
             proc.connected[id] = res
           end
@@ -254,12 +210,23 @@ function M.send(root, msg, cb)
   return msg.id
 end
 
+---The key a helper process is known by: the project root, plus the suffix of its spec.
+---@param root string
+---@param spec? java-tools.db.HelperSpec
+---@return string
+function M.key(root, spec)
+  return root .. (spec or helper.DEFAULT).suffix
+end
+
 ---Makes sure the helper of `root` has these jars on its classpath.
 ---@param root string
 ---@param jars string[]
 ---@param cb fun(proc: java-tools.db.Proc|nil, err: string|nil)
-function M.ensure(root, jars, cb)
-  local proc = procs[root]
+---@param spec? java-tools.db.HelperSpec Another helper than the JDBC one.
+function M.ensure(root, jars, cb, spec)
+  spec = spec or helper.DEFAULT
+  local key = M.key(root, spec)
+  local proc = procs[key]
 
   if proc then
     local missing = vim.tbl_filter(function(j)
@@ -274,107 +241,16 @@ function M.ensure(root, jars, cb)
     jars = vim.list_extend(vim.deepcopy(proc.jars), missing)
   end
 
-  start(root, jars, cb)
+  start(key, root, jars, spec, cb)
 end
 
-local session_passwords = require('java-tools.tools.database.sources').session_passwords
-
 ---Connects a datasource, finding its driver and asking for a password when needed.
+---See |java-tools.tools.database.connect|.
 ---@param root string
 ---@param src java-tools.db.Source
 ---@param cb fun(info: table|nil, err: string|nil)
 function M.connect(root, src, cb)
-  local proc = procs[root]
-
-  if proc and proc.connected[src.id] then
-    return cb(proc.connected[src.id])
-  end
-
-  local sources = require('java-tools.tools.database.sources')
-  local driver = sources.driver_for(src.url)
-
-  if not driver then
-    return cb(nil, 'No known driver for ' .. src.url)
-  end
-
-  local function with_jars(jars)
-    M.ensure(root, jars, function(p, err)
-      if not p then
-        return cb(nil, err)
-      end
-
-      local password = src.password or session_passwords[src.id]
-
-      local function go(pw)
-        local msg = {
-          op = 'connect',
-          conn = src.id,
-          url = src.url,
-          user = src.user,
-          password = pw,
-          driver = src.driver or driver.class,
-        }
-
-        M.send(root, vim.deepcopy(msg), function(res)
-          if not res.ok then
-            -- A wrong or missing password: ask once, then try again.
-            local auth = (res.error or ''):lower()
-
-            if
-              pw == nil
-              and src.saved
-              and (auth:find('password') or auth:find('authentication') or auth:find('access denied'))
-            then
-              ui.prompt({ prompt = 'Password for ' .. src.name .. ': ' }, function(typed)
-                if typed then
-                  session_passwords[src.id] = typed
-                  go(typed)
-                else
-                  cb(nil, res.error)
-                end
-              end)
-
-              return
-            end
-
-            return cb(nil, res.error)
-          end
-
-          if pw and not src.password then
-            session_passwords[src.id] = pw
-          end
-
-          p.connected[src.id] = res
-          p.connects[src.id] = msg
-          cb(res)
-        end)
-      end
-
-      go(password)
-    end)
-  end
-
-  require('java-tools.tools.database.drivers').find(root, driver, function(jars)
-    if #jars > 0 then
-      return with_jars(jars)
-    end
-
-    vim.ui.select({ 'Download it from Maven Central', 'Cancel' }, {
-      prompt = ('No %s JDBC driver in the project or the local Maven/Gradle caches'):format(driver.name),
-    }, function(choice)
-      if choice ~= 'Download it from Maven Central' then
-        return cb(nil, 'No ' .. driver.name .. ' driver')
-      end
-
-      require('java-tools.tools.database.drivers').download(driver, function(jar, err)
-        if not jar then
-          return cb(nil, err)
-        end
-
-        with_jars { jar }
-      end)
-    end)
-  end)
+  require('java-tools.tools.database.connect').connect(root, src, cb)
 end
 
 ---Whether a source is connected right now.

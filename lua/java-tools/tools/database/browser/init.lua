@@ -1,7 +1,7 @@
 ---@mod java-tools.tools.database.browser the schema browser
 ---
 ---@brief [[
----A tree of the project's datasources, like IntelliJ's Database tool window.
+---A tree of the project's datasources, their schemas and tables.
 ---Children load when a node first opens, so large databases stay fast.
 ---
 ---Keys:

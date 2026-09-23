@@ -1,26 +1,15 @@
----@mod java-tools.tools.database.redis_ui Redis key browser and console
+---@mod java-tools.tools.database.redis_ui.browser Redis key browser
 ---
 ---@brief [[
----The key browser lists keys matching a pattern (SCAN, never KEYS), with their
----type and TTL.
----
----Keys in the browser:
----  <CR>  show the value, laid out for its type
----  /     change the pattern
----  r     reload
----  dd    delete the key (asks first)
----  R     rename the key
----  t     set the TTL in seconds (-1 removes it)
----  c     open the command console
----  q     close, ? help
----
----In the console, <CR> on a line runs it like redis-cli and prints the reply below.
+---Lists the keys matching a pattern with their type and TTL, and acts on the key
+---under the cursor: show, delete, rename and set the TTL.
 ---@brief ]]
 
 local redis = require('java-tools.tools.database.redis')
-local resp = require('java-tools.tools.database.resp')
 local ui = require('java-tools.core.ui')
 local util = require('java-tools.core.util')
+local value = require('java-tools.tools.database.redis_ui.value')
+local console = require('java-tools.tools.database.redis_ui.console')
 
 local M = {}
 
@@ -149,102 +138,6 @@ local function current(b)
   return b.keys[row - 1]
 end
 
----Pretty JSON when a string holds JSON.
----@param s string
----@return string[], string filetype
-local function maybe_json(s)
-  if s:match('^%s*[{%[]') then
-    local ok, v = pcall(vim.json.decode, s)
-
-    if ok then
-      local pok, pretty = pcall(vim.json.encode, v, { indent = '  ' })
-
-      if pok then
-        return vim.split(pretty, '\n', { plain = true }), 'json'
-      end
-    end
-  end
-
-  return vim.split(s, '\n', { plain = true }), 'text'
-end
-
----Shows the value of a key, laid out for its type.
----@param src java-tools.db.Source
----@param key string
----@param kind string
-function M.show_value(src, key, kind)
-  local function open(lines, ft)
-    util.scratch('java-tools://redis/' .. key, lines, { filetype = ft, split = 'botright vnew' })
-  end
-
-  local function pairs_view(reply, header)
-    local lines = { header }
-
-    for i = 1, #reply, 2 do
-      table.insert(lines, ('%s  %s'):format(tostring(reply[i]), tostring(reply[i + 1]):gsub('\n', '↵')))
-    end
-
-    open(lines, 'text')
-  end
-
-  if kind == 'string' then
-    redis.call(src, { 'GET', key }, function(v)
-      if type(v) == 'string' then
-        local lines, ft = maybe_json(v)
-        open(lines, ft)
-      else
-        open(resp.format(v), 'text')
-      end
-    end)
-  elseif kind == 'hash' then
-    redis.call(src, { 'HGETALL', key }, function(v)
-      pairs_view(v, '# hash ' .. key .. ' (field  value)')
-    end)
-  elseif kind == 'list' then
-    redis.call(src, { 'LRANGE', key, 0, 999 }, function(v)
-      local lines = { '# list ' .. key .. ' (first 1000)' }
-
-      for i, item in ipairs(type(v) == 'table' and v or {}) do
-        table.insert(lines, ('%4d  %s'):format(i - 1, tostring(item):gsub('\n', '↵')))
-      end
-
-      open(lines, 'text')
-    end)
-  elseif kind == 'set' then
-    redis.call(src, { 'SSCAN', key, 0, 'COUNT', 1000 }, function(v)
-      local lines = { '# set ' .. key }
-
-      for _, item in ipairs(type(v) == 'table' and v[2] or {}) do
-        table.insert(lines, tostring(item))
-      end
-
-      open(lines, 'text')
-    end)
-  elseif kind == 'zset' then
-    redis.call(src, { 'ZRANGE', key, 0, 999, 'WITHSCORES' }, function(v)
-      local lines = { '# sorted set ' .. key .. ' (score  member)' }
-
-      for i = 1, #v, 2 do
-        table.insert(lines, ('%s  %s'):format(tostring(v[i + 1]), tostring(v[i])))
-      end
-
-      open(lines, 'text')
-    end)
-  elseif kind == 'stream' then
-    redis.call(src, { 'XREVRANGE', key, '+', '-', 'COUNT', 200 }, function(v)
-      open(vim.list_extend({ '# stream ' .. key .. ' (newest 200)' }, resp.format(v)), 'text')
-    end)
-  elseif kind == 'ReJSON-RL' then
-    redis.call(src, { 'JSON.GET', key }, function(v)
-      open(type(v) == 'string' and (maybe_json(v)) or resp.format(v), 'json')
-    end)
-  else
-    redis.call(src, { 'DUMP', key }, function(v)
-      open({ '# ' .. kind .. ' ' .. key, ('%d bytes serialized'):format(type(v) == 'string' and #v or 0) }, 'text')
-    end)
-  end
-end
-
 local HELP = {
   '<CR>  show the value',
   '/     change the pattern',
@@ -287,7 +180,7 @@ function M.open(root, src)
       local k = current(b)
 
       if k then
-        M.show_value(src, k.name, k.type or 'string')
+        value.show_value(src, k.name, k.type or 'string')
       end
     end
 
@@ -360,7 +253,7 @@ function M.open(root, src)
       end)
     end, 'Set TTL')
     map('c', function()
-      M.console(root, src)
+      console.console(root, src)
     end, 'Console')
     map('q', '<cmd>close<cr>', 'Close')
     map('?', function()
@@ -369,72 +262,6 @@ function M.open(root, src)
 
     reload(b)
   end)
-end
-
----Runs the command on the cursor line of a console and writes the reply below it.
----@param buf integer
----@param src java-tools.db.Source
-function M.run_line(buf, src)
-  local row = vim.api.nvim_win_get_cursor(0)[1]
-  local line = vim.api.nvim_buf_get_lines(buf, row - 1, row, false)[1] or ''
-  line = vim.trim(line:gsub('^>%s*', ''))
-
-  if line == '' or line:match('^#') then
-    return
-  end
-
-  local args = resp.split_command(line)
-  local t0 = vim.uv.hrtime()
-
-  redis.call(src, args, function(reply)
-    if not vim.api.nvim_buf_is_valid(buf) then
-      return
-    end
-
-    local out = resp.format(reply, '  ')
-    table.insert(out, ('  # %.1f ms'):format((vim.uv.hrtime() - t0) / 1e6))
-    table.insert(out, '')
-    vim.api.nvim_buf_set_lines(buf, row, row, false, out)
-
-    -- Leave the cursor on a fresh line for the next command.
-    local after = row + #out
-
-    if after >= vim.api.nvim_buf_line_count(buf) then
-      vim.api.nvim_buf_set_lines(buf, after, after, false, { '' })
-    end
-
-    for _, win in ipairs(util.wins_of(buf)) do
-      pcall(vim.api.nvim_win_set_cursor, win, { after + 1, 0 })
-    end
-  end)
-end
-
----Opens the command console of a Redis source.
----@param root string
----@param src java-tools.db.Source
-function M.console(root, src)
-  local _ = root
-  vim.cmd('botright new')
-  local buf = vim.api.nvim_get_current_buf()
-  vim.bo[buf].buftype = 'nofile'
-  vim.bo[buf].bufhidden = 'hide'
-  vim.bo[buf].swapfile = false
-  pcall(vim.api.nvim_buf_set_name, buf, 'java-tools://redis-console/' .. src.id)
-  vim.api.nvim_buf_set_lines(buf, 0, -1, false, {
-    '# ' .. src.name .. ' · type a command, <CR> runs the line',
-    '',
-  })
-  vim.api.nvim_win_set_cursor(0, { 2, 0 })
-
-  vim.keymap.set('n', '<CR>', function()
-    M.run_line(buf, src)
-  end, { buffer = buf, desc = 'Run the Redis command on this line' })
-  vim.keymap.set('i', '<CR>', function()
-    vim.cmd.stopinsert()
-    vim.schedule(function()
-      M.run_line(buf, src)
-    end)
-  end, { buffer = buf, desc = 'Run the Redis command on this line' })
 end
 
 return M

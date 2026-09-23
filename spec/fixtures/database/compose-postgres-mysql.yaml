@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-secret}
+    ports:
+      - "127.0.0.1:55432:5432"
+  mysql:
+    image: docker.io/library/mysql:9
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpw
+      - MYSQL_DATABASE=shop
+    ports:
+      - target: 3306
+        published: 13306

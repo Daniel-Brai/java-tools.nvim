@@ -54,7 +54,7 @@ function M.save(root, list)
     end
   end
 
-  util.write_file(M.saved_file(root), vim.json.encode(out))
+  util.write_file(M.saved_file(root), vim.json.encode(out), { private = true })
 end
 
 return M

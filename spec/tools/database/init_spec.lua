@@ -1,6 +1,8 @@
+local fixture = require('spec.support.fixture')
 local props = require('java-tools.tools.database.props')
 local sources = require('java-tools.tools.database.sources')
 local sql = require('java-tools.tools.database.sql')
+local statement = require('java-tools.sql.statement')
 local grid = require('java-tools.tools.database.grid')
 local resp = require('java-tools.tools.database.resp')
 
@@ -28,33 +30,13 @@ describe('database props', function()
   end)
 
   it('reads .properties with separators, continuations and escapes', function()
-    local p = props.parse_properties(table.concat({
-      '# comment',
-      '! also a comment',
-      'a.b=1',
-      'c : two\\',
-      '    three',
-      'd e\\u0041',
-      'k\\=x=y',
-      'empty=',
-    }, '\n'))
+    local p = props.parse_properties(fixture.text('database/properties/continuations.properties'))
 
     assert.same({ ['a.b'] = '1', c = 'twothree', d = 'eA', ['k=x'] = 'y', empty = '' }, p)
   end)
 
   it('reads YAML maps, lists, quoting and several documents', function()
-    local docs = props.parse_yaml(table.concat({
-      'spring:',
-      '  datasource:',
-      '    url: jdbc:postgresql://${DB_HOST:localhost}/app   # trailing comment',
-      "    username: 'it''s'",
-      '    password: "p#ss"',
-      'servers:',
-      '  - name: one',
-      '  - name: two',
-      '---',
-      'spring.config.activate.on-profile: dev',
-    }, '\n'))
+    local docs = props.parse_yaml(fixture.text('database/datasource.yml'))
 
     assert.equals(2, #docs)
     assert.equals('jdbc:postgresql://${DB_HOST:localhost}/app', docs[1]['spring.datasource.url'])
@@ -66,22 +48,8 @@ describe('database props', function()
 
   it('merges profile files and documents like Spring Boot', function()
     local files = {
-      ['/r/application.yml'] = table.concat({
-        'spring:',
-        '  profiles:',
-        '    active: dev',
-        '  datasource:',
-        '    url: jdbc:postgresql://${DB_HOST:localhost}/base',
-        '    username: base',
-        '---',
-        'spring:',
-        '  config:',
-        '    activate:',
-        '      on-profile: dev',
-        '  datasource:',
-        '    username: devuser',
-      }, '\n'),
-      ['/r/application-dev.properties'] = 'spring.datasource.url=jdbc:postgresql://${DB_HOST:localhost}/dev',
+      ['/r/application.yml'] = fixture.text('database/profiles/application.yml'),
+      ['/r/application-dev.properties'] = fixture.text('database/profiles/application-dev.properties'),
     }
     local read = function(p)
       return files[p]
@@ -110,10 +78,8 @@ describe('database sources', function()
 
   it('only converts R2DBC URLs', function()
     assert.is_nil(sources.r2dbc_to_jdbc('jdbc:h2:mem:x'))
-    assert.equals(
-      'jdbc:postgresql://h:5432/db?ssl=true',
-      sources.r2dbc_to_jdbc('r2dbc:postgresql://h:5432/db?ssl=true')
-    )
+    local url = 'jdbc:postgresql://h:5432/db?ssl=true'
+    assert.equals(url, sources.r2dbc_to_jdbc('r2dbc:postgresql://h:5432/db?ssl=true'))
     assert.equals('jdbc:mysql://h/db', sources.r2dbc_to_jdbc('r2dbc:pool:mysql://h/db'))
   end)
 
@@ -146,7 +112,7 @@ describe('database sources', function()
 
   describe('compose', function()
     it('warns when a service publishes no fixed host port, and ignores non-database services', function()
-      local doc = props.parse_yaml('services:\n  cache:\n    image: redis:7-alpine\n  web:\n    image: nginx\n')[1]
+      local doc = props.parse_yaml(fixture.text('database/compose-cache-web.yaml'))[1]
       local list = sources.from_compose(doc, {}, 'compose.yaml')
 
       assert.equals(1, #list)
@@ -157,28 +123,13 @@ describe('database sources', function()
     it('fills variables from the environment, with defaults for unset or empty ones', function()
       local env = { A = 'x', EMPTY = '' }
       assert.equals('x-def-def-', sources.compose_interpolate('${A}-${B:-def}-${EMPTY:-def}-${EMPTY-def}', env))
-      assert.same({ A = '1', B = 'two words', C = 'x' }, sources.parse_dotenv('# c\nA=1\nB="two words"\nexport C=x\n'))
+      local dotenv = sources.parse_dotenv(fixture.raw('database/dotenv/sample.env'))
+
+      assert.same({ A = '1', B = 'two words', C = 'x' }, dotenv)
     end)
 
     it('connects to Postgres and MySQL services the way Spring Boot does', function()
-      local doc = props.parse_yaml(table.concat({
-        'services:',
-        '  db:',
-        '    image: postgres:17',
-        '    environment:',
-        '      POSTGRES_USER: app',
-        '      POSTGRES_PASSWORD: ${PG_PASSWORD:-secret}',
-        '    ports:',
-        '      - "127.0.0.1:55432:5432"',
-        '  mysql:',
-        '    image: docker.io/library/mysql:9',
-        '    environment:',
-        '      - MYSQL_ROOT_PASSWORD=rootpw',
-        '      - MYSQL_DATABASE=shop',
-        '    ports:',
-        '      - target: 3306',
-        '        published: 13306',
-      }, '\n'))[1]
+      local doc = props.parse_yaml(fixture.text('database/compose-postgres-mysql.yaml'))[1]
 
       local by_origin = {}
 
@@ -196,22 +147,10 @@ describe('database sources', function()
 end)
 
 describe('database sql', function()
-  local text = table.concat({
-    '-- first',
-    "select * from users u where u.name = 'a;b';",
-    '',
-    "insert into t values ('it''s; fine');",
-    'create function f() returns int as $$ begin return 1; end $$ language plpgsql;',
-    '/* only a comment; */',
-    'select 1',
-  }, '\n')
+  local text = fixture.text('database/sql/script.sql')
 
   it('keeps a PL/SQL block, procedure or trigger whole, with the semicolon after END', function()
-    local stmts = sql.split(table.concat({
-      'DECLARE x NUMBER; BEGIN x := 1; IF x = 1 THEN NULL; END IF; END;',
-      'CREATE TRIGGER t BEFORE INSERT ON a FOR EACH ROW BEGIN SET NEW.x = CASE WHEN 1=1 THEN 1 END; END;',
-      'select 1',
-    }, '\n'))
+    local stmts = sql.split(fixture.text('database/sql/plsql-block-and-trigger.sql'))
 
     assert.equals(3, #stmts)
     assert.equals('DECLARE x NUMBER; BEGIN x := 1; IF x = 1 THEN NULL; END IF; END;', stmts[1].text)
@@ -219,14 +158,16 @@ describe('database sql', function()
   end)
 
   it('treats BEGIN; and BEGIN TRANSACTION as plain statements', function()
-    assert.equals(3, #sql.split('BEGIN;\nupdate a set x = 1;\nCOMMIT;'))
-    assert.equals(2, #sql.split('BEGIN TRANSACTION;\nupdate a set x = 1'))
+    assert.equals(3, #sql.split(fixture.text('database/sql/begin-commit.sql')))
+    assert.equals(2, #sql.split(fixture.text('database/sql/begin-transaction.sql')))
   end)
 
   it('ends a statement at a line holding only / or GO', function()
-    local stmts = sql.split('CREATE PROCEDURE p AS SELECT 1\nGO\nbegin\n  null;\nend;\n/\nselect 7 from dual')
+    local stmts = sql.split(fixture.text('database/sql/go-and-slash.sql'))
 
-    assert.same({ 'CREATE PROCEDURE p AS SELECT 1', 'begin\n  null;\nend;', 'select 7 from dual' }, {
+    local block = fixture.text('database/sql/go-and-slash-block.expected')
+
+    assert.same({ 'CREATE PROCEDURE p AS SELECT 1', block, 'select 7 from dual' }, {
       stmts[1].text,
       stmts[2].text,
       stmts[3].text,
@@ -252,10 +193,10 @@ describe('database sql', function()
   end)
 
   it('maps aliases to tables, with and without AS and commas', function()
-    local a = sql.aliases('select u.id from public.users u join orders as o on o.uid = u.id where x')
+    local a = statement.tables('select u.id from public.users u join orders as o on o.uid = u.id where x')
     assert.same({ 'public.users', 'orders' }, { a.u, a.o })
 
-    local b = sql.aliases('select * from a, b bb, c as cc where 1=1')
+    local b = statement.tables('select * from a, b bb, c as cc where 1=1')
     assert.same({ 'b', 'c' }, { b.bb, b.cc })
   end)
 
@@ -268,8 +209,11 @@ describe('database sql', function()
 end)
 
 describe('database grid', function()
-  local cols =
-    { { name = 'id', type = 'INTEGER' }, { name = 'name', type = 'VARCHAR' }, { name = 'note', type = 'CLOB' } }
+  local cols = {
+    { name = 'id', type = 'INTEGER' },
+    { name = 'name', type = 'VARCHAR' },
+    { name = 'note', type = 'CLOB' },
+  }
   local rows = { { 1, 'Ada', vim.NIL }, { 22, 'Zoë "Z"', 'line1\nline2 is quite a bit longer than the cap' } }
 
   it('refuses to write UPDATEs for a table without a primary key', function()
@@ -301,14 +245,8 @@ describe('database grid', function()
   end)
 
   it('writes SQL Server literals so unicode and booleans survive', function()
-    local stmts = grid.updates(
-      'person',
-      cols,
-      rows,
-      { ['1:2'] = 'Zoë ✓' },
-      { 'id' },
-      grid.dialect('Microsoft SQL Server')
-    )
+    local mssql = grid.dialect('Microsoft SQL Server')
+    local stmts = grid.updates('person', cols, rows, { ['1:2'] = 'Zoë ✓' }, { 'id' }, mssql)
 
     assert.same({ "UPDATE person SET name = N'Zoë ✓' WHERE id = 1" }, stmts)
     assert.equals('1', grid.literal(true, 'mssql'))
@@ -316,15 +254,11 @@ describe('database grid', function()
   end)
 
   it('yanks rows as CSV, JSON and INSERT statements', function()
-    assert.equals(
-      'id,name,note\n1,Ada,\n22,"Zoë ""Z""","line1\nline2 is quite a bit longer than the cap"',
-      grid.csv(cols, rows)
-    )
+    local csv = fixture.text('database/csv/person-rows.csv.expected')
+    assert.equals(csv, grid.csv(cols, rows))
     assert.same({ id = 1, name = 'Ada', note = vim.NIL }, vim.json.decode(grid.json(cols, { rows[1] })))
-    assert.equals(
-      "INSERT INTO person (id, name, note) VALUES (1, 'Ada', NULL);",
-      grid.inserts('person', cols, { rows[1] })
-    )
+    local insert = "INSERT INTO person (id, name, note) VALUES (1, 'Ada', NULL);"
+    assert.equals(insert, grid.inserts('person', cols, { rows[1] }))
   end)
 end)
 
@@ -339,10 +273,8 @@ describe('database edits', function()
   end)
 
   it("reads the table from FROM when the driver doesn't name it", function()
-    assert.equals(
-      'jt_items',
-      edit.source_table { columns = unnamed, sql = 'SELECT id, name FROM jt_items WHERE id < 3' }
-    )
+    local named = { columns = unnamed, sql = 'SELECT id, name FROM jt_items WHERE id < 3' }
+    assert.equals('jt_items', edit.source_table(named))
     assert.equals('dbo.jt_items', edit.source_table { columns = unnamed, sql = 'SELECT * FROM [dbo].[jt_items]' })
   end)
 end)

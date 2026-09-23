@@ -146,12 +146,10 @@ local IMAGES = {
   { match = 'valkey', port = 6379, redis = true },
 }
 
----Datasources of a parsed compose file.
+---Names of the services of a parsed compose file.
 ---@param doc table<string, string> flattened compose.yaml
----@param env table<string, string> environment plus .env
----@param label string
----@return java-tools.db.Source[]
-function M.from_compose(doc, env, label)
+---@return table<string, boolean>
+function M.services(doc)
   local services = {}
 
   for k in pairs(doc) do
@@ -162,8 +160,17 @@ function M.from_compose(doc, env, label)
     end
   end
 
+  return services
+end
+
+---Datasources of a parsed compose file.
+---@param doc table<string, string> flattened compose.yaml
+---@param env table<string, string> the project's environment, see `sources.env`
+---@param label string
+---@return java-tools.db.Source[]
+function M.from_compose(doc, env, label)
   local out = {}
-  local names = vim.tbl_keys(services)
+  local names = vim.tbl_keys(M.services(doc))
   table.sort(names)
 
   local function resolve(s)
@@ -207,6 +214,7 @@ function M.from_compose(doc, env, label)
         end
 
         src.origin = label .. ' service ' .. name
+        src.compose = true
 
         if not port then
           src.note = ('%s publishes no fixed host port for %d, so %d is a guess'):format(name, kind.port, kind.port)

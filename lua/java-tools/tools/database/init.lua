@@ -1,7 +1,7 @@
 ---@mod java-tools.tools.database databases
 ---
 ---@brief [[
----IntelliJ's Database tool window, in Neovim and aware of Spring Boot.
+---A database client in Neovim, aware of Spring Boot.
 ---
 ---It finds the project's databases where Spring Boot would: spring.datasource.*,
 ---spring.r2dbc.* and spring.data.redis.* in application.properties/yml (each
@@ -23,10 +23,12 @@
 ---  qk  redis    the Redis key browser
 ---  qa  add      add a connection
 ---  qd  disconnect
+---  q2  h2       in-memory H2 of the running app: its console, or over TCP
 ---       remove   remove a saved connection
 ---
----In-memory H2 (`jdbc:h2:mem:`) exists only inside the running app. Connect
----through the app's H2 TCP server, or point the app at a file database.
+---In-memory H2 (`jdbc:h2:mem:`) exists only inside the running app. `h2` opens
+---the app's H2 console when it is on, or adds a dev-profile configuration that
+---serves the database over TCP and then connects to it.
 ---
 ---Options (`tools.database`):
 ---  `max_rows`          rows per page, 500 by default
@@ -131,6 +133,12 @@ M.actions = {
       end)
     end,
   },
+  h2 = {
+    desc = 'Reach the in-memory H2 of the running app',
+    impl = function()
+      require('java-tools.tools.database.h2').open(root())
+    end,
+  },
   add = {
     desc = 'Add a database connection',
     impl = function()
@@ -188,6 +196,7 @@ M.keys = {
   { 'qk', 'redis', ft = SQL },
   { 'qa', 'add', ft = SQL },
   { 'qd', 'disconnect', ft = SQL },
+  { 'q2', 'h2', ft = SQL },
 }
 
 M.setup = function()
@@ -234,7 +243,7 @@ M.server = {
     local before = table.concat(parts, '\n')
     local whole = stmt and stmt.text or before
     local where = sql.context(before)
-    local aliases = sql.aliases(whole)
+    local aliases = require('java-tools.sql.statement').tables(whole)
     local items = {}
 
     local function columns_of(tname)
@@ -290,7 +299,7 @@ M.server = {
       end
     end
 
-    for _, kw in ipairs(sql.KEYWORDS) do
+    for _, kw in ipairs(require('java-tools.sql.statement').KEYWORDS) do
       table.insert(items, { label = kw, kind = KIND.Keyword, sortText = '2' .. kw })
     end
 

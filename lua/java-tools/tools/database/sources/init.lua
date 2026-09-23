@@ -12,9 +12,17 @@
 ---
 ---Passwords of saved connections are only written when you ask for it. Otherwise
 ---they are asked once per session.
+---
+---A project's files are not trusted with your environment. A placeholder like
+---`${DB_PASSWORD}` is resolved from the project's own properties, its `.env` and
+---compose files, and from a process environment variable only when the project names
+---it in `.env` or compose, or you list it in `tools.database.env`, like
+---`env = { 'DB_PASSWORD' }`. Before the first connection to a host from a project that
+---is not this machine, a compose service or a saved connection, you are asked.
 ---@brief ]]
 
 local compose = require('java-tools.tools.database.sources.compose')
+local env = require('java-tools.tools.database.sources.env')
 local props = require('java-tools.tools.database.props')
 local saved = require('java-tools.tools.database.sources.saved')
 
@@ -26,6 +34,33 @@ M.parse_dotenv = compose.parse_dotenv
 M.saved_file = saved.saved_file
 M.saved = saved.saved
 M.save = saved.save
+
+---Where other tools add datasources, like the containers Testcontainers started. A provider has
+---`discover(root)`, which returns sources, and `stamp(root)`, a string that changes when they do.
+---@type table<string, { discover: fun(root: string): java-tools.db.Source[], stamp: fun(root: string): string }>
+M.providers = {}
+
+---Adds a source of datasources. Registering a name again replaces it.
+---@param name string
+---@param provider { discover: fun(root: string): java-tools.db.Source[], stamp: fun(root: string): string }
+function M.register(name, provider)
+  M.providers[name] = provider
+end
+
+---Changes when the datasources of any provider may have changed.
+---@param root string
+---@return string
+function M.provider_stamp(root)
+  local parts = {}
+
+  for name, provider in pairs(M.providers) do
+    table.insert(parts, name .. '@' .. provider.stamp(root))
+  end
+
+  table.sort(parts)
+
+  return table.concat(parts, '|')
+end
 
 ---Passwords typed or entered this session, by source id. Never written to disk.
 ---@type table<string, string>
@@ -44,6 +79,8 @@ M.session_passwords = {}
 ---@field db? integer Redis database.
 ---@field origin string Where it came from.
 ---@field note? string Something to tell the user, like in-memory H2.
+---@field h2? { db: string, console: boolean, console_path: string, port: integer } In-memory H2 and its console.
+---@field resources? string The resources folder whose properties declare it.
 ---@field saved? boolean
 ---@field save_password? boolean
 
@@ -196,6 +233,14 @@ function M.parse_redis_url(url)
   }
 end
 
+---A credential, or nil while it is still a `${NAME}` placeholder nothing defined. It is never
+---sent as the literal text.
+---@param value string|nil
+---@return string|nil
+local function resolved(value)
+  return value and not value:find('${', 1, true) and value or nil
+end
+
 ---Datasources in one resolved set of Spring properties.
 ---@param p table<string, string>
 ---@param label string
@@ -212,15 +257,21 @@ function M.from_props(p, label)
     local src = {
       kind = 'jdbc',
       url = url,
-      user = p['spring.datasource.username'] or p['spring.r2dbc.username'],
-      password = p['spring.datasource.password'] or p['spring.r2dbc.password'],
+      user = resolved(p['spring.datasource.username'] or p['spring.r2dbc.username']),
+      password = resolved(p['spring.datasource.password'] or p['spring.r2dbc.password']),
       driver = p['spring.datasource.driver-class-name'] or p['spring.datasource.driverClassName'],
       origin = label,
     }
 
     if url:match('^jdbc:h2:mem:') then
-      src.note = 'In-memory H2 lives inside the running app. Connect to the app through H2 TCP '
-        .. '(jdbc:h2:tcp://localhost:9092/mem:NAME) when it starts an H2 server, or use a file database.'
+      src.note = 'In-memory H2 lives inside the running app. `:Java database h2` makes the app '
+        .. 'serve it over TCP for the dev profile, or opens its H2 console.'
+      src.h2 = {
+        db = url:match('^jdbc:h2:mem:([^;]*)'),
+        console = p['spring.h2.console.enabled'] == 'true',
+        console_path = p['spring.h2.console.path'] or '/h2-console',
+        port = tonumber(p['server.port']) or 8080,
+      }
     end
 
     local d = M.driver_for(url)
@@ -237,8 +288,8 @@ function M.from_props(p, label)
       kind = 'redis',
       host = r.host or rhost,
       port = r.port or tonumber(p['spring.data.redis.port'] or p['spring.redis.port']) or 6379,
-      user = r.user or p['spring.data.redis.username'] or p['spring.redis.username'],
-      password = r.password or p['spring.data.redis.password'] or p['spring.redis.password'],
+      user = resolved(r.user or p['spring.data.redis.username'] or p['spring.redis.username']),
+      password = resolved(r.password or p['spring.data.redis.password'] or p['spring.redis.password']),
       db = r.db or tonumber(p['spring.data.redis.database'] or p['spring.redis.database']) or 0,
       name = 'Redis '
         .. (r.host or rhost)
@@ -289,16 +340,29 @@ function M.profiles(dir)
   return list
 end
 
----Every datasource of a project, deduplicated by where it points.
+---Every datasource of a project, deduplicated by where it points. Placeholders in the
+---project's files read the process environment only for variables the project or the
+---user named, see |java-tools.tools.database.sources.env|.
 ---@param root string
 ---@return java-tools.db.Source[]
 function M.discover(root)
-  local util = require('java-tools.core.util')
   local project = require('java-tools.core.project')
-  local env = vim.fn.environ()
-  local dotenv = M.parse_dotenv(util.read_file(vim.fs.joinpath(root, '.env')))
+  local files = env.compose_files(root)
+  local penv = env.project(root, files)
   local list = {}
   local seen = {}
+  local services = {}
+  local composed = {}
+
+  for _, f in ipairs(files) do
+    for _, doc in ipairs(props.parse_yaml(f.text)) do
+      services = vim.tbl_extend('force', services, compose.services(doc))
+
+      for _, s in ipairs(M.from_compose(doc, penv, f.name)) do
+        table.insert(composed, s)
+      end
+    end
+  end
 
   local function add(src)
     local key = src.kind == 'redis' and ('redis://' .. src.host .. ':' .. src.port .. '/' .. (src.db or 0))
@@ -307,6 +371,8 @@ function M.discover(root)
     if not seen[key] then
       seen[key] = true
       src.id = src.id or vim.fn.sha256(key):sub(1, 10)
+      src.root = root
+      src.services = services
       table.insert(list, src)
     end
   end
@@ -315,40 +381,36 @@ function M.discover(root)
     add(s)
   end
 
-  local res_dirs = project.source_dirs(root, 'resources')
-
-  for _, dir in ipairs(res_dirs) do
+  for _, dir in ipairs(project.source_dirs(root, 'resources')) do
     local rel = dir:sub(#root + 2)
-    local cfg = props.load(dir, nil, env)
+    local cfg = props.load(dir, nil, penv)
 
     for _, s in
       ipairs(
         M.from_props(cfg.props, rel .. (#cfg.profiles > 0 and (' (' .. table.concat(cfg.profiles, ',') .. ')') or ''))
       )
     do
+      s.resources = dir
       add(s)
     end
 
     for _, p in ipairs(M.profiles(dir)) do
-      local pcfg = props.load(dir, { p }, env)
+      local pcfg = props.load(dir, { p }, penv)
 
       for _, s in ipairs(M.from_props(pcfg.props, rel .. ' (' .. p .. ')')) do
+        s.resources = dir
         add(s)
       end
     end
   end
 
-  local cenv = vim.tbl_extend('force', dotenv, env)
+  for _, s in ipairs(composed) do
+    add(s)
+  end
 
-  for _, name in ipairs { 'compose.yaml', 'compose.yml', 'docker-compose.yaml', 'docker-compose.yml' } do
-    local text = util.read_file(vim.fs.joinpath(root, name))
-
-    if text then
-      for _, doc in ipairs(props.parse_yaml(text)) do
-        for _, s in ipairs(M.from_compose(doc, cenv, name)) do
-          add(s)
-        end
-      end
+  for _, provider in pairs(M.providers) do
+    for _, s in ipairs(provider.discover(root)) do
+      add(s)
     end
   end
 

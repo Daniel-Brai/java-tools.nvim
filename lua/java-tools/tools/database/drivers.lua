@@ -188,7 +188,8 @@ function M.find(root, driver, cb)
   )
 end
 
----Downloads the newest release of a driver from Maven Central into the cache.
+---Downloads the newest release of a driver from Maven Central into the cache. The jar is
+---checked against the checksum Maven Central publishes before it is kept.
 ---@param driver table from sources.DRIVERS
 ---@param cb fun(jar: string|nil, err: string|nil)
 function M.download(driver, cb)
@@ -197,20 +198,22 @@ function M.download(driver, cb)
   local base = ('https://repo1.maven.org/maven2/%s/%s/'):format(group:gsub('%.', '/'), artifact)
 
   util.http(base .. 'maven-metadata.xml', function(body, err)
-    local version = body and body:match('<release>([^<]+)</release>')
+    local version = require('java-tools.core.version').maven_release(body)
 
     if not version then
-      return cb(nil, err or 'no release in maven-metadata.xml')
+      return cb(nil, err or 'no usable release in maven-metadata.xml')
     end
 
     local file = vim.fs.joinpath(M.cache_dir(), artifact .. '-' .. version .. '.jar')
+    local url = base .. version .. '/' .. artifact .. '-' .. version .. '.jar'
+    local download = require('java-tools.core.download')
     local progress = require('java-tools.core.progress')
     local token = progress.begin('Downloading ' .. driver.name .. ' driver ' .. version)
 
-    util.http(base .. version .. '/' .. artifact .. '-' .. version .. '.jar', function(_, err2)
+    download.file(url, file, { checksum = download.maven_sums(url) }, function(err2)
       progress.finish(token, driver.name .. ' driver ' .. (err2 and 'failed' or 'ready'), err2 ~= nil)
       cb(not err2 and file or nil, err2)
-    end, { output = file })
+    end)
   end)
 end
 

@@ -46,6 +46,19 @@ function M.connect(src, cb)
     return cb(existing)
   end
 
+  require('java-tools.tools.database.sources.trust').gate(src, function(err)
+    if err then
+      return cb(nil, err)
+    end
+
+    M.open(src, cb)
+  end)
+end
+
+---Opens the connection to a Redis source that passed the trust check.
+---@param src java-tools.db.Source
+---@param cb fun(client: java-tools.db.Redis|nil, err: string|nil)
+function M.open(src, cb)
   vim.uv.getaddrinfo(src.host or 'localhost', nil, { socktype = 'stream' }, function(err, res)
     if err or not res or not res[1] then
       return vim.schedule(function()
