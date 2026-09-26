@@ -1,0 +1,5 @@
+GET http://x/one
+
+### two
+# @name two
+GET {{host}}/two

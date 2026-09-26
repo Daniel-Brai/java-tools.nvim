@@ -1,0 +1,11 @@
+### one
+# @name one
+GET {{host}}/one
+
+### two
+# @name two
+POST {{host}}/new
+
+### three
+# @name three
+GET {{host}}/three

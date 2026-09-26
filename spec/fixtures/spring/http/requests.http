@@ -1,0 +1,12 @@
+### one
+# @name one
+GET {{host}}/one
+
+### two
+# @name two
+GET {{host}}/old
+Accept: text/plain
+
+### three
+# @name three
+GET {{host}}/three

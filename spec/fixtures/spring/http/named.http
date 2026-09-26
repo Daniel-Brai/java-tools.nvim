@@ -1,0 +1,7 @@
+### one
+# @name one
+GET {{host}}/one
+
+### two
+# @name two
+DELETE {{host}}/two

@@ -1,0 +1,3 @@
+{
+  "local": { "tags": [], "nested": { "list": [1, 2], "none": null, "empty": {} } }
+}

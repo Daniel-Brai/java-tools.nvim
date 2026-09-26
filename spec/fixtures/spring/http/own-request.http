@@ -1,0 +1,3 @@
+### mine
+# @name mine
+GET {{host}}/mine
