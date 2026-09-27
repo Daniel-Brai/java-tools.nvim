@@ -19,7 +19,8 @@ local M = {}
 ---@field properties table<string, string> Properties of the root object, name to docs.
 ---@field variables table<string, string> `#name` variables, name to docs.
 ---@field unavailable? table<string, string> Variables of the context that aren't set here, name to why.
----@field unavailable_properties? table<string, string> Root properties of the context that aren't set here, name to why.
+---@field unavailable_properties? table<string, string> Root properties of the context that aren't set here, name to
+---why.
 ---@field params? boolean The method's parameters are variables, also as #p0 and #a0.
 ---@field strict? boolean Names on the root object must be known.
 ---@field bare_beans? boolean A bare name is a bean, as in @Value("#{myBean.size}").

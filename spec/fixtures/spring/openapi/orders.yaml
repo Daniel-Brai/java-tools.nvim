@@ -1,0 +1,40 @@
+openapi: 3.1.0
+servers:
+  - url: http://localhost:9000/api
+security:
+  - bearerAuth: []
+paths:
+  /orders/{id}:
+    put:
+      operationId: updateOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: notify
+          in: query
+          required: true
+          schema:
+            type: boolean
+        - name: note
+          in: query
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Order"
+components:
+  schemas:
+    Order:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        status:
+          type: string
+          enum: [NEW, PAID]

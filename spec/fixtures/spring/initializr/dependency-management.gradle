@@ -1,0 +1,5 @@
+dependencyManagement {
+    dependencies {
+        dependency 'com.google.inject:guice:7.0.0'
+    }
+}

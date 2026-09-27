@@ -1,0 +1,7 @@
+dependencies {
+    implementation 'com.google.inject:guice:7.0.0'
+
+    constraints {
+        implementation('com.google.guava:guava:33.0-jre') { because 'aligned by java-tools' }
+    }
+}

@@ -1,0 +1,13 @@
+openapi: 3.1.0   # a comment
+info: { title: "Shop", version: '1.0' }
+tags: [orders, users]
+paths:
+  /orders/{id}:
+    get:
+      description: |
+        Line one
+        Line two
+      parameters:
+        - name: id
+          in: path
+          required: true

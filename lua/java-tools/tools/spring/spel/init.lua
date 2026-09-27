@@ -96,6 +96,10 @@ function M.provider(contexts)
   local provider = {}
 
   function provider.completion(ctx)
+    if not lsputil.maybe_in_string(ctx) then
+      return nil
+    end
+
     local site, off, seg, starts, pos = cursor(ctx)
 
     if not site then

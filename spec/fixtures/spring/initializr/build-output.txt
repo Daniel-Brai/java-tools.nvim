@@ -1,0 +1,5 @@
+[ERROR] /p/src/main/java/A.java:[12,5] cannot find symbol
+[WARNING] /p/src/main/java/B.java:[3,1] deprecated
+/p/src/main/java/C.java:7: error: ; expected
+e: file:///p/build.gradle.kts:4:9 Unresolved reference: foo
+noise

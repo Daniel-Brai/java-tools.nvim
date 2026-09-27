@@ -1,0 +1,7 @@
+<project>
+    <dependencies>
+        <dependency>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+    </dependencies>
+</project>

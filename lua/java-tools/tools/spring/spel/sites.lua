@@ -14,7 +14,6 @@
 ---@brief ]]
 
 local literals = require('java-tools.java.literals')
-local scanner = require('java-tools.java.scanner')
 
 local M = {}
 
@@ -44,8 +43,10 @@ local M = {}
 ---@field annotations table<string, table<string, string>> Annotation name, then attribute, then mode.
 ---@field applies fun(project: java-tools.Project): boolean Cheap check that the project can use it.
 ---@field scope fun(site: java-tools.spel.Site, model: java-tools.index.Model): java-tools.spel.Scope
----@field complete_string? fun(site: java-tools.spel.Site, model: java-tools.index.Model, fn: string|nil, prefix: string): { label: string, doc?: string }[]
----@field check_string? fun(site: java-tools.spel.Site, model: java-tools.index.Model, fn: string|nil, value: string): java-tools.spel.StringProblem|nil
+---@field complete_string? fun(site: java-tools.spel.Site, model: java-tools.index.Model, fn: string|nil,
+---  prefix: string): { label: string, doc?: string }[]
+---@field check_string? fun(site: java-tools.spel.Site, model: java-tools.index.Model, fn: string|nil,
+---  value: string): java-tools.spel.StringProblem|nil
 
 ---@class java-tools.spel.StringProblem
 ---@field message string
@@ -135,33 +136,13 @@ function M.segments(text, mode)
   return template_segments(text, { '#{' })
 end
 
-local cache = {} ---@type table<integer, { key: string, file: java-tools.java.File, starts: integer[] }>
-
----The scanned file of a buffer, cached until it changes.
----@param buf integer
----@return java-tools.java.File, integer[] line_starts
-function M.scan(buf)
-  local tick = tostring(vim.api.nvim_buf_get_changedtick(buf))
-  local c = cache[buf]
-
-  if c and c.key == tick then
-    return c.file, c.starts
-  end
-
-  local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), '\n')
-  local file = scanner.scan(text)
-  local starts = scanner.line_starts(text)
-  cache[buf] = { key = tick, file = file, starts = starts }
-
-  return file, starts
-end
-
 ---Every site of a buffer for the given contexts.
 ---@param buf integer
 ---@param contexts java-tools.spel.Context[]
 ---@return java-tools.spel.Site[], integer[] line_starts
 function M.of_buffer(buf, contexts)
-  local file, starts = M.scan(buf)
+  local analysis = require('java-tools.java.analysis').of(buf)
+  local file, starts = analysis.scan, analysis.starts
   local out = {}
 
   for _, owner in ipairs(literals.annotations(file)) do

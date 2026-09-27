@@ -1,0 +1,7 @@
+spring.cloud.gateway.server.webflux.routes:
+  - id: carts
+    uri: lb://carts
+    predicates:
+      - name: Path
+        args:
+          patterns: /carts/**

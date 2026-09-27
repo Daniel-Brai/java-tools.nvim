@@ -21,7 +21,7 @@
 ---  beans      Beans of the project                     <leader>jbb
 ---  endpoints  Request mappings                         <leader>jbe
 ---  usages     Where a property is used                 <leader>jbu
----  http       .http request for this endpoint          <leader>jbh
+---  http       .http request, sent with kulala.nvim     <leader>jbh
 ---  profile    Set the active Spring profiles           <leader>jbp
 ---  config     Open an application config file          <leader>jbc
 ---  actuator   Data of the running app                  <leader>jba
@@ -34,6 +34,7 @@
 
 local M = {
   desc = 'Spring Boot: properties, beans, endpoints, profiles, actuator, annotation docs',
+  tools = { 'actuator', 'aop', 'cloud', 'http', 'initializr', 'modulith', 'openapi', 'security', 'thymeleaf' },
 }
 
 ---Whether jdtls was given Spring's bundle when it started.
@@ -96,7 +97,7 @@ M.actions = {
     ft = FT,
   },
   actuator = {
-    desc = 'Actuator data of the running app: health, metrics, env...',
+    desc = 'Actuator data of the running app like health, metrics and env',
     impl = function(args)
       actions().actuator(root(), args[1])
     end,
@@ -104,6 +105,12 @@ M.actions = {
       return { 'health', 'metrics', 'env', 'beans', 'mappings', 'configprops', 'loggers', 'info', 'threaddump' }
     end,
     ft = FT,
+  },
+  wiring = {
+    desc = 'Beans for the injection point here, or where this bean is injected',
+    impl = function()
+      require('java-tools.tools.spring.beans').navigate(root())
+    end,
   },
   symbols = {
     desc = 'Spring symbols from the Spring Boot server',
@@ -123,6 +130,7 @@ M.keys = {
   { 'bc', 'config', ft = FT },
   { 'ba', 'actuator', ft = FT },
   { 'bs', 'symbols', ft = FT },
+  { 'bw', 'wiring' },
 }
 
 function M.bundles()
@@ -207,13 +215,61 @@ local function props()
   return require('java-tools.tools.spring.props')
 end
 
+---Whether a buffer's project is a Spring one, so plain Java projects pay nothing.
+---@param ctx java-tools.server.Ctx
+---@return boolean
+local function spring(ctx)
+  return ctx.filetype == 'java' and require('java-tools.core.project').get(ctx.root).uses.spring_boot == true
+end
+
+local function spel()
+  return require('java-tools.tools.spring.spel')
+end
+
+---Joins the lists two providers return.
+local function both(a, b)
+  if not a then
+    return b
+  end
+
+  return b and vim.list_extend(a, b) or a
+end
+
 M.server = {
   filetypes = { 'java', 'jproperties', 'yaml' },
   completion = function(ctx)
+    if spring(ctx) then
+      return require('java-tools.tools.spring.urls').completion(ctx) or spel().completion(ctx)
+    end
+
     return props().completion(ctx)
   end,
   definition = function(ctx)
+    if spring(ctx) then
+      return require('java-tools.tools.spring.urls').definition(ctx)
+    end
+
     return props().definition(ctx)
+  end,
+  diagnostics = function(ctx)
+    if not spring(ctx) then
+      return nil
+    end
+
+    local found = both(
+      require('java-tools.tools.spring.beans').diagnostics(ctx),
+      require('java-tools.tools.spring.urls').diagnostics(ctx)
+    )
+
+    return both(
+      found and require('java-tools.java.lsputil').diagnostics(ctx.lines, found, 'spring'),
+      spel().diagnostics(ctx)
+    )
+  end,
+  code_actions = function(ctx, range)
+    if spring(ctx) then
+      return both(require('java-tools.tools.spring.beans').code_actions(ctx, range), spel().code_actions(ctx, range))
+    end
   end,
   hover = function(ctx)
     if ctx.filetype ~= 'java' then
@@ -229,6 +285,12 @@ M.server = {
           done(text and list and (text .. '\n\n' .. list) or text or list)
         end)
       end
+    end
+
+    local expression = spring(ctx) and spel().hover(ctx)
+
+    if expression then
+      return expression
     end
 
     -- Annotation docs, for any Java project.

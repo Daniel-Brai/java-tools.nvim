@@ -61,7 +61,7 @@ function M.property_keys(root, model)
   end
 
   for _, dir in ipairs(require('java-tools.core.project').source_dirs(root, 'resources')) do
-    for _, file in ipairs(vim.fn.glob(vim.fs.joinpath(dir, 'application*.properties'), true, true)) do
+    for _, file in ipairs(require('java-tools.core.util').glob(dir, 'application*.properties')) do
       for line in (util.file_text(file) or ''):gmatch('[^\n]+') do
         local k = line:match('^%s*([%w%.%-_%[%]]+)%s*[=:]')
 

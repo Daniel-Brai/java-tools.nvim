@@ -1,0 +1,7 @@
+<project>
+    <dependencies>
+        <dependency>
+            <artifactId>spring-modulith-starter-core</artifactId>
+        </dependency>
+    </dependencies>
+</project>

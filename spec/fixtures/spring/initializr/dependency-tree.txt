@@ -1,0 +1,4 @@
+[INFO] com.shop:clash:jar:1.0
+[INFO] +- com.google.inject:guice:jar:7.0.0:compile
+[INFO] |  \- (com.google.guava:guava:jar:31.0.1-jre:compile - omitted for conflict with 30.0-jre)
+[INFO] \- com.google.guava:guava:jar:30.0-jre:compile

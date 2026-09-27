@@ -1,0 +1,9 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: orders
+          uri: lb://orders
+          predicates:
+            - Path=/orders/**
+            - Method=GET

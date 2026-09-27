@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      routes:
+        - id: orders
+          uri: lb://orders
+          predicates:
+            - Path=/api/orders/**
+          filters:
+            - StripPrefix=1
+        - id: payments
+          uri: lb://payments
+          predicates:
+            - Path=/api/payments/**
+        - id: carts
+          uri: lb://orders
+          predicates:
+            - Path=/carts/**
+          filters:
+            - 
