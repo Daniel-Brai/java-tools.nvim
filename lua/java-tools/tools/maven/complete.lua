@@ -1,9 +1,9 @@
 ---@mod java-tools.tools.maven.complete build file completion and hints
 ---
 ---@brief [[
----Completion of groupId, artifactId and version from Maven Central in pom.xml,
----build.gradle and build.gradle.kts, hints on versions with a newer release, and a
----code action to upgrade one.
+---Completion of groupId, artifactId and version from Maven Central in pom.xml, the
+---completion and version hints pieces the Gradle build files share, hints on pom
+---versions with a newer release, and a code action to upgrade one.
 ---
 ---It never waits on the network: it answers from the cache and fetches in the
 ---background, and the next keystroke or the next diagnostics pass gets the result.
@@ -17,7 +17,7 @@ local M = {}
 local KIND = vim.lsp.protocol.CompletionItemKind
 
 ---Asks the client to complete again once background data arrives.
-local function retrigger()
+function M.retrigger()
   vim.schedule(function()
     local mode = vim.api.nvim_get_mode().mode
 
@@ -43,7 +43,7 @@ end
 ---@param labels { label: string, detail?: string, sort?: string }[]
 ---@param kind integer
 ---@return lsp.CompletionItem[]
-local function items(ctx, start_col, labels, kind)
+function M.items(ctx, start_col, labels, kind)
   local util = require('java-tools.core.util')
   local range = {
     start = util.to_lsp(ctx.line, ctx.row, start_col),
@@ -128,7 +128,7 @@ function M.pom(ctx)
       return nil
     end
 
-    local res = central.peek_search('g:' .. prefix .. '*', { rows = 100 }, retrigger)
+    local res = central.peek_search('g:' .. prefix .. '*', { rows = 100 }, M.retrigger)
 
     if not res then
       return {}
@@ -143,14 +143,14 @@ function M.pom(ctx)
       end
     end
 
-    return items(ctx, start_col, groups, KIND.Module)
+    return M.items(ctx, start_col, groups, KIND.Module)
   elseif tag == 'artifactId' then
     local res
 
     if g then
-      res = central.peek_search('g:' .. g, { rows = 200 }, retrigger)
+      res = central.peek_search('g:' .. g, { rows = 200 }, M.retrigger)
     elseif #prefix >= 2 then
-      res = central.peek_search(prefix, { rows = 60 }, retrigger)
+      res = central.peek_search(prefix, { rows = 60 }, M.retrigger)
     end
 
     if not res then
@@ -163,141 +163,186 @@ function M.pom(ctx)
       table.insert(out, { label = r.a, detail = r.g .. ':' .. r.a .. ':' .. (r.v or '') })
     end
 
-    return items(ctx, start_col, out, KIND.Module)
+    return M.items(ctx, start_col, out, KIND.Module)
   else
     if not (g and a) then
       return nil
     end
 
-    local versions = central.peek_versions(g, a, retrigger)
-
-    if not versions then
-      return {}
-    end
-
-    local latest = central.latest_stable(versions)
-    local out = {}
-
-    for _, v in ipairs(versions) do
-      table.insert(out, { label = v, detail = v == latest and 'latest' or nil })
-    end
-
-    return items(ctx, start_col, out, KIND.Value)
+    return M.versions(ctx, g, a, start_col)
   end
 end
 
----Completion inside a Gradle dependency string: 'group:artifact:version'.
+---Completion of the `group:artifact:version` text typed so far. Gradle build scripts
+---and version catalogs use it for their dependency strings.
 ---@param ctx java-tools.server.Ctx
----@return lsp.CompletionItem[]|nil
-function M.gradle(ctx)
-  local quote_col, coord = ctx.before:match('()[\'"]([%w._:%-]*)$')
-
-  if not quote_col then
-    return nil
-  end
-
-  -- Only in dependency declarations.
-  local head = ctx.before:sub(1, quote_col - 1)
-
-  if not head:match('[%a]+%s*%(?%s*$') and not head:match('platform%s*%(%s*$') then
-    return nil
-  end
-
+---@param coord string the text between the quote and the cursor
+---@param opts? { module?: boolean } module: stop after the artifact, there is no version part
+---@return lsp.CompletionItem[]
+function M.coordinates(ctx, coord, opts)
   local parts = vim.split(coord, ':', { plain = true })
   local seg_start = ctx.col - #parts[#parts]
 
   if #parts == 1 then
     if #coord < 2 then
-      return nil
-    end
-
-    local res = central.peek_search(coord, { rows = 40 }, retrigger)
-
-    if not res then
       return {}
     end
 
+    local res = central.peek_search(coord, { rows = 40 }, M.retrigger)
     local out = {}
 
-    for _, r in ipairs(res) do
+    for _, r in ipairs(res or {}) do
       table.insert(out, { label = r.g .. ':' .. r.a, detail = r.v })
     end
 
-    return items(ctx, ctx.col - #coord, out, KIND.Module)
+    return M.items(ctx, ctx.col - #coord, out, KIND.Module)
   elseif #parts == 2 then
-    local res = central.peek_search('g:' .. parts[1], { rows = 200 }, retrigger)
-
-    if not res then
-      return {}
-    end
-
+    local res = central.peek_search('g:' .. parts[1], { rows = 200 }, M.retrigger)
     local out = {}
 
-    for _, r in ipairs(res) do
+    for _, r in ipairs(res or {}) do
       table.insert(out, { label = r.a, detail = r.v })
     end
 
-    return items(ctx, seg_start, out, KIND.Module)
-  else
-    local versions = central.peek_versions(parts[1], parts[2], retrigger)
+    return M.items(ctx, seg_start, out, KIND.Module)
+  elseif opts and opts.module then
+    return {}
+  end
 
-    if not versions then
-      return {}
+  return M.versions(ctx, parts[1], parts[2], seg_start)
+end
+
+---Completion of the versions an artifact has had, newest first.
+---@param ctx java-tools.server.Ctx
+---@param g string
+---@param a string
+---@param start_col integer where the typed version starts
+---@param repo? string repository base url
+---@return lsp.CompletionItem[]
+function M.versions(ctx, g, a, start_col, repo)
+  local versions = central.peek_versions(g, a, M.retrigger, repo)
+  local latest = versions and central.latest_stable(versions)
+  local out = {}
+
+  for _, v in ipairs(versions or {}) do
+    table.insert(out, { label = v, detail = v == latest and 'latest' or nil })
+  end
+
+  return M.items(ctx, start_col, out, KIND.Value)
+end
+
+---@class java-tools.HintSite
+---@field g string
+---@field a string
+---@field current string
+---@field range lsp.Range where the hint shows, in the buffer
+---@field label? string what the message names, `g:a` by default
+---@field repo? string repository the versions come from
+---@field target? { uri: string, range: lsp.Range } where an upgrade writes, the hint range by default
+
+---The hint for a version with a newer stable release, from cached versions only.
+---Missing ones are fetched in the background and `again` runs when they arrive.
+---@param site java-tools.HintSite
+---@param again fun()
+---@return lsp.Diagnostic|nil
+function M.hint(site, again)
+  local versions = central.peek_versions(site.g, site.a, again, site.repo)
+  local latest = versions and central.latest_stable(versions, site.current)
+
+  if not (latest and require('java-tools.core.version').compare(latest, site.current) > 0) then
+    return nil
+  end
+
+  return {
+    range = site.range,
+    severity = vim.lsp.protocol.DiagnosticSeverity.Hint,
+    source = 'java-tools',
+    code = 'outdated',
+    message = ('%s %s is available'):format(site.label or (site.g .. ':' .. site.a), latest),
+    data = { latest = latest, g = site.g, a = site.a, target = site.target },
+  }
+end
+
+---A function that diagnoses a buffer again shortly after background data arrives.
+---Calls in a burst collapse into one pass.
+---@param buf integer
+---@return fun()
+function M.rediagnose(buf)
+  local pending = false
+
+  return function()
+    if not pending then
+      pending = true
+      vim.defer_fn(function()
+        require('java-tools.core.server').diagnose(buf)
+      end, 200)
     end
-
-    local latest = central.latest_stable(versions)
-    local out = {}
-
-    for _, v in ipairs(versions) do
-      table.insert(out, { label = v, detail = v == latest and 'latest' or nil })
-    end
-
-    return items(ctx, seg_start, out, KIND.Value)
   end
 end
 
----Hints on versions with a newer stable release. Uses cached versions, fetching
----missing ones in the background and diagnosing again when they arrive.
+---The edit that writes the version of a diagnostic's `data.latest` where the version lives:
+---the `target` it names, or the diagnostic's own range.
+---@param ctx java-tools.server.Ctx
+---@param d lsp.Diagnostic
+---@return lsp.WorkspaceEdit
+function M.bump_edit(ctx, d)
+  local target = d.data.target or { uri = vim.uri_from_bufnr(ctx.buf), range = d.range }
+
+  return { changes = { [target.uri] = { { range = target.range, newText = d.data.latest } } } }
+end
+
+---Code actions that upgrade the outdated versions the range touches.
+---@param ctx java-tools.server.Ctx
+---@param range lsp.Range
+---@param hints lsp.Diagnostic[]
+---@return lsp.CodeAction[]
+function M.hint_actions(ctx, range, hints)
+  local out = {}
+
+  for _, d in ipairs(hints) do
+    if d.range.start.line <= range['end'].line and d.range['end'].line >= range.start.line then
+      table.insert(out, {
+        title = ('Upgrade %s to %s'):format(d.data.a, d.data.latest),
+        kind = 'quickfix',
+        diagnostics = { d },
+        edit = M.bump_edit(ctx, d),
+      })
+    end
+  end
+
+  return out
+end
+
+---Hints on versions with a newer stable release in a pom.xml. Uses cached versions,
+---fetching missing ones in the background and diagnosing again when they arrive.
 ---@param ctx java-tools.server.Ctx
 ---@return lsp.Diagnostic[]
 function M.pom_hints(ctx)
   local info = pom.read(ctx.text)
   local util = require('java-tools.core.util')
+  local again = M.rediagnose(ctx.buf)
   local out = {}
-  local pending = false
 
-  local list = vim.list_extend(vim.list_extend({}, info.deps), info.plugins)
-
-  for _, d in ipairs(list) do
+  for _, d in ipairs(vim.list_extend(vim.list_extend({}, info.deps), info.plugins)) do
     local vnode = pom.child(d.node, 'version')
     local current = vnode and pom.resolve(info, vnode.text)
 
     -- Literal versions only: a ${property} is upgraded through `:Java maven upgrade`.
     if vnode and vnode.text_s and current and not (vnode.text or ''):find('${', 1, true) and d.g ~= '' then
-      local versions = central.peek_versions(d.g, d.a, function()
-        if not pending then
-          pending = true
-          vim.defer_fn(function()
-            require('java-tools.core.server').diagnose(ctx.buf)
-          end, 200)
-        end
-      end)
-      local latest = versions and central.latest_stable(versions, current)
+      local row, col = util.offset_to_pos(ctx.text, vnode.text_s)
+      local erow, ecol = util.offset_to_pos(ctx.text, vnode.text_e + 1)
+      local hint = M.hint({
+        g = d.g,
+        a = d.a,
+        current = current,
+        range = {
+          start = util.to_lsp(ctx.lines[row + 1], row, col),
+          ['end'] = util.to_lsp(ctx.lines[erow + 1], erow, ecol),
+        },
+      }, again)
 
-      if latest and central.compare(latest, current) > 0 then
-        local row, col = util.offset_to_pos(ctx.text, vnode.text_s)
-        local erow, ecol = util.offset_to_pos(ctx.text, vnode.text_e + 1)
-        table.insert(out, {
-          range = {
-            start = util.to_lsp(ctx.lines[row + 1], row, col),
-            ['end'] = util.to_lsp(ctx.lines[erow + 1], erow, ecol),
-          },
-          severity = vim.lsp.protocol.DiagnosticSeverity.Hint,
-          source = 'java-tools',
-          code = 'outdated',
-          message = ('%s:%s %s is available'):format(d.g, d.a, latest),
-          data = { latest = latest, g = d.g, a = d.a },
-        })
+      if hint then
+        table.insert(out, hint)
       end
     end
   end
@@ -310,20 +355,7 @@ end
 ---@param range lsp.Range
 ---@return lsp.CodeAction[]
 function M.pom_actions(ctx, range)
-  local out = {}
-
-  for _, d in ipairs(M.pom_hints(ctx)) do
-    if d.range.start.line <= range['end'].line and d.range['end'].line >= range.start.line then
-      table.insert(out, {
-        title = ('Upgrade %s to %s'):format(d.data.a, d.data.latest),
-        kind = 'quickfix',
-        diagnostics = { d },
-        edit = { changes = { [vim.uri_from_bufnr(ctx.buf)] = { { range = d.range, newText = d.data.latest } } } },
-      })
-    end
-  end
-
-  return out
+  return M.hint_actions(ctx, range, M.pom_hints(ctx))
 end
 
 return M

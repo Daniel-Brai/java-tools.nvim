@@ -152,7 +152,7 @@ function M.conflicts(roots)
 
     if #versions > 1 then
       table.sort(versions, function(x, y)
-        return require('java-tools.tools.maven.central').compare(x, y) < 0
+        return require('java-tools.core.version').compare(x, y) < 0
       end)
       table.insert(out, { id = id, versions = versions, winner = entry.winner, paths = entry.paths })
     end

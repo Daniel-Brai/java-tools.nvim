@@ -31,16 +31,15 @@ function M.has_sdkman()
   return util.exists(SDKMAN_INIT)
 end
 
----Runs an sdk command in bash and calls back with its output.
----@param args string
+---Runs an sdk command in bash and calls back with its output. The arguments are passed
+---as arguments of the shell, never spliced into its script.
+---@param args string[]
 ---@param cb fun(out: string|nil, err: string|nil)
 local function sdk(args, cb)
-  local script = ('export sdkman_auto_answer=true sdkman_colour_enable=false; source %q && sdk %s'):format(
-    SDKMAN_INIT,
-    args
-  )
+  local script = 'export sdkman_auto_answer=true sdkman_colour_enable=false; source "$1"; shift; sdk "$@" < /dev/null'
+  local cmd = vim.list_extend({ 'bash', '-c', script, 'java-tools-sdk', SDKMAN_INIT }, args)
 
-  vim.system({ 'bash', '-c', script }, { text = true, env = { PAGER = 'cat' } }, function(res)
+  require('java-tools.core.children').track(vim.system(cmd, { text = true, env = { PAGER = 'cat' } }, function(res)
     vim.schedule(function()
       if res.code ~= 0 then
         cb(nil, vim.trim((res.stderr or '') .. (res.stdout or '')))
@@ -48,7 +47,90 @@ local function sdk(args, cb)
         cb(res.stdout or '')
       end
     end)
+  end))
+end
+
+-- Long-term support releases. The newest release joins them from SDKMAN or Adoptium.
+local LTS = { 25, 21, 17, 11, 8 }
+
+local RELEASE_FILE = vim.fs.joinpath(vim.fn.stdpath('cache') --[[@as string]], 'java-tools', 'java-release.json')
+local DAY = 24 * 3600
+
+---Newest generally available Java major in an `sdk list java` output. Pure.
+---@param out string
+---@return integer|nil
+function M.newest_release(out)
+  local newest
+
+  for _, c in ipairs(buildfile.parse_sdk_list(out)) do
+    if not require('java-tools.core.version').is_prerelease(c.id) and not c.id:match('[%.%+%-]ea[%.%-]') then
+      newest = math.max(newest or 0, c.major)
+    end
+  end
+
+  return newest
+end
+
+local refreshing = false
+
+---Looks up the newest Java release in the background, at most once a day.
+local function refresh_release()
+  local cached = util.json(util.read_file(RELEASE_FILE))
+
+  if refreshing or (cached and os.time() - (cached.at or 0) < DAY) then
+    return
+  end
+
+  refreshing = true
+
+  local function store(major)
+    refreshing = false
+
+    if major then
+      pcall(util.write_file, RELEASE_FILE, vim.json.encode { at = os.time(), major = major })
+    end
+  end
+
+  if M.has_sdkman() then
+    sdk({ 'list', 'java' }, function(out)
+      store(out and M.newest_release(out))
+    end)
+  else
+    util.http('https://api.adoptium.net/v3/info/available_releases', function(body)
+      local info = util.json(body)
+      store(info and info.most_recent_feature_release)
+    end)
+  end
+end
+
+---Java majors worth offering, newest first: the newest release, the LTS ones and
+---whatever is installed. Answers right away from the cache and refreshes it behind.
+---@return integer[]
+function M.majors()
+  refresh_release()
+
+  local set = {}
+
+  for _, m in ipairs(LTS) do
+    set[m] = true
+  end
+
+  local cached = util.json(util.read_file(RELEASE_FILE))
+
+  if cached and cached.major then
+    set[cached.major] = true
+  end
+
+  for _, j in ipairs(runtimes().find()) do
+    set[j.major] = true
+  end
+
+  local list = vim.tbl_keys(set)
+  table.sort(list, function(a, b)
+    return a > b
   end)
+
+  return list
 end
 
 ---Shows the installed JDKs; picking one copies its home path.
@@ -82,14 +164,15 @@ function M.install(major, cb)
   cb = cb or function() end
 
   if M.has_sdkman() then
-    sdk('list java', function(out, err)
+    sdk({ 'list', 'java' }, function(out, err)
       if not out then
         util.error('sdk list java failed: ' .. tostring(err))
         return cb(false)
       end
 
+      -- An id comes from SDKMAN's output, so only plain identifiers are offered.
       local candidates = vim.tbl_filter(function(c)
-        return c.major == major
+        return c.major == major and c.id:match('^%w[%w._+-]*$') ~= nil
       end, buildfile.parse_sdk_list(out))
 
       if #candidates == 0 then
@@ -121,7 +204,7 @@ function M.install(major, cb)
         local token = progress.begin('Installing Java ' .. c.id)
 
         -- `sdk install` asks to make it the default; keep the user's default.
-        sdk('install java ' .. c.id .. ' < /dev/null', function(_, e)
+        sdk({ 'install', 'java', c.id }, function(_, e)
           progress.finish(token, e and ('Java ' .. c.id .. ' failed') or ('Java ' .. c.id .. ' installed'), e ~= nil)
 
           if e and not e:find('already installed', 1, true) then
@@ -138,39 +221,13 @@ function M.install(major, cb)
     return
   end
 
-  local arch = ({ x86_64 = 'x64', aarch64 = 'aarch64', arm64 = 'aarch64' })[vim.uv.os_uname().machine] or 'x64'
-  local os_name = vim.fn.has('mac') == 1 and 'mac' or 'linux'
-  local url = ('https://api.adoptium.net/v3/binary/latest/%d/ga/%s/%s/jdk/hotspot/normal/eclipse'):format(
-    major,
-    os_name,
-    arch
-  )
-  local dest = vim.fs.joinpath(vim.env.HOME or '', '.jdks', 'temurin-' .. major)
-  local file = dest .. '.tar.gz'
-  local token = progress.begin('Downloading Temurin ' .. major)
-
-  util.http(url, function(_, err)
-    if err then
-      progress.finish(token, 'Download failed', true)
-      util.error('Could not download Temurin ' .. major .. ': ' .. err)
-      return cb(false)
+  require('java-tools.tools.jdk.temurin').install(major, function(ok)
+    if ok then
+      refresh_runtimes()
     end
 
-    vim.fn.delete(dest, 'rf')
-    vim.fn.mkdir(dest, 'p')
-    vim.system({ 'tar', '-xzf', file, '-C', dest, '--strip-components=1' }, {}, function(res)
-      os.remove(file)
-      vim.schedule(function()
-        progress.finish(
-          token,
-          res.code == 0 and ('Temurin ' .. major .. ' installed') or 'Unpacking failed',
-          res.code ~= 0
-        )
-        refresh_runtimes()
-        cb(res.code == 0)
-      end)
-    end)
-  end, { output = file })
+    cb(ok)
+  end)
 end
 
 ---The build file the Java version lives in.
@@ -268,17 +325,7 @@ function M.set(version)
 
     if not version then
       local current = require('java-tools.core.project').get(root).java_version
-      local majors = { 25, 21, 17, 11, 8 }
-
-      for m in pairs(installed) do
-        if not vim.list_contains(majors, m) then
-          table.insert(majors, m)
-        end
-      end
-
-      table.sort(majors, function(a, b)
-        return a > b
-      end)
+      local majors = M.majors()
 
       local pick = ui.pick_one(majors, 'Java version for ' .. vim.fs.basename(root), function(m)
         local mark = tostring(m) == current and '  (current)' or ''
@@ -293,7 +340,7 @@ function M.set(version)
       version = tostring(pick)
     end
 
-    local major = tonumber(version:match('^1%.(%d+)') or version:match('^(%d+)'))
+    local major = require('java-tools.core.version').java(version)
 
     if not major then
       util.error('Not a Java version: ' .. version)

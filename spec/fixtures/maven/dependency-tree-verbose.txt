@@ -1,0 +1,4 @@
+[INFO] com.x:app:jar:1.0
+[INFO] +- a:b:jar:1.0:compile
+[INFO] |  \- (c:d:jar:2.0:compile - omitted for conflict with 3.0)
+[INFO] \- c:d:jar:3.0:compile

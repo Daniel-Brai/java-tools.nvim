@@ -1,0 +1,9 @@
+[versions]
+jsoup = "1.17.1"
+
+[libraries]
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+guava = "com.google.guava:guava:30.0-jre"
+
+[plugins]
+boot = { id = "org.springframework.boot", version = "4.0.6" }

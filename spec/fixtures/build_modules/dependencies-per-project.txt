@@ -1,0 +1,14 @@
+------------------------------------------------------------
+Project ':core'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath.
+\--- com.acme.tools:tools-lib:1.0 -> project :tools-lib
+
+------------------------------------------------------------
+Project ':service'
+------------------------------------------------------------
+
+runtimeClasspath - Runtime classpath.
++--- com.google.guava:guava:33.0.0-jre
+\--- com.google.guava:guava:31.1-jre -> 33.0.0-jre

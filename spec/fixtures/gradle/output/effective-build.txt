@@ -1,0 +1,19 @@
+@@section plugins
+org.gradle.api.plugins.JavaPlugin
+@@section repositories
+MavenRepo  https://repo.maven.apache.org/maven2/
+@@section buildEnvironment
+
+------------------------------------------------------------
+Root project 'demo'
+------------------------------------------------------------
+
+classpath
+No dependencies
+@@section properties
+------------------------------------------------------------
+Root project 'demo'
+------------------------------------------------------------
+
+group: com.example
+version: 1.0.0

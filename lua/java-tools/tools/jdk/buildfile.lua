@@ -142,7 +142,7 @@ function M.parse_sdk_list(out)
         local id = vim.trim(cols[#cols])
         local version = vim.trim(cols[3])
         local status = #cols >= 6 and vim.trim(cols[5]) or ''
-        local major = tonumber(version:match('^1%.(%d+)') or version:match('^(%d+)'))
+        local major = require('java-tools.core.version').java(version)
 
         if id ~= '' and major then
           table.insert(list, {

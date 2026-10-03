@@ -16,14 +16,18 @@
 ---@brief ]]
 
 local M = {
-  desc = 'List, switch and install JDKs (SDKMAN or Adoptium)',
+  desc = 'List, switch and install JDKs with SDKMAN or Adoptium',
 }
 
 local function impl()
   return require('java-tools.tools.jdk.impl')
 end
 
-local VERSIONS = { '25', '21', '17', '11', '8' }
+---Java versions to offer, newest release first.
+---@return string[]
+local function versions()
+  return vim.tbl_map(tostring, impl().majors())
+end
 
 M.actions = {
   list = {
@@ -38,7 +42,7 @@ M.actions = {
       impl().set(args[1])
     end,
     complete = function()
-      return VERSIONS
+      return versions()
     end,
   },
   install = {
@@ -51,14 +55,14 @@ M.actions = {
         return
       end
 
-      vim.ui.select(VERSIONS, { prompt = 'Install Java' }, function(v)
+      vim.ui.select(versions(), { prompt = 'Install Java' }, function(v)
         if v then
           impl().install(tonumber(v))
         end
       end)
     end,
     complete = function()
-      return VERSIONS
+      return versions()
     end,
   },
 }

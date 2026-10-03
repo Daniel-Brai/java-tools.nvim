@@ -1,0 +1,8 @@
+Build tasks
+-----------
+assemble - Assembles the outputs of this project.
+app:build - Assembles and tests this project.
+
+Other tasks
+-----------
+compileJava

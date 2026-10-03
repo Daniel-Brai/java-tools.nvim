@@ -65,6 +65,15 @@ function M.entry(s)
 
   node.g, node.a = p[1], p[2]
   node.requested = p[3]
+
+  -- `g:a:1.0 -> project :lib` is an included build standing in for the artifact.
+  local substitute = s:match('%->%s+project (%S+)')
+
+  if substitute then
+    node.project = substitute
+    return node
+  end
+
   node.v = selected or p[3]
 
   return node
@@ -156,6 +165,26 @@ function M.conflicts(roots)
   table.sort(out, function(x, y)
     return x.id < y.id
   end)
+
+  return out
+end
+
+---Splits the output of several `dependencies` tasks by the project each one reports.
+---@param lines string[]
+---@return table<string, string[]> lines by project path, '' for the root project
+function M.split_projects(lines)
+  local out, current = {}, nil
+
+  for _, line in ipairs(lines) do
+    local path = line:match("^Project '(:[^']+)'")
+
+    if path or line:match("^Root project '") then
+      current = path or ''
+      out[current] = {}
+    elseif current then
+      table.insert(out[current], line)
+    end
+  end
 
   return out
 end

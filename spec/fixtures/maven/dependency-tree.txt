@@ -1,0 +1,9 @@
+[INFO] --- dependency:3.8.1:tree (default-cli) @ jobportal ---
+[INFO] com.github.danielbrai:jobportal:jar:0.0.1-SNAPSHOT
+[INFO] +- org.springframework.boot:spring-boot-starter-data-jpa:jar:4.0.7:compile
+[INFO] |  +- org.springframework.boot:spring-boot-starter:jar:4.0.7:compile
+[INFO] |  |  \- org.yaml:snakeyaml:jar:2.5:compile
+[INFO] |  \- org.hibernate.orm:hibernate-core:jar:7.2.0.Final:compile
+[INFO] \- com.h2database:h2:jar:2.4.240:runtime
+[INFO] ------------------------------------------------------------------------
+

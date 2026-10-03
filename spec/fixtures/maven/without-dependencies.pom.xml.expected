@@ -1,0 +1,13 @@
+<project>
+  <artifactId>x</artifactId>
+  <dependencies>
+    <dependency>
+      <groupId>g</groupId>
+      <artifactId>a</artifactId>
+      <version>1</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+  </build>
+</project>

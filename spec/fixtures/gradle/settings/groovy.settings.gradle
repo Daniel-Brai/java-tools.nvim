@@ -1,0 +1,10 @@
+dependencyResolutionManagement {
+    versionCatalogs {
+        // tools { from(files('gradle/ignored.toml')) }
+        tools { from(files('gradle/tools.versions.toml')) }
+        libs {
+            from files('gradle/other.toml')
+        }
+        shared { from 'com.acme:catalog:1.0.0' }
+    }
+}

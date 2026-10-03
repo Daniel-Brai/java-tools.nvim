@@ -1,7 +1,7 @@
 ---@mod java-tools.tools.maven Maven
 ---
 ---@brief [[
----Maven without leaving Neovim: a panel like IntelliJ's Maven tool window, goals
+---Maven without leaving Neovim: a panel of the build, goals
 ---run in a terminal with errors in quickfix, Maven Central search to add a
 ---dependency, upgrades, the dependency tree and conflicts, the effective POM,
 ---profiles, offline mode, archetypes, and completion in pom.xml.
@@ -14,12 +14,21 @@
 ---run the Gradle version of the same action:
 ---  mm  panel             mr  run goals / task    mR  run the last again
 ---  ma  add dependency    mx  remove dependency   mu  upgrades
----  mt  dependency tree   mc  conflicts           me  effective POM (Maven)
+---  mt  dependency tree   mc  conflicts           me  effective POM / Gradle build
 ---  mp  profiles (Maven)  mo  offline on/off      ms  skip tests on/off
 ---  ml  reload project      mC  conflicts panel with fixes
+---  mM  depend on another module of the build
+---
+---In a multi-module build, goals run in the module of the current buffer (with
+---`-pl <module> -am`) and dependencies go to its pom. When a parent manages versions,
+---a new dependency's version can go to the parent's <dependencyManagement> instead.
+---
+---Dependencies are also checked against the OSV vulnerability database, with a diagnostic
+---and an upgrade to the first fixed release (see |java-tools.tools.maven.audit|), and
+---`:Java deps audit` and `:Java deps licenses` report on the whole project.
 ---
 ---Actions: `:Java maven {panel|run|rerun|add|remove|upgrade|tree|analyze|
----effective|profiles|offline|skiptests|reload|conflicts|archetype}`
+---effective|profiles|offline|skiptests|wrapper|reload|conflicts|module|archetype}`
 ---@brief ]]
 
 local M = {
@@ -62,7 +71,7 @@ M.actions = {
     end),
   },
   run = {
-    desc = 'Run goals (picker of recent and common ones, or the arguments)',
+    desc = 'Run goals, picked from recent and common ones or typed',
     ft = BUILD_FT,
     impl = build_aware('run', nil, function(args)
       actions().run(args)
@@ -93,7 +102,7 @@ M.actions = {
     end),
   },
   upgrade = {
-    desc = 'Dependencies, plugins and parent with newer versions; upgrade some or all',
+    desc = 'Dependencies, plugins and parent with newer versions, to upgrade some or all',
     ft = BUILD_FT,
     impl = build_aware('upgrade', nil, function()
       actions().upgrade()
@@ -116,7 +125,7 @@ M.actions = {
   effective = {
     desc = 'Show the effective POM',
     ft = BUILD_FT,
-    impl = build_aware('effective', false, function()
+    impl = build_aware('effective', nil, function()
       actions().effective_pom()
     end),
   },
@@ -137,8 +146,15 @@ M.actions = {
   skiptests = {
     desc = 'Skip tests on/off',
     ft = BUILD_FT,
-    impl = build_aware('skiptests', false, function()
+    impl = build_aware('skiptests', nil, function()
       actions().toggle_skip_tests()
+    end),
+  },
+  wrapper = {
+    desc = 'Update the Maven or Gradle wrapper, to the latest release or a version',
+    ft = BUILD_FT,
+    impl = build_aware('wrapper', nil, function(args)
+      require('java-tools.tools.maven.wrapper').run(args)
     end),
   },
   reload = {
@@ -149,11 +165,18 @@ M.actions = {
     end),
   },
   conflicts = {
-    desc = 'Dependency conflicts panel, with fixes (Maven and Gradle)',
+    desc = 'Dependency conflicts in Maven and Gradle builds, with fixes',
     ft = BUILD_FT,
     impl = function()
       require('java-tools.tools.maven.conflicts_panel').open()
     end,
+  },
+  module = {
+    desc = 'Add another module of the build as a dependency',
+    ft = BUILD_FT,
+    impl = build_aware('module', nil, function()
+      require('java-tools.tools.maven.modules').add_module_dependency()
+    end),
   },
   archetype = {
     desc = 'New project from a Maven archetype',
@@ -179,6 +202,7 @@ M.keys = {
   { 'ms', 'skiptests' },
   { 'ml', 'reload' },
   { 'mC', 'conflicts' },
+  { 'mM', 'module' },
 }
 
 local function is_pom(ctx)
@@ -190,8 +214,12 @@ local function is_gradle_build(ctx)
   return base == 'build.gradle' or base == 'build.gradle.kts' or base:match('%.gradle%.kts$') ~= nil
 end
 
+local function gradle()
+  return require('java-tools.tools.gradle.server')
+end
+
 local function is_build_file(ctx)
-  return is_pom(ctx) or is_gradle_build(ctx) or vim.fs.basename(ctx.path) == 'libs.versions.toml'
+  return is_pom(ctx) or is_gradle_build(ctx) or require('java-tools.tools.gradle.toml').is_catalog(ctx.root, ctx.path)
 end
 
 local function conflicts()
@@ -208,9 +236,12 @@ M.server = {
   completion = function(ctx)
     if is_pom(ctx) then
       return require('java-tools.tools.maven.complete').pom(ctx)
-    elseif is_gradle_build(ctx) then
-      return require('java-tools.tools.maven.complete').gradle(ctx)
     end
+
+    return gradle().completion(ctx)
+  end,
+  definition = function(ctx)
+    return gradle().definition(ctx)
   end,
   diagnostics = function(ctx)
     if not is_build_file(ctx) then
@@ -224,8 +255,10 @@ M.server = {
       vim.list_extend(out, require('java-tools.tools.maven.complete').pom_hints(ctx))
     end
 
+    vim.list_extend(out, gradle().diagnostics(ctx))
     vim.list_extend(out, conflicts().diagnostics(ctx, p))
     vim.list_extend(out, conflicts().compat_diagnostics(ctx, p))
+    vim.list_extend(out, require('java-tools.tools.maven.audit').diagnostics(ctx, p))
 
     return out
   end,
@@ -239,12 +272,18 @@ M.server = {
 
     for _, d in ipairs(conflicts().diagnostics(ctx, p)) do
       if d.range.start.line == ctx.row then
-        local c = conflicts().find(p, d.data.id)
+        local c = conflicts().find(p, d.data.id, d.data.module)
 
         if c then
           table.insert(parts, conflicts().explain(c))
         end
       end
+    end
+
+    local accessor = gradle().hover(ctx)
+
+    if accessor then
+      table.insert(parts, accessor)
     end
 
     return #parts > 0 and table.concat(parts, '\n\n') or nil
@@ -259,6 +298,9 @@ M.server = {
     if is_pom(ctx) then
       vim.list_extend(out, require('java-tools.tools.maven.complete').pom_actions(ctx, range))
     end
+
+    vim.list_extend(out, gradle().code_actions(ctx, range))
+    vim.list_extend(out, require('java-tools.tools.maven.audit').code_actions(ctx, project_of(ctx), range))
 
     return out
   end,

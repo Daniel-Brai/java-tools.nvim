@@ -200,7 +200,14 @@ end
 
 ---Opens a panel, or focuses it when it is open.
 ---@param id string Unique per panel, like `maven:/path/to/root`.
----@param opts { title: string, roots: java-tools.TreeNode[], header?: fun(): string[], keys?: table, refresh?: fun(view: java-tools.TreeView), width?: integer }
+---@param opts {
+---  title: string,
+---  roots: java-tools.TreeNode[],
+---  header?: fun(): string[],
+---  keys?: table,
+---  refresh?: fun(view: java-tools.TreeView),
+---  width?: integer
+---}
 ---@return java-tools.TreeView
 function M.open(id, opts)
   local view = views[id]
