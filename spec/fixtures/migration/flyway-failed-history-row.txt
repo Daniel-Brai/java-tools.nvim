@@ -1,0 +1,2 @@
+| Category  | Version | Description | Type | Installed On        | State  |
+| Versioned | 4       | bad         | SQL  | 2026-12-03 22:08:29 | Failed |

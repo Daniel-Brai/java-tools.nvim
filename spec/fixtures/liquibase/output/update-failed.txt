@@ -1,0 +1,7 @@
+Running Changeset: db/changelog/changes/003-orders.yaml::3::shop
+Running Changeset: db/changelog/changes/004-broken.yaml::4::shop
+UPDATE SUMMARY
+ERROR: Exception Primary Reason:  ERROR: relation "public.nope" does not exist
+Unexpected error running Liquibase: Migration failed for changeset db/changelog/changes/004-broken.yaml::4::shop:
+     Reason: liquibase.exception.DatabaseException: ERROR: relation "public.nope" does not exist [Failed SQL: (0) ALTER TABLE public.nope ADD x INTEGER]
+> Task :update FAILED

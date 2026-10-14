@@ -1,0 +1,5 @@
+Liquibase Version: 5.0.4
+2 changesets have not been applied to postgres@jdbc:postgresql://localhost:55432/shop
+     db/changelog/changes/002-email.yaml::2::shop
+     db/changelog/changes/003-orders.yaml::3::shop
+Liquibase command 'status' was executed successfully.

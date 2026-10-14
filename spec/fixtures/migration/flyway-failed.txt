@@ -1,0 +1,5 @@
+[INFO] Migrating schema "public" to version "3 - broken"
+[ERROR] Migration of schema "public" to version "3 - broken" failed! Changes successfully rolled back.
+[ERROR] Failed to execute goal org.flywaydb:flyway-maven-plugin:11.14.1:migrate (default-cli) on project app: org.flywaydb.core.internal.exception.FlywayMigrateException: Failed to execute script V3__broken.sql
+[ERROR] SQL State  : 42P01
+[ERROR] Message    : ERROR: relation "nope" does not exist

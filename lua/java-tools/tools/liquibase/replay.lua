@@ -300,7 +300,8 @@ function M.build(root, log)
   return schema
 end
 
-local cache = {} ---@type table<string, { stamp: string, schema: java-tools.sql.Schema, log: java-tools.liquibase.Changelog }>
+---@type table<string, { stamp: string, schema: java-tools.sql.Schema, log: java-tools.liquibase.Changelog }>
+local cache = {}
 
 local function stamp_of(files)
   local parts = {}
@@ -314,17 +315,9 @@ local function stamp_of(files)
       dirs[d] = true
       parts[#parts + 1] = d .. '@' .. tostring(util.mtime(d))
     end
-
-    local buf = vim.fn.bufnr(f)
-
-    if buf ~= -1 and vim.api.nvim_buf_is_loaded(buf) then
-      parts[#parts + 1] = f .. '#' .. vim.api.nvim_buf_get_changedtick(buf)
-    else
-      parts[#parts + 1] = f .. '@' .. tostring(util.mtime(f))
-    end
   end
 
-  return table.concat(parts, '|')
+  return table.concat(parts, '|') .. '||' .. require('java-tools.tools.flyway.schema.cache').stamp_of(files)
 end
 
 ---The schema the changelogs build, from cache when no changelog changed.
@@ -332,15 +325,20 @@ end
 ---@return java-tools.sql.Schema schema, java-tools.liquibase.Changelog log
 function M.get(root)
   local c = cache[root]
+  local watch = require('java-tools.core.watch')
 
-  -- Cheap check: the files read last time. A new include changes one of them.
-  if c and c.stamp == stamp_of(c.log.files) then
+  -- Cheap check: the files read last time. A new include changes one of them. It is
+  -- only made when something could have changed them.
+  if c and (watch.valid(root, 'changelog') or c.stamp == stamp_of(c.log.files)) then
+    watch.mark(root, 'changelog', c.log.files)
+
     return c.schema, c.log
   end
 
   local log = require('java-tools.tools.liquibase.changelog').load(root)
   local schema = M.build(root, log)
   cache[root] = { stamp = stamp_of(log.files), schema = schema, log = log }
+  watch.mark(root, 'changelog', log.files)
 
   return schema, log
 end

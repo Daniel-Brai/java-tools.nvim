@@ -1,8 +1,16 @@
 ---@mod java-tools.tools.liquibase.actions.panel the changelogs panel
 
+local report_mod = require('java-tools.tools.liquibase.actions.report')
 local util = require('java-tools.core.util')
 
 local M = {}
+
+local STATE_HL = {
+  applied = 'DiagnosticOk',
+  pending = 'DiagnosticWarn',
+  failed = 'DiagnosticError',
+  mismatch = 'DiagnosticError',
+}
 
 local function change_label(ch)
   local a = ch.attrs
@@ -38,6 +46,7 @@ function M.open(root)
       local _, log = require('java-tools.tools.liquibase.replay').get(root)
       local nodes = {}
       local by_file = {}
+      local report = require('java-tools.tools.liquibase.actions.goals').state[root]
 
       for _, f in ipairs(log.files) do
         by_file[f] = {
@@ -65,10 +74,16 @@ function M.open(root)
           }
         end
 
+        local state, detail = nil, nil
+
+        if report then
+          state, detail = report_mod.state_of(report, cs.id, cs.author)
+        end
+
         local node = {
           text = cs.id,
-          detail = cs.author,
-          hl = 'Number',
+          detail = cs.author .. (detail and ('  ' .. detail) or ''),
+          hl = STATE_HL[state] or 'Number',
           children = children,
           data = { path = cs.file },
           action = #children == 0 and function()
@@ -123,6 +138,26 @@ function M.open(root)
         function()
           vim.cmd('wincmd p')
           require('java-tools.tools.liquibase.actions').generate(root)
+        end,
+      },
+      {
+        's',
+        'liquibase status: what the database has applied',
+        function()
+          local goals = require('java-tools.tools.liquibase.actions.goals')
+
+          goals.refresh(root, function(r)
+            local _, log = require('java-tools.tools.liquibase.replay').get(root)
+            util.notify(report_mod.summary(r, log.changesets))
+          end)
+        end,
+      },
+      {
+        'b',
+        'roll back the last change sets (asks how many)',
+        function()
+          vim.cmd('wincmd p')
+          require('java-tools.tools.liquibase.actions.goals').rollback(root)
         end,
       },
       {

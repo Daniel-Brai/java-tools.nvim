@@ -129,7 +129,11 @@ function M.from_diff(changes, expected)
       local c = expected_col(expected, ch.table, ch.column)
       out[#out + 1] = {
         type = ch.kind == 'set_not_null' and 'addNotNullConstraint' or 'dropNotNullConstraint',
-        attrs = { { 'tableName', ch.table }, { 'columnName', ch.column }, { 'columnDataType', c and c.type or 'text' } },
+        attrs = {
+          { 'tableName', ch.table },
+          { 'columnName', ch.column },
+          { 'columnDataType', c and c.type or 'text' },
+        },
       }
     elseif ch.kind == 'add_fk' then
       local c = expected_col(expected, ch.table, ch.column)

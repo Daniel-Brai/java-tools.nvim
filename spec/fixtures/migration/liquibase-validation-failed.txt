@@ -1,0 +1,4 @@
+[INFO] ERROR: Exception Primary Reason:  Validation Failed:
+     1 changesets check sum
+          db/changelog/db.changelog-master.xml::1::shop was: 9:a6a1 but is now: 9:e4a9
+

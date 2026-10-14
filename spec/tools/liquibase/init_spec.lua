@@ -1,63 +1,40 @@
 local yaml = require('java-tools.tools.liquibase.yaml')
 local xml = require('java-tools.tools.liquibase.xml')
 local replay = require('java-tools.tools.liquibase.replay')
+local fixture = require('spec.support.fixture')
+local support = require('spec.support.liquibase')
 
-local function project(files)
-  local dir = vim.fn.tempname()
+local project = support.project
+local DIR = support.DIR
 
-  for name, text in pairs(files) do
-    local p = dir .. '/' .. name
-    vim.fn.mkdir(vim.fs.dirname(p), 'p')
-    vim.fn.writefile(vim.split(text, '\n'), p)
-  end
-
-  return dir
-end
-
-local POM = '<project><artifactId>liquibase-core</artifactId></project>'
-local DIR = 'src/main/resources/db/changelog/'
+local POM = support.POM
 
 describe('liquibase yaml', function()
   it('gives nothing for empty or comment-only text', function()
     assert.is_nil((yaml.parse('')))
-    assert.is_nil((yaml.parse('# only a comment\n\n')))
+    assert.is_nil((yaml.parse(fixture.raw('liquibase/yaml/comment-only.yaml'))))
   end)
 
   it('skips lines that are not keys and reads only the first document', function()
-    local v = yaml.parse('a: 1\njust words\nb: 2\n---\nc: 3\n')
+    local v = yaml.parse(fixture.raw('liquibase/yaml/not-keys-two-documents.yaml'))
     assert.same({ a = '1', b = '2' }, v)
   end)
 
   it('keeps quoted values with colons and hashes as they are', function()
-    local v = yaml.parse([[url: "jdbc:h2:mem:x#1"
-note: 'it''s here' # a comment]])
+    local v = yaml.parse(fixture.text('liquibase/yaml/quoted-values.yaml'))
     assert.equal('jdbc:h2:mem:x#1', v.url)
     assert.equal("it's here", v.note)
   end)
 
   it('reads a changelog with nested lists, flow maps, block SQL and rows', function()
-    local v, rows = yaml.parse([[
-databaseChangeLog:
-  - changeSet:
-      id: 1
-      author: dan
-      changes:
-        - createTable:
-            tableName: users
-            columns:
-              - column: {name: id, type: bigint}
-        - sql:
-            sql: |
-              insert into users (id) values (1);
-              insert into users (id) values (2);
-]])
+    local v, rows = yaml.parse(fixture.text('liquibase/yaml/nested-changelog.yaml'))
     local entry = v.databaseChangeLog[1]
     local cs = entry.changeSet
 
     assert.equal(1, rows[entry].changeSet)
     assert.equal('users', cs.changes[1].createTable.tableName)
     assert.same({ name = 'id', type = 'bigint' }, cs.changes[1].createTable.columns[1].column)
-    assert.equal('insert into users (id) values (1);\ninsert into users (id) values (2);', cs.changes[2].sql.sql)
+    assert.equal(fixture.text('liquibase/yaml/nested-changelog-block.sql.expected'), cs.changes[2].sql.sql)
   end)
 end)
 
@@ -74,10 +51,7 @@ describe('liquibase xml', function()
   end)
 
   it('reads elements, unprefixed names, unescaped attributes and rows', function()
-    local doc = xml.parse([[<?xml version="1.0"?>
-<db:databaseChangeLog xmlns:db="x">
-  <db:changeSet id="2" author="O&apos;Neil"/>
-</db:databaseChangeLog>]])
+    local doc = xml.parse(fixture.text('liquibase/xml/prefixed-changelog.xml'))
     local cs = xml.find(doc, 'changeSet')
     assert.equal("O'Neil", cs.attrs.author)
     assert.equal(2, cs.row)
@@ -92,31 +66,7 @@ describe('liquibase replay', function()
   end)
 
   it('reports a missing include and a broken changelog, and keeps the rest', function()
-    local root = project {
-      ['pom.xml'] = POM,
-      [DIR .. 'db.changelog-master.yaml'] = [[
-databaseChangeLog:
-  - include:
-      file: gone.yaml
-      relativeToChangelogFile: true
-  - include:
-      file: broken.xml
-      relativeToChangelogFile: true
-  - changeSet:
-      id: 1
-      author: a
-      changes:
-        - createTable:
-            tableName: kept
-            columns:
-              - column:
-                  name: id
-                  type: bigint
-]],
-      [DIR .. 'broken.xml'] = '<notAChangelog/>',
-    }
-
-    local schema, log = replay.get(root)
+    local schema, log = replay.get(fixture.project('liquibase/replay/missing-includes'))
     local messages = vim.tbl_map(function(e)
       return e.message
     end, log.errors)
@@ -126,72 +76,7 @@ databaseChangeLog:
   end)
 
   it('follows includes across YAML, XML, JSON and SQL in run order', function()
-    local root = project {
-      ['pom.xml'] = POM,
-      [DIR .. 'db.changelog-master.yaml'] = [[
-databaseChangeLog:
-  - include:
-      file: db/changelog/001-users.yaml
-  - include:
-      file: 002-orders.xml
-      relativeToChangelogFile: true
-  - includeAll:
-      path: more/
-      relativeToChangelogFile: true
-]],
-      [DIR .. '001-users.yaml'] = [[
-databaseChangeLog:
-  - changeSet:
-      id: 1
-      author: dan
-      changes:
-        - createTable:
-            tableName: users
-            columns:
-              - column:
-                  name: id
-                  type: bigint
-                  autoIncrement: true
-                  constraints:
-                    primaryKey: true
-              - column:
-                  name: email
-                  type: varchar(255)
-                  constraints:
-                    nullable: false
-                    unique: true
-]],
-      [DIR .. '002-orders.xml'] = [[
-<databaseChangeLog>
-  <changeSet id="2" author="dan">
-    <createTable tableName="orders">
-      <column name="id" type="bigint"><constraints primaryKey="true"/></column>
-      <column name="user_id" type="bigint"/>
-      <column name="note" type="varchar(50)"/>
-    </createTable>
-    <addForeignKeyConstraint baseTableName="orders" baseColumnNames="user_id"
-      constraintName="fk_orders_user" referencedTableName="users" referencedColumnNames="id"/>
-    <renameColumn tableName="orders" oldColumnName="note" newColumnName="comment"/>
-    <modifyDataType tableName="orders" columnName="comment" newDataType="text"/>
-  </changeSet>
-</databaseChangeLog>]],
-      [DIR .. 'more/003-age.json'] = [[
-{ "databaseChangeLog": [
-  { "changeSet": { "id": "3", "author": "dan", "changes": [
-    { "addColumn": { "tableName": "users", "columns": [ { "column": { "name": "age", "type": "int" } } ] } }
-  ] } }
-] }]],
-      [DIR .. 'more/004-drop.sql'] = [[
---liquibase formatted sql
---changeset dan:4
-alter table users drop column age;
---rollback alter table users add column age int;
---changeset dan:5
-create index idx_orders_user on orders (user_id);
-]],
-    }
-
-    local schema, log = replay.get(root)
+    local schema, log = replay.get(fixture.project('liquibase/replay/mixed-formats'))
     local ids = vim.tbl_map(function(cs)
       return cs.id
     end, log.changesets)

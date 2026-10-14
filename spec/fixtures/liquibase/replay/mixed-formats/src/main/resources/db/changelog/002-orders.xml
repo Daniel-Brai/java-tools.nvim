@@ -1,0 +1,13 @@
+<databaseChangeLog>
+  <changeSet id="2" author="dan">
+    <createTable tableName="orders">
+      <column name="id" type="bigint"><constraints primaryKey="true"/></column>
+      <column name="user_id" type="bigint"/>
+      <column name="note" type="varchar(50)"/>
+    </createTable>
+    <addForeignKeyConstraint baseTableName="orders" baseColumnNames="user_id"
+      constraintName="fk_orders_user" referencedTableName="users" referencedColumnNames="id"/>
+    <renameColumn tableName="orders" oldColumnName="note" newColumnName="comment"/>
+    <modifyDataType tableName="orders" columnName="comment" newDataType="text"/>
+  </changeSet>
+</databaseChangeLog>

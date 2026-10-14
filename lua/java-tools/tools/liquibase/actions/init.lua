@@ -6,6 +6,7 @@
 ---@brief ]]
 
 local async = require('java-tools.core.async')
+local exec = require('java-tools.core.exec')
 local files = require('java-tools.tools.liquibase.actions.files')
 local render = require('java-tools.tools.liquibase.actions.render')
 local ui = require('java-tools.core.ui')
@@ -18,11 +19,12 @@ M.xml = render.xml
 M.from_diff = require('java-tools.tools.liquibase.actions.from_diff').from_diff
 M.add_include = files.add_include
 
----The author for new change sets: git's user.name, else $USER.
+---The author for new change sets: git's user.name, else $USER. Waits inside `async.run`
+---without blocking the editor.
 ---@param root string
 ---@return string
 function M.author(root)
-  local out = util.system({ 'git', 'config', 'user.name' }, { cwd = root })
+  local out = async.await(exec.run, { 'git', 'config', 'user.name' }, { cwd = root, timeout = 3000 })
   local name = out and vim.trim(out) or ''
 
   if name == '' then

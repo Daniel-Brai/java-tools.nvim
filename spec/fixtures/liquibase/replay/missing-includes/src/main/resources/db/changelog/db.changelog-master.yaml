@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - include:
+      file: gone.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: broken.xml
+      relativeToChangelogFile: true
+  - changeSet:
+      id: 1
+      author: a
+      changes:
+        - createTable:
+            tableName: kept
+            columns:
+              - column:
+                  name: id
+                  type: bigint

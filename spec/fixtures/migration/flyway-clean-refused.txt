@@ -1,0 +1,1 @@
+[ERROR] Failed to execute goal org.flywaydb:flyway-maven-plugin:11.14.1:clean (default-cli) on project app: org.flywaydb.core.api.FlywayException: Unable to execute clean as it has been disabled with the 'flyway.cleanDisabled' property. -> [Help 1]

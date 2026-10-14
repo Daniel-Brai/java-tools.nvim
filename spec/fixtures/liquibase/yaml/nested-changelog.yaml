@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: dan
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column: {name: id, type: bigint}
+        - sql:
+            sql: |
+              insert into users (id) values (1);
+              insert into users (id) values (2);

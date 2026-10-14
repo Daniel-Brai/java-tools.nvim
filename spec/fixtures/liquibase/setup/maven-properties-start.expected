@@ -1,0 +1,2 @@
+    <properties>
+        <liquibase.changeLogFile>db/changelog/db.changelog-master.yaml</liquibase.changeLogFile>

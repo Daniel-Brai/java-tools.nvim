@@ -1,107 +1,24 @@
----@mod java-tools.tools.liquibase.changelog changelog files
+---@mod java-tools.tools.liquibase.changelog.read changelog file formats
 ---
 ---@brief [[
----Finds the master changelog the way Spring Boot does (`spring.liquibase.change-log`,
----by default `classpath:db/changelog/db.changelog-master.yaml`), follows `include`
----and `includeAll`, and reads YAML, XML, JSON and formatted SQL changelogs into one
----list of change sets with their changes, in the order Liquibase runs them.
+---Reads the change sets and includes of one changelog file: YAML, JSON, XML or
+---formatted SQL. A change set is `volatile` when it can run more than once or only
+---in some contexts, so whether the database has it can't be told from the changelog.
 ---@brief ]]
 
 local util = require('java-tools.core.util')
 
 local M = {}
 
----@class java-tools.liquibase.Change
----@field type string Like `createTable`.
----@field attrs table<string, any> Attributes of the change, columns and SQL excluded.
----@field columns { attrs: table<string, any>, constraints: table<string, any>, row: integer }[]
----@field sql? string For `sql`, `sqlFile` and formatted SQL change sets.
----@field row integer 0-based row in the file.
-
----@class java-tools.liquibase.ChangeSet
----@field id string
----@field author string
----@field file string
----@field row integer
----@field changes java-tools.liquibase.Change[]
-
----@class java-tools.liquibase.Changelog
----@field master string|nil
----@field files string[] Every changelog read, in order.
----@field changesets java-tools.liquibase.ChangeSet[]
----@field errors { file: string, row: integer, message: string }[]
-
-local FORMATS = { yaml = 'yaml', yml = 'yaml', xml = 'xml', json = 'json', sql = 'sql' }
-
----Format of a changelog by its extension.
----@param path string
----@return 'yaml'|'xml'|'json'|'sql'|nil
-function M.format(path)
-  return FORMATS[(path:match('%.(%w+)$') or ''):lower()]
-end
-
----Resolves a classpath or relative location against the resource roots.
----@param root string
----@param loc string
----@param from? string Directory of the including changelog, for relative paths.
----@return string|nil
-function M.resolve(root, loc, from)
-  loc = vim.trim(loc):gsub('^classpath%*?:', ''):gsub('^/', '')
-
-  if from then
-    local p = vim.fs.normalize(vim.fs.joinpath(from, loc))
-
-    if util.exists(p) then
-      return p
-    end
+---Whether a change set's attributes make it run more than once or only in some contexts.
+---@param attrs table<string, any>
+---@return boolean
+local function volatile(attrs)
+  local function on(v)
+    return v == true or v == 'true'
   end
 
-  if vim.startswith(loc, 'file:') then
-    local p = loc:gsub('^file:', '')
-    return util.exists(p) and p or nil
-  end
-
-  for _, kind in ipairs { 'resources', 'test-resources' } do
-    for _, dir in ipairs(require('java-tools.core.project').source_dirs(root, kind)) do
-      local p = vim.fs.joinpath(dir, loc)
-
-      if util.exists(p) then
-        return p
-      end
-    end
-  end
-
-  local p = vim.fs.normalize(vim.fs.joinpath(root, loc))
-
-  return util.exists(p) and p or nil
-end
-
----Path of the master changelog, or nil when the project has none.
----@param root string
----@return string|nil
-function M.master(root)
-  local schema = require('java-tools.tools.flyway.schema')
-  local configured = schema.app_property(root, 'spring.liquibase.change-log')
-
-  if configured then
-    return M.resolve(root, configured)
-  end
-
-  for _, name in ipairs {
-    'db/changelog/db.changelog-master.yaml',
-    'db/changelog/db.changelog-master.yml',
-    'db/changelog/db.changelog-master.xml',
-    'db/changelog/db.changelog-master.json',
-    'db/changelog/db.changelog-master.sql',
-    'db/changelog/changelog-master.yaml',
-    'db/changelog/changelog-master.xml',
-  } do
-    local p = M.resolve(root, name)
-
-    if p then
-      return p
-    end
-  end
+  return on(attrs.runAlways) or on(attrs.runOnChange) or attrs.context ~= nil or attrs.contexts ~= nil
 end
 
 ---Attributes of a YAML or JSON change with `columns` taken apart.
@@ -174,12 +91,22 @@ end
 ---@param path string
 ---@param text string
 ---@param fmt 'yaml'|'json'
----@return java-tools.liquibase.ChangeSet[] sets, { file?: string, path?: string, relative: boolean, row: integer }[] includes, string|nil err
+---@return java-tools.liquibase.ChangeSet[] sets, {
+---  file?: string,
+---  path?: string,
+---  relative: boolean,
+---  row: integer
+---}[] includes, string|nil err
 local function read_structured(path, text, fmt)
   local doc, yrows
 
   if fmt == 'yaml' then
-    doc, yrows = require('java-tools.tools.liquibase.yaml').parse(text)
+    local perr
+    doc, yrows, perr = require('java-tools.tools.liquibase.yaml').parse(text)
+
+    if perr then
+      return {}, {}, perr
+    end
   else
     doc = util.json(text)
     yrows = {}
@@ -221,6 +148,7 @@ local function read_structured(path, text, fmt)
           file = path,
           row = row,
           changes = read_changes(cs.changes, yrows, row),
+          volatile = volatile(cs),
         }
       elseif type(entry.include) == 'table' then
         includes[#includes + 1] = {
@@ -313,6 +241,7 @@ local function read_xml(path, text)
         file = path,
         row = el.row,
         changes = changes,
+        volatile = volatile(el.attrs),
       }
     elseif el.tag == 'include' then
       includes[#includes + 1] =
@@ -338,7 +267,16 @@ local function read_sql(path, text)
     local author, id = l:match('^%-%-%s*changeset%s+([^:%s]+):(%S+)')
 
     if author then
-      cur = { id = id, author = author, file = path, row = i - 1, changes = {} }
+      cur = {
+        id = id,
+        author = author,
+        file = path,
+        row = i - 1,
+        changes = {},
+        volatile = l:find('runAlways:true', 1, true) ~= nil
+          or l:find('runOnChange:true', 1, true) ~= nil
+          or l:find('context:', 1, true) ~= nil,
+      }
       sets[#sets + 1] = cur
       cur.changes[1] = { type = 'sql', attrs = {}, columns = {}, sql = '', row = i, sql_lines = {} }
     elseif cur then
@@ -358,108 +296,17 @@ end
 
 ---Reads one changelog file.
 ---@param path string
+---@param text string
+---@param fmt 'yaml'|'json'|'xml'|'sql'
 ---@return java-tools.liquibase.ChangeSet[] sets, table includes, string|nil err
-function M.read(path)
-  local text = util.file_text(path)
-
-  if not text then
-    return {}, {}, 'cannot read'
-  end
-
-  local fmt = M.format(path)
-
+function M.read(path, text, fmt)
   if fmt == 'yaml' or fmt == 'json' then
     return read_structured(path, text, fmt)
   elseif fmt == 'xml' then
     return read_xml(path, text)
-  elseif fmt == 'sql' then
-    return read_sql(path, text)
   end
 
-  return {}, {}, 'unknown changelog format'
-end
-
----Loads the master changelog and everything it includes.
----@param root string
----@param master? string
----@return java-tools.liquibase.Changelog
-function M.load(root, master)
-  master = master or M.master(root)
-  local result = { master = master, files = {}, changesets = {}, errors = {} }
-  local seen = {}
-
-  local function visit(path, depth)
-    if seen[path] or depth > 30 then
-      return
-    end
-
-    seen[path] = true
-    result.files[#result.files + 1] = path
-    local sets, includes, err = M.read(path)
-
-    if err then
-      result.errors[#result.errors + 1] = { file = path, row = 0, message = err }
-    end
-
-    vim.list_extend(result.changesets, sets)
-
-    local dir = vim.fs.dirname(path)
-
-    for _, inc in ipairs(includes) do
-      if inc.file then
-        local p = M.resolve(root, inc.file, inc.relative and dir or nil) or M.resolve(root, inc.file, dir)
-
-        if p then
-          visit(p, depth + 1)
-        else
-          result.errors[#result.errors + 1] = { file = path, row = inc.row, message = 'missing ' .. inc.file }
-        end
-      elseif inc.path then
-        local d = inc.relative and vim.fs.normalize(vim.fs.joinpath(dir, inc.path)) or M.resolve(root, inc.path)
-
-        if d and util.is_dir(d) then
-          local files = {}
-
-          for name, kind in vim.fs.dir(d) do
-            if kind == 'file' and M.format(name) then
-              files[#files + 1] = vim.fs.joinpath(d, name)
-            end
-          end
-
-          table.sort(files)
-
-          for _, f in ipairs(files) do
-            visit(f, depth + 1)
-          end
-        else
-          result.errors[#result.errors + 1] = { file = path, row = inc.row, message = 'missing folder ' .. inc.path }
-        end
-      end
-    end
-  end
-
-  if master then
-    visit(master, 0)
-  end
-
-  return result
-end
-
----Whether a file is one of the project's changelogs, by its folder and contents.
----@param path string
----@return boolean
-function M.is_changelog(path)
-  if not M.format(path) then
-    return false
-  end
-
-  if path:find('/db/changelog/', 1, true) or path:match('changelog[^/]*$') then
-    return true
-  end
-
-  local head = (util.file_text(path) or ''):sub(1, 400)
-
-  return head:find('databaseChangeLog', 1, true) ~= nil or head:find('liquibase formatted sql', 1, true) ~= nil
+  return read_sql(path, text)
 end
 
 return M

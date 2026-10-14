@@ -163,7 +163,45 @@ function M.generate(root)
   end)
 end
 
----Panel of migrations in order, with the tables each one touches.
+---What the last Flyway run said about a migration file.
+---@param report java-tools.flyway.Report
+---@param m table a migration of the schema model
+---@return { text: string, hl: string }|nil
+local function status_of(report, m)
+  local version = m.version and tostring(m.version)
+
+  if not version then
+    return nil
+  end
+
+  local mismatch = report.mismatches[version]
+
+  if mismatch then
+    return {
+      text = ('checksum mismatch: %s in the database, %s here'):format(mismatch.applied, mismatch.resolved),
+      hl = 'DiagnosticError',
+    }
+  end
+
+  if report.failed[version] then
+    return { text = 'failed: ' .. report.failed[version], hl = 'DiagnosticError' }
+  end
+
+  for _, r in ipairs(report.rows) do
+    if r.version == version then
+      if r.state == 'Success' then
+        return { text = 'applied ' .. (r.installed or ''), hl = 'DiagnosticOk' }
+      elseif r.state == 'Pending' then
+        return { text = 'pending', hl = 'DiagnosticWarn' }
+      end
+
+      return { text = r.state:lower(), hl = 'DiagnosticWarn' }
+    end
+  end
+end
+
+---Panel of migrations in order, with the tables each one touches, and their state in
+---the database once Flyway has run.
 ---@param root string
 function M.panel(root)
   require('java-tools.java.panel').open {
@@ -186,6 +224,7 @@ function M.panel(root)
       end
 
       local nodes = {}
+      local report = require('java-tools.tools.flyway.goals').state[root]
 
       for _, m in ipairs(s.versions) do
         local children = {}
@@ -204,15 +243,32 @@ function M.panel(root)
           }
         end
 
+        local status = report and status_of(report, m)
+
         nodes[#nodes + 1] = {
           text = (m.repeatable and 'R' or ('V' .. m.version)) .. '  ' .. m.description,
-          hl = m.repeatable and 'Special' or 'Number',
+          hl = status and status.hl or (m.repeatable and 'Special' or 'Number'),
+          detail = status and status.text,
           children = children,
           data = m,
           action = #children == 0 and function()
             util.jump(m.path, 0, 0)
           end or nil,
         }
+      end
+
+      for _, r in ipairs(report and report.rows or {}) do
+        if r.state == 'Missing' or r.state:match('^Missing') then
+          nodes[#nodes + 1] = {
+            text = 'V' .. r.version .. '  ' .. r.description,
+            hl = 'DiagnosticWarn',
+            detail = 'applied, but the file is gone',
+          }
+        end
+      end
+
+      if report and report.error and #report.rows == 0 then
+        nodes[#nodes + 1] = { text = '! ' .. report.error, hl = 'DiagnosticError' }
       end
 
       if #s.versions == 0 then
@@ -240,6 +296,39 @@ function M.panel(root)
         end,
       },
       {
+        'i',
+        'flyway info: what the database has applied',
+        function()
+          require('java-tools.tools.flyway.goals').refresh(root, function(r)
+            util.notify(require('java-tools.tools.flyway.report').summary(r))
+          end)
+        end,
+      },
+      {
+        'm',
+        'flyway migrate',
+        function()
+          vim.cmd('wincmd p')
+          M.run(root, 'migrate')
+        end,
+      },
+      {
+        'v',
+        'flyway validate',
+        function()
+          vim.cmd('wincmd p')
+          M.run(root, 'validate')
+        end,
+      },
+      {
+        'C',
+        'flyway clean (asks first)',
+        function()
+          vim.cmd('wincmd p')
+          M.run(root, 'clean')
+        end,
+      },
+      {
         'a',
         'add a new migration',
         function()
@@ -259,69 +348,11 @@ function M.panel(root)
   }
 end
 
-local function ui_confirm_clean()
-  return vim.fn.confirm('flyway clean drops every object in the schema. Continue?', '&Yes\n&No', 2) == 1
-end
-
----Runs a Flyway goal through the build tool in a terminal, with the datasource of
----application.properties when it has plain values.
+---Runs a Flyway goal through the build tool. See |java-tools.tools.flyway.goals|.
 ---@param root string
 ---@param goal 'migrate'|'info'|'validate'|'clean'|'repair'|'baseline'
 function M.run(root, goal)
-  local project = require('java-tools.core.project')
-  local p = project.get(root)
-  local cmd = project.build_cmd(root)
-
-  if not cmd then
-    util.error('No Maven or Gradle build here')
-    return
-  end
-
-  local args
-  local props = {
-    url = schema_mod.app_property(root, 'spring.flyway.url') or schema_mod.app_property(root, 'spring.datasource.url'),
-    user = schema_mod.app_property(root, 'spring.flyway.user')
-      or schema_mod.app_property(root, 'spring.datasource.username'),
-    password = schema_mod.app_property(root, 'spring.flyway.password')
-      or schema_mod.app_property(root, 'spring.datasource.password'),
-  }
-  local locations = vim.tbl_map(function(d)
-    return 'filesystem:' .. d
-  end, schema_mod.migration_dirs(root))
-
-  if p.build == 'maven' then
-    args = { cmd, 'flyway:' .. goal }
-
-    for k, v in pairs(props) do
-      if v and not v:find('${', 1, true) then
-        table.insert(args, ('-Dflyway.%s=%s'):format(k, v))
-      end
-    end
-
-    if #locations > 0 then
-      table.insert(args, '-Dflyway.locations=' .. table.concat(locations, ','))
-    end
-
-    if goal == 'clean' then
-      table.insert(args, '-Dflyway.cleanDisabled=false')
-    end
-  else
-    args = { cmd, 'flyway' .. util.upper_first(goal) }
-
-    for k, v in pairs(props) do
-      if v and not v:find('${', 1, true) then
-        table.insert(args, ('-Pflyway.%s=%s'):format(k, v))
-      end
-    end
-  end
-
-  if goal == 'clean' and not ui_confirm_clean() then
-    return
-  end
-
-  vim.cmd('botright 15new')
-  vim.fn.jobstart(args, { term = true, cwd = root })
-  vim.cmd('startinsert')
+  require('java-tools.tools.flyway.goals').run(root, goal)
 end
 
 return M

@@ -1,0 +1,2 @@
+FAILURE: Build failed with an exception.
+> Task :status FAILED

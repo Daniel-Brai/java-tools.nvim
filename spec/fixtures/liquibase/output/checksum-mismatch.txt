@@ -1,0 +1,8 @@
+ERROR: Exception Primary Class:  ValidationFailedException
+ERROR: Exception Primary Reason:  Validation Failed:
+     1 changesets check sum
+          db/changelog/changes/002-email.yaml::2::shop was: 9:18f7 but is now: 9:d8dd
+Unexpected error running Liquibase: Validation Failed:
+     1 changesets check sum
+          db/changelog/changes/002-email.yaml::2::shop was: 9:18f7 but is now: 9:d8dd
+> Task :status FAILED

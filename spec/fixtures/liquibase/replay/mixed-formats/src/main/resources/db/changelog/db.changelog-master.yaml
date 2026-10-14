@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/001-users.yaml
+  - include:
+      file: 002-orders.xml
+      relativeToChangelogFile: true
+  - includeAll:
+      path: more/
+      relativeToChangelogFile: true

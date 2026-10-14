@@ -1,0 +1,35 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath("org.liquibase:liquibase-core:5.0.4")
+    }
+}
+
+plugins {
+    java
+    id("org.springframework.boot") version "4.0.6"
+    id("org.liquibase.gradle") version "3.1.1"
+}
+
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    liquibaseRuntime("org.liquibase:liquibase-core:5.0.4")
+    liquibaseRuntime("info.picocli:picocli:4.7.7")
+    liquibaseRuntime("org.postgresql:postgresql:42.7.8")
+}
+
+fun setting(property: String, variable: String): String? = findProperty(property) as String? ?: System.getenv(variable)
+
+liquibase {
+    activities.register("main") {
+        arguments = listOf(
+            "changelogFile" to "db/changelog/db.changelog-master.yaml",
+            "searchPath" to "$projectDir/src/main/resources",
+            "url" to (setting("liquibaseUrl", "LIQUIBASE_COMMAND_URL") ?: "jdbc:postgresql://localhost:5432/shop"),
+            "username" to (setting("liquibaseUsername", "LIQUIBASE_COMMAND_USERNAME") ?: "me'o"),
+        ).mapNotNull { (key, value) -> value?.let { key to it } }.toMap()
+    }
+    runList = "main"
+}

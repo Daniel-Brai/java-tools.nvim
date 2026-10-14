@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<db:databaseChangeLog xmlns:db="x">
+  <db:changeSet id="2" author="O&apos;Neil"/>
+</db:databaseChangeLog>

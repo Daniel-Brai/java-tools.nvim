@@ -1,0 +1,4 @@
+2 changesets have not been applied to shop@jdbc:postgresql://localhost:32773/shop
+     db/changelog/db.changelog-master.xml::3::shop
+     db/changelog/db.changelog-master.xml::4::shop
+[INFO] Command execution complete

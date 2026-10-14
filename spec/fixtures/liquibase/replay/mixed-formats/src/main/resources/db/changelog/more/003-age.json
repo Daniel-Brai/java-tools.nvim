@@ -1,0 +1,5 @@
+{ "databaseChangeLog": [
+  { "changeSet": { "id": "3", "author": "dan", "changes": [
+    { "addColumn": { "tableName": "users", "columns": [ { "column": { "name": "age", "type": "int" } } ] } }
+  ] } }
+] }

@@ -1,0 +1,5 @@
+<databaseChangeLog>
+<changeSet id="a" author="x" runAlways="true"/>
+<changeSet id="b" author="x" contexts="dev"/>
+<changeSet id="c" author="x"/>
+</databaseChangeLog>

@@ -10,7 +10,8 @@
 ---  - hover and go-to on table and column names: the change set that created them
 ---  - a change set generated from the entities, in the project's changelog format
 ---  - a panel of changelogs, change sets and changes
----  - update, status, validate and rollbackCount through Maven or Gradle
+---  - update, status, validate, history, updateSQL, rollbackCount and clearCheckSums through
+---    Maven or Gradle, with the status of every change set in the panel
 ---
 ---Other tools can read the schema with `require('java-tools.tools.liquibase').schema(root)`.
 ---
@@ -21,6 +22,10 @@
 ---  update    liquibase update                             <leader>jWu
 ---  status    liquibase status                             <leader>jWs
 ---  validate  liquibase validate
+---  history   liquibase history
+---  sql       liquibase updateSQL: the SQL an update would run
+---  checksums liquibase clearCheckSums, asks first
+---  setup     Add the Liquibase plugin to the Maven or Gradle build
 ---  rollback  rollbackCount, asks how many                 <leader>jWr
 ---@brief ]]
 
@@ -44,7 +49,7 @@ local FT = { 'java', 'yaml', 'xml', 'sql' }
 
 local function goal(name)
   return {
-    desc = 'Run liquibase ' .. name .. ' through the build tool',
+    desc = 'Run liquibase ' .. name .. ' through Maven or Gradle',
     impl = function()
       actions().run(root(), name)
     end,
@@ -77,6 +82,16 @@ M.actions = {
   update = goal('update'),
   status = goal('status'),
   validate = goal('validate'),
+  history = goal('history'),
+  sql = goal('updateSQL'),
+  checksums = goal('clearCheckSums'),
+  setup = {
+    desc = 'Add the Liquibase plugin, its driver and its configuration to the Maven or Gradle build',
+    impl = function()
+      require('java-tools.tools.liquibase.actions.setup').add(root())
+    end,
+    ft = FT,
+  },
   rollback = {
     desc = 'Roll back the last change sets (rollbackCount)',
     impl = function()

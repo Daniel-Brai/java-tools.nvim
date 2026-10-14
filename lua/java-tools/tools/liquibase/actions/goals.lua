@@ -1,89 +1,182 @@
 ---@mod java-tools.tools.liquibase.actions.goals Liquibase through Maven or Gradle
 
 local async = require('java-tools.core.async')
-local changelog = require('java-tools.tools.liquibase.changelog')
+local command = require('java-tools.tools.liquibase.actions.command')
+local report_mod = require('java-tools.tools.liquibase.actions.report')
+local term = require('java-tools.core.term')
 local ui = require('java-tools.core.ui')
 local util = require('java-tools.core.util')
 
 local M = {}
 
----The master changelog as Liquibase's search path sees it: relative to its resource root.
----@param root string
----@return string|nil rel, string|nil search
-local function classpath_master(root)
-  local m = changelog.master(root)
+---The last report per project root.
+---@type table<string, java-tools.liquibase.Report>
+M.state = {}
 
-  if not m then
-    return nil
+---Change sets that failed or ran in the last update, per root. status only knows
+---what is pending, so these come from the update output.
+---@type table<string, { failed: table<string, string>, ran: table<string, true> }>
+local last_run = {}
+
+---Redraws the changelogs panel when it is open.
+local function redraw()
+  local buf = vim.fn.bufnr('java-tools://changelogs')
+
+  if buf ~= -1 and vim.b[buf].java_tools_refresh then
+    vim.b[buf].java_tools_refresh()
   end
-
-  for _, kind in ipairs { 'resources', 'test-resources' } do
-    for _, dir in ipairs(require('java-tools.core.project').source_dirs(root, kind)) do
-      if m:sub(1, #dir + 1) == dir .. '/' then
-        return m:sub(#dir + 2), dir
-      end
-    end
-  end
-
-  return m, vim.fs.dirname(m)
 end
 
----Runs a Liquibase command through the build tool in a terminal, with the datasource
----of application.properties when it has plain values.
+---Keeps a finished report and tells whoever waits for it.
 ---@param root string
----@param goal 'update'|'status'|'validate'|'rollbackCount'|'updateSQL'|'history'
----@param count? integer For rollbackCount.
-function M.run(root, goal, count)
-  local project = require('java-tools.core.project')
-  local schema_mod = require('java-tools.tools.flyway.schema')
-  local p = project.get(root)
-  local cmd = project.build_cmd(root)
+---@param report java-tools.liquibase.Report
+---@param cb? fun(report: java-tools.liquibase.Report)
+local function keep(root, report, cb)
+  local last = last_run[root]
 
-  if not cmd then
-    util.error('No Maven or Gradle build here')
-    return
-  end
-
-  local props = {
-    url = schema_mod.app_property(root, 'spring.liquibase.url')
-      or schema_mod.app_property(root, 'spring.datasource.url'),
-    username = schema_mod.app_property(root, 'spring.liquibase.user')
-      or schema_mod.app_property(root, 'spring.datasource.username'),
-    password = schema_mod.app_property(root, 'spring.liquibase.password')
-      or schema_mod.app_property(root, 'spring.datasource.password'),
-  }
-  local rel, search = classpath_master(root)
-  local args
-
-  if p.build == 'maven' then
-    local maven_goal = ({ rollbackCount = 'rollback', updateSQL = 'updateSQL' })[goal] or goal
-    args = { cmd, 'liquibase:' .. maven_goal }
-
-    for k, v in pairs(props) do
-      if v and not v:find('${', 1, true) then
-        table.insert(args, ('-Dliquibase.%s=%s'):format(k, v))
+  if last then
+    for k, reason in pairs(last.failed) do
+      -- Still pending means it still fails. Anything else applied since.
+      if report.pending[k] or not report.status_ok then
+        report.failed[k] = report.failed[k] or reason
       end
     end
 
-    if rel then
-      table.insert(args, '-Dliquibase.changeLogFile=' .. rel)
-      table.insert(args, '-Dliquibase.searchPath=' .. search)
-    end
-
-    if goal == 'rollbackCount' then
-      table.insert(args, '-Dliquibase.rollbackCount=' .. tostring(count or 1))
-    end
-  else
-    args = { cmd, goal }
-
-    if goal == 'rollbackCount' then
-      table.insert(args, '-PliquibaseCommandValue=' .. tostring(count or 1))
-    end
+    report.ran = last.ran
   end
 
-  vim.cmd('botright 15new')
-  vim.fn.jobstart(args, { term = true, cwd = root })
-  vim.cmd('startinsert')
+  M.state[root] = report
+  redraw()
+
+  if cb then
+    cb(report)
+  end
+end
+
+---Runs a goal without a window and calls back with what it printed.
+---@param root string
+---@param goal string
+---@param cb fun(output: string[])
+---@return boolean started
+local function background(root, goal, cb)
+  local cmd, env, cleanup = command.build(root, goal)
+
+  if not cmd then
+    return false
+  end
+
+  local function done(out, err)
+    cleanup()
+    cb(util.lines(out .. '\n' .. err))
+  end
+
+  local ok, err = pcall(vim.system, cmd, { cwd = root, text = true, env = env }, function(res)
+    vim.schedule(function()
+      done(res.stdout or '', res.stderr or '')
+    end)
+  end)
+
+  if not ok then
+    done('', tostring(err))
+  end
+
+  return true
+end
+
+---Runs status in the background and keeps what it says. status stops at a checksum
+---mismatch and says nothing of the other change sets, so the history table, which
+---Liquibase reads without checking checksums, fills in for it.
+---@param root string
+---@param cb? fun(report: java-tools.liquibase.Report)
+function M.refresh(root, cb)
+  background(root, 'status', function(output)
+    local report = report_mod.parse(output)
+
+    if not report_mod.blocked(report) then
+      return keep(root, report, cb)
+    end
+
+    background(root, 'history', function(rows)
+      local _, log = require('java-tools.tools.liquibase.replay').get(root)
+
+      report_mod.with_history(report, report_mod.history(rows), log.changesets)
+      keep(root, report, cb)
+    end)
+  end)
+end
+
+---Whether a goal can run: the build needs the plugin, and offers to add it.
+---@param root string
+---@return boolean
+local function ready(root)
+  local target = command.target(root)
+
+  if not target then
+    util.error('No Maven or Gradle build here')
+    return false
+  end
+
+  if target.declared then
+    return true
+  end
+
+  if ui.confirm('This build has no Liquibase plugin. Add it?') then
+    require('java-tools.tools.liquibase.actions.setup').add(root, function(ok)
+      if ok then
+        util.notify(
+          'Added the Liquibase plugin. Set LIQUIBASE_COMMAND_PASSWORD for runs outside the editor, and run the goal '
+            .. 'again once the build has synced.'
+        )
+      end
+    end)
+  end
+
+  return false
+end
+
+---Runs a Liquibase goal in the build terminal, then refreshes the state.
+---@param root string
+---@param goal 'update'|'status'|'validate'|'history'|'updateSQL'|'rollbackCount'|'clearCheckSums'
+---@param count? integer For rollbackCount.
+function M.run(root, goal, count)
+  async.run(function()
+    if not ready(root) then
+      return
+    end
+
+    if
+      goal == 'clearCheckSums'
+      and not ui.confirm('Clear every checksum in the database? Liquibase recomputes them on the next update.')
+    then
+      return
+    end
+
+    local cmd, env, cleanup = command.build(root, goal, count)
+
+    local job = term.run(cmd --[[@as string[] ]], {
+      cwd = root,
+      env = env,
+      title = 'liquibase ' .. goal,
+      quickfix = false,
+      on_exit = function(_, lines)
+        cleanup()
+
+        if goal == 'update' then
+          local run = report_mod.parse(lines)
+          last_run[root] = { failed = run.failed, ran = run.ran }
+        end
+
+        M.refresh(root, function(report)
+          local _, log = require('java-tools.tools.liquibase.replay').get(root)
+          util.notify(report_mod.summary(report, log.changesets))
+        end)
+      end,
+    })
+
+    if not job then
+      cleanup()
+    end
+  end)
 end
 
 ---Asks how many change sets to roll back, then runs rollbackCount.

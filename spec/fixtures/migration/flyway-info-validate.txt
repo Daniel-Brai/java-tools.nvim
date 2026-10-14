@@ -1,0 +1,14 @@
+[INFO] --- flyway:11.14.1:info (default-cli) @ app ---
+[INFO] Schema version: 2
+[INFO] +-----------+---------+-----------------+------+---------------------+---------+----------+
+| Category  | Version | Description     | Type | Installed On        | State   | Undoable |
++-----------+---------+-----------------+------+---------------------+---------+----------+
+| Versioned | 1       | create customer | SQL  | 2026-12-03 22:08:29 | Success | No       |
+| Versioned | 2       | add email       | SQL  | 2026-12-03 22:08:30 | Success | No       |
+| Versioned | 3       | orders          | SQL  |                     | Pending | No       |
++-----------+---------+-----------------+------+---------------------+---------+----------+
+[INFO] --- flyway:11.14.1:validate (default-cli) @ app ---
+[ERROR] Failed to execute goal org.flywaydb:flyway-maven-plugin:11.14.1:validate (default-cli) on project app: org.flywaydb.core.api.exception.FlywayValidateException: Validate failed: Migrations have failed validation
+[ERROR] Migration checksum mismatch for migration version 1
+[ERROR] -> Applied to database : -924527217
+[ERROR] -> Resolved locally    : -1238066248

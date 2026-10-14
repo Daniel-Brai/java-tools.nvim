@@ -1,0 +1,4 @@
+databaseChangeLog:
+  - changeSet: { id: a, author: x, runOnChange: true, changes: [] }
+  - changeSet: { id: b, author: x, context: test, changes: [] }
+  - changeSet: { id: c, author: x, runAlways: false, changes: [] }

@@ -1,0 +1,9 @@
+<project>
+    <build>
+        <plugins>
+            <plugin>
+                <artifactId>x</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

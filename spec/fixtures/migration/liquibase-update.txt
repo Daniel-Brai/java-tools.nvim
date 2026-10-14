@@ -1,0 +1,7 @@
+[INFO] Running Changeset: db/changelog/db.changelog-master.xml::3::shop
+[INFO] ChangeSet db/changelog/db.changelog-master.xml::3::shop ran successfully in 19ms
+[INFO] Running Changeset: db/changelog/db.changelog-master.xml::4::shop
+[ERROR] ChangeSet db/changelog/db.changelog-master.xml::4::shop encountered an exception.
+liquibase.exception.DatabaseException: ERROR: relation "nope" does not exist [Failed SQL: (0) ALTER TABLE nope ADD x INTEGER]
+[ERROR] liquibase.exception.LiquibaseException: liquibase.exception.MigrationFailedException: Migration failed for changeset db/changelog/db.changelog-master.xml::4::shop:
+[ERROR]      Reason: liquibase.exception.DatabaseException: ERROR: relation "nope" does not exist [Failed SQL: (0) ALTER TABLE nope ADD x INTEGER]

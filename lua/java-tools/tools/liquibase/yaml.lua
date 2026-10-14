@@ -11,12 +11,23 @@
 
 local M = {}
 
+-- How deep blocks may nest. A changelog goes a handful of levels, never dozens.
+local MAX_DEPTH = 64
+
 ---@class java-tools.yaml.Rows
 ---@field _ integer 0-based row where the node starts.
 ---@field [string] integer Row of a key, for mappings.
 
 ---Rows of parsed nodes, keyed by the node table.
 ---@alias java-tools.yaml.RowMap table<table, java-tools.yaml.Rows>
+
+---Drops trailing whitespace. A pattern like `%s+$` retries from every space of a long run
+---of indentation, which is slow on a deeply indented line.
+---@param s string
+---@return string
+local function rtrim(s)
+  return s:sub(1, s:match('.*()%S') or 0)
+end
 
 ---Strips a trailing comment outside quotes.
 ---@param s string
@@ -34,11 +45,11 @@ local function strip_comment(s)
     elseif c == '"' or c == "'" then
       quote = c
     elseif c == '#' and (i == 1 or s:sub(i - 1, i - 1):match('%s')) then
-      return (s:sub(1, i - 1):gsub('%s+$', ''))
+      return rtrim(s:sub(1, i - 1))
     end
   end
 
-  return (s:gsub('%s+$', ''))
+  return rtrim(s)
 end
 
 ---Splits a flow collection's inside on top-level commas.
@@ -157,9 +168,10 @@ end
 
 M.scalar = scalar
 
----Parses YAML text. Returns the first document, and the rows of its nodes.
+---Parses YAML text. Returns the first document, and the rows of its nodes. A document
+---nested too deeply is not read, and the third result says so.
 ---@param text string
----@return any value, java-tools.yaml.RowMap rows
+---@return any value, java-tools.yaml.RowMap rows, string|nil err
 function M.parse(text)
   local raw = vim.split(text, '\n', { plain = true })
   local lines = {} ---@type { indent: integer, text: string, row: integer, raw: integer }[]
@@ -179,6 +191,8 @@ function M.parse(text)
 
   local rows = {} ---@type java-tools.yaml.RowMap
   local parse_block
+  local depth = 0
+  local too_deep = false
 
   ---A block scalar after `key: |` that starts at raw line `from`, deeper than `indent`.
   local function block_scalar(style, from, indent)
@@ -226,6 +240,20 @@ function M.parse(text)
 
   ---Parses a mapping or a sequence whose lines start at `i` and sit at `indent`.
   ---@return any, integer next index
+  local function parse_nested(i, indent)
+    if depth >= MAX_DEPTH then
+      too_deep = true
+
+      return nil, #lines + 1
+    end
+
+    depth = depth + 1
+    local value, next_i = parse_block(i, indent)
+    depth = depth - 1
+
+    return value, next_i
+  end
+
   parse_block = function(i, indent)
     local line = lines[i]
 
@@ -248,7 +276,7 @@ function M.parse(text)
 
           if nxt and nxt.indent > indent then
             local v
-            v, i = parse_block(i + 1, nxt.indent)
+            v, i = parse_nested(i + 1, nxt.indent)
             list[#list + 1] = v
           else
             list[#list + 1] = vim.NIL
@@ -259,7 +287,7 @@ function M.parse(text)
           local inner = indent + 2 + lead
           lines[i] = { indent = inner, text = rest, row = cur.row, raw = cur.raw }
           local v
-          v, i = parse_block(i, inner)
+          v, i = parse_nested(i, inner)
           list[#list + 1] = v
         else
           list[#list + 1] = scalar(rest)
@@ -297,9 +325,9 @@ function M.parse(text)
           local nxt = lines[i + 1]
 
           if nxt and nxt.indent > indent then
-            map[key], i = parse_block(i + 1, nxt.indent)
+            map[key], i = parse_nested(i + 1, nxt.indent)
           elseif nxt and nxt.indent == indent and (nxt.text == '-' or nxt.text:match('^%- ')) then
-            map[key], i = parse_block(i + 1, indent)
+            map[key], i = parse_nested(i + 1, indent)
           else
             i = i + 1
           end
@@ -317,7 +345,11 @@ function M.parse(text)
     return nil, rows
   end
 
-  local value = parse_block(1, lines[1].indent)
+  local value = parse_nested(1, lines[1].indent)
+
+  if too_deep then
+    return nil, rows, 'nested too deeply'
+  end
 
   return value, rows
 end
