@@ -1,0 +1,4 @@
+<properties>
+  <maven.compiler.enablePreview>true</maven.compiler.enablePreview>
+  <argLine>--enable-preview</argLine>
+</properties>

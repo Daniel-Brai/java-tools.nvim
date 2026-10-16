@@ -1,0 +1,7 @@
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  @EXTRA@
+  <properties>
+    <java.version>@JAVA@</java.version>
+  </properties>
+</project>

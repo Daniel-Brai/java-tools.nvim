@@ -1,0 +1,3 @@
+<properties>
+  <maven.compiler.enablePreview>true</maven.compiler.enablePreview>
+</properties>

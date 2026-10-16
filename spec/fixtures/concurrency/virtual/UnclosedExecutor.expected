@@ -1,0 +1,5 @@
+        try (ExecutorService executor = Executors.newFixedThreadPool(4)) {
+            Future<Integer> result = executor.submit(() -> 1);
+            System.out.println(result.get());
+        }
+    }
