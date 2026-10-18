@@ -1,6 +1,7 @@
 ---@mod java-tools.tools.format.impl code styles and format on save
 
 local config = require('java-tools.config.internal')
+local idea = require('java-tools.tools.format.idea')
 local util = require('java-tools.core.util')
 
 local M = {}
@@ -13,10 +14,10 @@ local function read_state()
   return util.json(util.read_file(STATE)) or {}
 end
 
----Settings an IntelliJ code style XML sets, as Eclipse formatter settings. Pure.
+---Settings a .idea code style XML sets, as Eclipse formatter settings. Pure.
 ---@param xml string
 ---@return table<string, string>
-function M.intellij_to_eclipse(xml)
+function M.idea_to_eclipse(xml)
   -- Options in the Java section win over the general ones.
   local java = xml:match('<codeStyleSettings%s+language="JAVA">(.-)</codeStyleSettings>') or ''
 
@@ -94,10 +95,10 @@ function M.eclipse_xml(name, settings)
   return table.concat(lines, '\n')
 end
 
----Whether an XML file is an IntelliJ code style.
+---Whether an XML file is a .idea code style.
 ---@param text string
 ---@return boolean
-function M.is_intellij(text)
+function M.is_idea(text)
   return text:find('<code_scheme', 1, true) ~= nil or text:find('<codeStyleSettings', 1, true) ~= nil
 end
 
@@ -109,7 +110,26 @@ function M.first_profile(text)
     or text:match('<profile[^>]-name="([^"]+)"[^>]-kind="CodeFormatterProfile"')
 end
 
----Turns a style file into a URL and profile jdtls can read, converting IntelliJ ones.
+---Writes an Eclipse profile with the .idea default style under `settings`, and returns
+---the URL and profile name jdtls reads it by.
+---@param root string
+---@param key string what the profile is made from, to name its file
+---@param settings table<string, string>
+---@return string url, string profile
+local function idea_profile(root, key, settings)
+  local name = 'idea ' .. vim.fs.basename(root)
+  local out = vim.fs.joinpath(
+    vim.fn.stdpath('cache') --[[@as string]],
+    'java-tools',
+    'styles',
+    vim.fn.sha256(key):sub(1, 12) .. '.xml'
+  )
+  util.write_file(out, M.eclipse_xml(name, vim.tbl_extend('force', idea.DEFAULTS, settings)))
+
+  return vim.uri_from_fname(out), name
+end
+
+---Turns a style file into a URL and profile jdtls can read, converting .idea ones.
 ---@param path string
 ---@param profile? string
 ---@param root string
@@ -129,17 +149,8 @@ local function resolve(path, profile, root)
     return nil
   end
 
-  if M.is_intellij(text) then
-    local name = 'IntelliJ ' .. vim.fs.basename(root)
-    local out = vim.fs.joinpath(
-      vim.fn.stdpath('cache') --[[@as string]],
-      'java-tools',
-      'styles',
-      vim.fn.sha256(path):sub(1, 12) .. '.xml'
-    )
-    util.write_file(out, M.eclipse_xml(name, M.intellij_to_eclipse(text)))
-
-    return vim.uri_from_fname(out), name
+  if M.is_idea(text) then
+    return idea_profile(root, path, M.idea_to_eclipse(text))
   end
 
   return vim.uri_from_fname(path), profile or M.first_profile(text)
@@ -170,6 +181,22 @@ function M.style_for(root)
       return resolve(p, nil, root)
     end
   end
+
+  -- A .idea project that kept the built-in style.
+  if idea.applies(root) then
+    return idea_profile(root, root .. '#idea-default', {})
+  end
+end
+
+---The import layout jdtls should use for a .idea project, or nil for any other.
+---@param root string
+---@return { order: string[], star: integer, static_star: integer }|nil
+function M.imports_for(root)
+  if not idea.applies(root) then
+    return nil
+  end
+
+  return idea.imports(util.read_file(vim.fs.joinpath(root, '.idea', 'codeStyles', 'Project.xml')))
 end
 
 ---Sets the code style of the current project and pushes it to jdtls.

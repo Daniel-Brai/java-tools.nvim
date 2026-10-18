@@ -4,7 +4,7 @@
 ---Formatting with jdtls' Eclipse formatter.
 ---
 ---  `:Java format`         format the buffer, or the selected lines
----  `:Java format style`   pick a code style file (Eclipse formatter XML or an IntelliJ
+---  `:Java format style`   pick a code style file (Eclipse formatter XML or a .idea
 ---                         code style XML) for this project
 ---  `:Java format onSave`  toggle format on save for this session
 ---
@@ -28,7 +28,9 @@
 ---at the project root. The style picked with `:Java format style` is remembered
 ---per project.
 ---
----IntelliJ code style files are converted to Eclipse settings for what both have:
+---A project with a .idea folder formats in that IDE's default style, and its import
+---order and `*` thresholds follow, see |java-tools.tools.format.idea|.
+---Code style files from .idea are converted to Eclipse settings for what both have:
 ---indent size, tabs, line length and blank lines. Everything else keeps Eclipse's
 ---default.
 ---@brief ]]
@@ -36,7 +38,7 @@
 local config = require('java-tools.config.internal')
 
 local M = {
-  desc = 'Format with jdtls, format on save, Eclipse and IntelliJ code styles',
+  desc = 'Format with jdtls, format on save, Eclipse and .idea code styles',
 }
 
 local function opts()
@@ -61,7 +63,7 @@ M.actions = {
     end,
   },
   style = {
-    desc = 'Use a code style file (Eclipse or IntelliJ XML) for this project',
+    desc = 'Use an Eclipse or .idea code style file for this project',
     impl = function(args)
       impl().pick_style(args[1], args[2])
     end,
@@ -85,13 +87,22 @@ M.keys = {
   { 'fo', 'onSave' },
 }
 
----Points jdtls at the code style of the project.
+---Points jdtls at the code style of the project, and its import layout.
 function M.settings(java, root)
-  local url, profile = require('java-tools.tools.format.impl').style_for(root)
+  local url, profile = impl().style_for(root)
 
   if url then
     java.format = java.format or {}
     java.format.settings = { url = url, profile = profile }
+  end
+
+  local imports = impl().imports_for(root)
+
+  if imports then
+    java.completion = java.completion or {}
+    java.completion.importOrder = imports.order
+    java.sources = java.sources or {}
+    java.sources.organizeImports = { starThreshold = imports.star, staticStarThreshold = imports.static_star }
   end
 end
 
