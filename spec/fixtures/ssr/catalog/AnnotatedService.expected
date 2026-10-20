@@ -1,0 +1,6 @@
+package com.example.shop;
+
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+}

@@ -1,0 +1,6 @@
+read();
+            if (ready) {
+                write();
+            } else {
+                skip();
+            }

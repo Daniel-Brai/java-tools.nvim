@@ -1,8 +1,7 @@
 ---@mod java-tools.tools.imports auto import
 ---
 ---@brief [[
----Imports a class as soon as you use it, like IntelliJ's "add unambiguous imports on
----the fly". After you leave insert mode, every name jdtls can't resolve gets its import
+---Imports a class as soon as you use it. After you leave insert mode, every name jdtls can't resolve gets its import
 ---when exactly one class matches. jdtls places it in your import order.
 ---
 ---When several classes match, like `List` from java.util and java.awt, the line gets

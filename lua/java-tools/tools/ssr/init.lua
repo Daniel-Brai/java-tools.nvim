@@ -1,7 +1,7 @@
 ---@mod java-tools.tools.ssr structural search and replace
 ---
 ---@brief [[
----IntelliJ's Structural Search and Replace for Java. A template is Java code with
+---Structural search and replace for Java. A template is Java code with
 ---variables in it, matched on tokens, so spacing, line breaks and comments never
 ---matter and brackets always balance:
 ---
@@ -13,7 +13,7 @@
 ---
 ---See |java-tools.tools.ssr.engine| for variables and constraints.
 ---
----A catalog of IntelliJ-like inspections comes built in: field injection to
+---A catalog of inspections comes built in: field injection to
 ---constructor injection, == on strings, Optional.get() without a check, empty
 ---catch blocks, JUnit 4 asserts to AssertJ and more. Your own templates are saved.
 ---

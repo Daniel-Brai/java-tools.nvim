@@ -1,7 +1,7 @@
 ---@mod java-tools.tools.refactor refactorings
 ---
 ---@brief [[
----IntelliJ's Refactor menu, through jdtls. With nothing selected, extractions ask
+---Refactorings through jdtls. With nothing selected, extractions ask
 ---which expression around the cursor you mean. In visual mode they use the selection.
 ---
 ---  `:Java refactor menu`              every refactoring jdtls offers here
@@ -17,6 +17,7 @@
 ---  `:Java refactor move`              move a class, method or member
 ---  `:Java refactor introduceParameter`  turn an expression into a method parameter
 ---  `:Java refactor organizeImports`   organize imports, asking about ambiguous names
+---  `:Java refactor safeDelete`        delete the symbol only if nothing uses it, else list the usages
 ---
 ---Extract actions take an optional name: `:Java refactor extractMethod computeTotal`.
 ---@brief ]]
@@ -40,7 +41,7 @@ end
 
 M.actions = {
   menu = {
-    desc = 'Refactor... (every refactoring here)',
+    desc = 'Every refactoring for the cursor',
     impl = function(_, opts)
       local buf = vim.api.nvim_get_current_buf()
       local range
@@ -100,6 +101,12 @@ M.actions = {
       impl().code_action('refactor.move', nil)
     end,
   },
+  safeDelete = {
+    desc = 'Delete the symbol under the cursor if nothing uses it, else show the usages',
+    impl = function()
+      require('java-tools.tools.refactor.safe_delete').run()
+    end,
+  },
   organizeImports = {
     desc = 'Organize imports',
     impl = function()
@@ -122,6 +129,7 @@ M.keys = {
   { 'rM', 'move' },
   { 'rp', 'introduceParameter', mode = { 'n', 'x' } },
   { 'ro', 'organizeImports' },
+  { 'rd', 'safeDelete' },
 }
 
 M.client_commands = {

@@ -1,0 +1,12 @@
+Access: protected
+Name: computeArea
+Return: long
+Parameters:
+- 1: String unit
+- 0: int scale
+- boolean exact false
+Exceptions:
+- IOException
+- java.sql.SQLException
+
+# comment

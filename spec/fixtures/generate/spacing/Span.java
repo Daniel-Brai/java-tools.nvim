@@ -1,0 +1,5 @@
+    }
+    void walk() {
+    }
+    void run() {
+    }

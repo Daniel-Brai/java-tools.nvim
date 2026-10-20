@@ -1,7 +1,7 @@
 ---@mod java-tools.tools.generate code generation
 ---
 ---@brief [[
----IntelliJ's Generate menu (Alt+Insert), through jdtls:
+---Code generation through jdtls, with our own builder generator:
 ---
 ---  `:Java generate menu`         every generate action jdtls offers here
 ---  `:Java generate accessors`    getters and setters for the fields you pick
@@ -12,6 +12,7 @@
 ---  `:Java generate equals`       equals() and hashCode()
 ---  `:Java generate delegate`     delegate methods to a field
 ---  `:Java generate override`     override or implement methods
+---  `:Java generate builder`      a builder for this class or record, or @Builder with Lombok
 ---  `:Java generate new {kind} {name}`  a new file: class, interface, enum, record,
 ---                                annotation, exception, controller, rest-controller,
 ---                                service, repository, entity, configuration or test
@@ -79,7 +80,7 @@ local KINDS = {
 
 M.actions = {
   menu = {
-    desc = 'Generate... (every generate action here)',
+    desc = 'Every generate action for the cursor',
     impl = function()
       vim.lsp.buf.code_action {
         context = { only = { 'source' }, diagnostics = {} },
@@ -98,8 +99,14 @@ M.actions = {
   equals = { desc = 'Generate equals() and hashCode()', impl = at_cursor('hash_code_equals') },
   delegate = { desc = 'Generate delegate methods', impl = at_cursor('delegate_methods') },
   override = { desc = 'Override or implement methods', impl = at_cursor('override_methods') },
+  builder = {
+    desc = 'Generate a builder',
+    impl = function()
+      require('java-tools.tools.generate.builder').run()
+    end,
+  },
   new = {
-    desc = 'New Java file: class, record, controller, entity, test, ...',
+    desc = 'New Java file like a class, record, controller, entity or test',
     impl = function(args)
       require('java-tools.tools.generate.newfile').create(args[1], args[2])
     end,
@@ -129,8 +136,34 @@ M.keys = {
   { 'ge', 'equals', mode = { 'n', 'x' } },
   { 'gd', 'delegate' },
   { 'go', 'override' },
+  { 'gb', 'builder' },
   { 'gn', 'new' },
   { 'gt', 'test' },
+}
+
+M.server = {
+  filetypes = { 'java' },
+  code_actions = function(ctx, range)
+    local builder = require('java-tools.tools.generate.builder')
+    local edits = builder.edits(ctx.text, ctx.lines, range.start.line, { indent = '    ', lombok = false })
+
+    if not edits then
+      return nil
+    end
+
+    return {
+      {
+        title = 'Generate Builder',
+        kind = 'source.generate.builder',
+        command = { title = 'Generate Builder', command = 'java-tools.generate.builder' },
+      },
+    }
+  end,
+  commands = {
+    ['java-tools.generate.builder'] = function()
+      vim.schedule(require('java-tools.tools.generate.builder').run)
+    end,
+  },
 }
 
 ---Commands jdtls code actions run on the client.

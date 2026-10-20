@@ -134,8 +134,8 @@ local function apply(buf, action)
   end
 end
 
----When exactly one candidate comes from the JDK, it wins, the way IntelliJ prefers
----java.util.List over org.hibernate.mapping.List. Otherwise every candidate stays.
+---When exactly one candidate comes from the JDK, it wins, so java.util.List beats
+---org.hibernate.mapping.List. Otherwise every candidate stays.
 ---@param found java-tools.imports.Candidate[]
 ---@return java-tools.imports.Candidate[]
 function M.prefer_jdk(found)

@@ -137,12 +137,13 @@ function M.create(kind, name)
       return
     end
 
-    local boot_major = facts.spring_boot and tonumber(facts.spring_boot:match('^(%d+)')) or nil
+    local boot_major = facts.versions.boot
     local lines = templates.render(kind, {
       pkg = p,
       cls = cls,
+      root = root,
       lombok = facts.uses.lombok,
-      persistence = facts.text:find('javax.persistence', 1, true) and 'javax' or 'jakarta',
+      persistence = facts.versions.jakarta and 'jakarta' or 'javax',
       subject = test and subject ~= '' and subject or nil,
       subject_kind = subject_kind,
       boot_major = boot_major,

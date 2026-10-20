@@ -24,7 +24,13 @@ local M = {}
 ---@field vars table<string, java-tools.ssr.Var>
 ---@field source string The template as written.
 
----@alias java-tools.ssr.Constraint { regex?: string, ['not']?: string, count?: integer[], kind?: string, type?: string }
+---@alias java-tools.ssr.Constraint {
+---  regex?: string,
+---  ['not']?: string,
+---  count?: integer[],
+---  kind?: string,
+---  type?: string
+---}
 
 local INLINE = '%$([%a_][%w_]*)(:?[%a]*)([%*%+%?]?)%$'
 

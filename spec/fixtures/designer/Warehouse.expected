@@ -1,0 +1,4 @@
+class Warehouse {
+
+    private String name;
+}

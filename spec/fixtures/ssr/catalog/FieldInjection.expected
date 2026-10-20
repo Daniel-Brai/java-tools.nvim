@@ -1,0 +1,10 @@
+package com.example.shop;
+
+public class OrderService {
+
+    private final OrderRepository repository;
+
+    public OrderService(OrderRepository repository) {
+        this.repository = repository;
+    }
+}

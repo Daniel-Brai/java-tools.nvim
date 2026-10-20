@@ -1,0 +1,7 @@
+class OrderService {
+
+    void place() {
+        audit.begin();
+        audit.end();
+    }
+}
