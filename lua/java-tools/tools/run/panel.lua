@@ -1,11 +1,12 @@
 ---@mod java-tools.tools.run.panel running apps panel
 ---
 ---@brief [[
----Like IntelliJ's Services window: every app started this session with its status,
+---Every app started this session with its status,
 ---pid, port and uptime.
 ---
 ---  <CR>  show its log        s  stop
 ---  r     restart             d  restart in the debugger
+---  S     stop all            R  restart all that run
 ---  m     metrics (actuator)  o  open http://localhost:<port>
 ---  x     forget exited apps  q  close
 ---@brief ]]
@@ -58,7 +59,7 @@ function M.render()
     table.insert(
       lines,
       ('%-28s %-9s %-8s %-6s %s'):format(
-        app.name:sub(1, 28),
+        ((app.group and (app.group .. '/') or '') .. app.name):sub(1, 28),
         app.status,
         app.pid or '',
         app.port or '',
@@ -92,6 +93,8 @@ local HELP = {
   's     stop',
   'r     restart',
   'd     restart in the debugger',
+  'S     stop all',
+  'R     restart all that run',
   'm     JVM metrics (actuator)',
   'o     open http://localhost:<port>',
   'x     forget exited apps',
@@ -147,11 +150,29 @@ local function setup()
   map('d', function()
     restart(true)
   end, 'Debug')
+  map('S', function()
+    process().stop_all()
+  end, 'Stop all')
+  map('R', function()
+    local running = vim.tbl_filter(function(a)
+      return a.status == 'running' or a.status == 'starting'
+    end, process().list())
+
+    require('java-tools.core.async').run(function()
+      for _, app in ipairs(running) do
+        local again = process().start(app.cfg, app.root, { quiet = true })
+
+        if again then
+          again.group = app.group
+        end
+      end
+    end)
+  end, 'Restart all')
   map('m', function()
     local app = current()
 
     if app then
-      require('java-tools.tools.actuator.panel').open(app.port)
+      require('java-tools.tools.spring.actuator.panel').open(app.port)
     end
   end, 'Metrics')
   map('o', function()

@@ -1,7 +1,7 @@
 ---@mod java-tools.tools.search search and navigation
 ---
 ---@brief [[
----IntelliJ's Search Everywhere, Go to Class and the hierarchy views. Class and symbol
+---Search everywhere, go to class and the hierarchy views. Class and symbol
 ---search cover your code and every library on the classpath. A library class opens
 ---as its source jar, or as decompiled code when there is none.
 ---
@@ -30,13 +30,13 @@ end
 
 M.actions = {
   classes = {
-    desc = 'Go to class (project and libraries)',
+    desc = 'Go to a class in the project or its libraries',
     impl = function(args)
       impl().live(true, args[1])
     end,
   },
   symbols = {
-    desc = 'Go to symbol (project and libraries)',
+    desc = 'Go to a symbol in the project or its libraries',
     impl = function(args)
       impl().live(false, args[1])
     end,

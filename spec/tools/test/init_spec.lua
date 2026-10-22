@@ -1,9 +1,10 @@
 local protocol = require('java-tools.tools.test.protocol')
+local fixture = require('spec.support.fixture')
 
 describe('test runner protocol', function()
   it('marks a test that never ended as failed when the runner goes away', function()
     local p = protocol.new()
-    p:feed('%TESTS  2,x(com.T)\n')
+    p:feed(fixture.raw('test/protocol-never-ended.txt'))
     p:close()
 
     assert.equal('failed', p:tests()[1].status)
@@ -11,16 +12,18 @@ describe('test runner protocol', function()
 
   it('treats assumption failures as skipped, not failed', function()
     local p = protocol.new()
-    p:feed('%TESTS  2,x(com.T)\n%FAILED 2,@AssumptionFailure: x(com.T)\n%TESTE  2,x(com.T)\n')
+    p:feed(fixture.raw('test/protocol-assumption.txt'))
 
     assert.equal('skipped', p:tests()[1].status)
   end)
 
   it('copes with messages split across socket reads', function()
     local p = protocol.new()
-    p:feed('%TESTS  2,adds(com.a')
-    p:feed('cme.T)\n%TES')
-    p:feed('TE  2,adds(com.acme.T)\n')
+    local stream = fixture.raw('test/protocol-split.txt')
+
+    p:feed(stream:sub(1, 20))
+    p:feed(stream:sub(21, 38))
+    p:feed(stream:sub(39))
 
     assert.equal('passed', p:tests()[1].status)
   end)
@@ -35,28 +38,7 @@ describe('test runner protocol', function()
       table.insert(events, kind)
     end)
 
-    p:feed(table.concat({
-      '%TESTC  2 v2',
-      '%TSTTREE1,com.acme.MathTest,true,2,false,-1,MathTest,,',
-      '%TSTTREE2,adds(com.acme.MathTest),false,1,false,1,adds(),,',
-      '%TSTTREE3,fails(com.acme.MathTest),false,1,false,1,fails(),,',
-      '%TESTS  2,adds(com.acme.MathTest)',
-      '%TESTE  2,adds(com.acme.MathTest)',
-      '%TESTS  3,fails(com.acme.MathTest)',
-      '%FAILED 3,fails(com.acme.MathTest)',
-      '%EXPECTS',
-      '5',
-      '%EXPECTE',
-      '%ACTUALS',
-      '4',
-      '%ACTUALE',
-      '%TRACES ',
-      'org.opentest4j.AssertionFailedError: expected: <5> but was: <4>',
-      '\tat com.acme.MathTest.fails(MathTest.java:17)',
-      '%TRACEE ',
-      '%TESTE  3,fails(com.acme.MathTest)',
-      '%RUNTIME42',
-    }, '\n') .. '\n')
+    p:feed(fixture.raw('test/protocol-math.txt'))
 
     local tests = p:tests()
     assert.same({ 'passed', 'failed' }, { tests[1].status, tests[2].status })
@@ -85,15 +67,7 @@ describe('JUnit XML reports from Maven and Gradle', function()
   local build = require('java-tools.tools.test.build')
 
   it('reads failures with expected and actual, skips and passes', function()
-    local xml = [==[
-<testsuite name="com.acme.MathTest" tests="3">
-  <testcase name="adds" classname="com.acme.MathTest" time="0.012"/>
-  <testcase name="fails" classname="com.acme.MathTest" time="0.003">
-    <failure message="two ==&gt; expected: &lt;5&gt; but was: &lt;4&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: two
-	at com.acme.MathTest.fails(MathTest.java:17)]]></failure>
-  </testcase>
-  <testcase name="later" classname="com.acme.MathTest" time="0"><skipped/></testcase>
-</testsuite>]==]
+    local xml = fixture.text('test/report-math.xml')
     local by = {}
 
     for _, r in ipairs(build.parse_report(xml)) do
@@ -109,8 +83,7 @@ describe('JUnit XML reports from Maven and Gradle', function()
   end)
 
   it('treats an error like a failure', function()
-    local xml =
-      '<testcase name="boom" classname="com.acme.T"><error message="NPE" type="java.lang.NullPointerException"/></testcase>'
+    local xml = fixture.text('test/report-error.xml')
     local r = build.parse_report(xml)[1]
 
     assert.equal('failed', r.status)
@@ -187,11 +160,52 @@ describe('test navigation', function()
   local nav = require('java-tools.tools.test.navigate')
 
   it('suggests where the test of a class goes when there is none', function()
-    local _, suggested = nav.candidates('/nowhere/src/main/java/com/acme/Foo.java')
-    assert.equal('/nowhere/src/test/java/com/acme/FooTest.java', suggested)
+    local _, suggested = nav.candidates('/nowhere/src/main/java/com/acme/Order.java')
+    assert.equal('/nowhere/src/test/java/com/acme/OrderTest.java', suggested)
   end)
 
   it('knows the package, class and source set of a file', function()
-    assert.same({ 'com/acme', 'Foo', '/p', 'main' }, { nav.split('/p/src/main/java/com/acme/Foo.java') })
+    assert.same({ 'com/acme', 'Order', '/p', 'main' }, { nav.split('/p/src/main/java/com/acme/Order.java') })
+  end)
+end)
+
+describe('expected and actual of a failure', function()
+  local compare = require('java-tools.tools.test.compare')
+
+  it('finds nothing in a failure without values', function()
+    assert.is_nil(compare.values { message = 'java.lang.NullPointerException', trace = { '\tat a.B.c(B.java:3)' } })
+    assert.is_nil(compare.values {})
+  end)
+
+  it('prefers what the test runner sent', function()
+    local e, a = compare.values { expected = '5', actual = '4', message = 'expected: <1> but was: <2>' }
+    assert.equal('5', e)
+    assert.equal('4', a)
+  end)
+
+  it('reads JUnit, opentest4j, AssertJ and Hamcrest messages', function()
+    local e, a = compare.values { message = 'org.opentest4j.AssertionFailedError: expected: <5> but was: <4>' }
+    assert.same({ '5', '4' }, { e, a })
+
+    e, a = compare.values { message = fixture.text('test/messages/opentest4j-multiline.txt') }
+    assert.same({ '2L', '1L' }, { e, a })
+
+    e, a = compare.values { message = fixture.text('test/messages/assertion-failed-actual.txt') }
+    assert.same({ '2L', '1L' }, { e, a })
+
+    e, a = compare.values {
+      message = fixture.text('test/messages/assertj.txt'),
+      trace = { '\tat com.acme.BookTest.title(BookTest.java:12)' },
+    }
+    assert.same({ '"Emma"', '"Dune"' }, { e, a })
+
+    e, a = compare.values { message = fixture.text('test/messages/hamcrest.txt') }
+    assert.same({ 'is <3>', '<2>' }, { e, a })
+  end)
+
+  it('shows strings as their lines and JSON indented', function()
+    assert.same({ 'a', 'b' }, compare.lines('"a\\nb"'))
+    assert.same({ '{', '  "a": 1,', '  "b": [', '    2', '  ]', '}' }, compare.lines('{"b":[2],"a":1}'))
+    assert.same({ 'plain' }, compare.lines('plain'))
   end)
 end)

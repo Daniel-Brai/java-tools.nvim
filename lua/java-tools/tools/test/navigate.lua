@@ -82,25 +82,20 @@ end
 ---@param project java-tools.Project
 ---@return string[]
 function M.template(pkg, subject, project)
-  local lines = {}
-
-  if pkg ~= '' then
-    table.insert(lines, 'package ' .. pkg .. ';')
-    table.insert(lines, '')
-  end
-
   local spring = project.uses.spring_boot
-  table.insert(lines, 'import static org.assertj.core.api.Assertions.assertThat;')
-  table.insert(lines, '')
-  table.insert(lines, 'import org.junit.jupiter.api.Test;')
+  local imports = { 'static org.assertj.core.api.Assertions.assertThat', 'org.junit.jupiter.api.Test' }
 
   if spring then
-    table.insert(lines, 'import org.springframework.beans.factory.annotation.Autowired;')
-    table.insert(lines, 'import org.springframework.boot.test.context.SpringBootTest;')
-    table.insert(lines, '')
+    vim.list_extend(imports, {
+      'org.springframework.beans.factory.annotation.Autowired',
+      'org.springframework.boot.test.context.SpringBootTest',
+    })
+  end
+
+  local lines = require('java-tools.java.imports').header(pkg, imports, { root = project.root })
+
+  if spring then
     table.insert(lines, '@SpringBootTest')
-  else
-    table.insert(lines, '')
   end
 
   table.insert(lines, ('class %sTest {'):format(subject))

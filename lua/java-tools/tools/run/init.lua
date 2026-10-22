@@ -1,13 +1,13 @@
 ---@mod java-tools.tools.run run configurations
 ---
 ---@brief [[
----IntelliJ-style run configurations: main class, VM options, program arguments,
+---Run configurations: main class, VM options, program arguments,
 ---environment variables, active Spring profiles, working directory, JDK and
----"build before launch". IntelliJ's own configurations (.idea/workspace.xml and
----.idea/runConfigurations) are imported the first time you run.
+---"build before launch". Configurations in .idea/workspace.xml and
+---.idea/runConfigurations are imported the first time you run.
 ---
 ---Apps start with java directly, with the classpath jdtls already resolved, so they
----start as fast as from IntelliJ. Set `runner: build` in a config to go through
+---start in about a second. Set `runner: build` in a config to go through
 ---`mvn spring-boot:run` or `gradle bootRun` instead.
 ---
 ---Actions:
@@ -19,9 +19,14 @@
 ---  `:Java run edit [name]`   edit a config in a buffer, :w saves it
 ---  `:Java run new`           new config from a main class
 ---  `:Java run delete`        delete a config
----  `:Java run import`        import IntelliJ configurations again
 ---  `:Java run apps`          panel of running apps (logs, stop, restart, metrics)
----  `:Java run log`           log of the last app
+---  `:Java run log`           log of the last app; ]a and [a switch to the other apps
+---  `:Java run import`        import .idea configurations again
+---  `:Java run group [name]`  start a group of services: compose services first, then
+---                            each service with its profiles, env and port, after a
+---                            check that no port is taken
+---  `:Java run group_stop`    stop a group
+---  `:Java run group_edit`    edit a group in a buffer, :w saves it
 ---@brief ]]
 
 local function act(fn)
@@ -33,6 +38,14 @@ end
 local function complete_configs()
   local ok, list = pcall(function()
     return require('java-tools.tools.run.actions').names()
+  end)
+
+  return ok and list or {}
+end
+
+local function complete_groups()
+  local ok, list = pcall(function()
+    return require('java-tools.tools.run.actions').group_names()
   end)
 
   return ok and list or {}
@@ -56,9 +69,12 @@ M.actions = {
   edit = { desc = 'Edit a run configuration', impl = act('edit'), complete = complete_configs },
   new = { desc = 'New run configuration', impl = act('new') },
   delete = { desc = 'Delete a run configuration', impl = act('delete'), complete = complete_configs },
-  import = { desc = 'Import IntelliJ run configurations', impl = act('import') },
   apps = { desc = 'Panel of running apps', impl = act('apps') },
   log = { desc = 'Log of the last app', impl = act('log') },
+  import = { desc = 'Import run configurations from .idea', impl = act('import') },
+  group = { desc = 'Start a group of services', impl = act('group'), complete = complete_groups },
+  group_stop = { desc = 'Stop a group of services', impl = act('group_stop'), complete = complete_groups },
+  group_edit = { desc = 'Edit or create a group of services', impl = act('group_edit'), complete = complete_groups },
 }
 
 -- Running and stopping work from any project file, not only Java.
@@ -73,9 +89,12 @@ M.keys = {
   { 'xe', 'edit', ft = ANY },
   { 'xn', 'new' },
   { 'xD', 'delete' },
-  { 'xi', 'import' },
   { 'xa', 'apps', ft = ANY },
   { 'xo', 'log', ft = ANY },
+  { 'xi', 'import' },
+  { 'xg', 'group', ft = ANY },
+  { 'xG', 'group_stop', ft = ANY },
+  { 'xE', 'group_edit', ft = ANY },
 }
 
 return M

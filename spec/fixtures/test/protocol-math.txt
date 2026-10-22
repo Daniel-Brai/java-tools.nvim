@@ -1,0 +1,20 @@
+%TESTC  2 v2
+%TSTTREE1,com.acme.MathTest,true,2,false,-1,MathTest,,
+%TSTTREE2,adds(com.acme.MathTest),false,1,false,1,adds(),,
+%TSTTREE3,fails(com.acme.MathTest),false,1,false,1,fails(),,
+%TESTS  2,adds(com.acme.MathTest)
+%TESTE  2,adds(com.acme.MathTest)
+%TESTS  3,fails(com.acme.MathTest)
+%FAILED 3,fails(com.acme.MathTest)
+%EXPECTS
+5
+%EXPECTE
+%ACTUALS
+4
+%ACTUALE
+%TRACES 
+org.opentest4j.AssertionFailedError: expected: <5> but was: <4>
+	at com.acme.MathTest.fails(MathTest.java:17)
+%TRACEE 
+%TESTE  3,fails(com.acme.MathTest)
+%RUNTIME42

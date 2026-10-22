@@ -1,0 +1,6 @@
+spring:
+  x: 1
+
+logging:
+  level:
+    com.acme: DEBUG

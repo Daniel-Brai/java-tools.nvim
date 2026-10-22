@@ -128,12 +128,17 @@ local function class_name(buf)
   local pkg = text:match('\npackage%s+([%w_.]+)%s*;') or text:match('^package%s+([%w_.]+)%s*;')
   local cls = vim.fn.fnamemodify(name, ':t:r')
 
+  -- The name goes to javap as an argument, so it must be a class name and not an option.
+  if not cls:match('^[%a_$][%w_$]*$') then
+    return nil
+  end
+
   return pkg and (pkg .. '.' .. cls) or cls
 end
 
 M.actions = {
   bytecode = {
-    desc = 'Show the bytecode of this class (javap)',
+    desc = 'Show the bytecode of this class with javap',
     impl = function()
       local buf = vim.api.nvim_get_current_buf()
       local cls = class_name(buf)
@@ -160,15 +165,19 @@ M.actions = {
 
         local jdk = require('java-tools.core.runtimes').jdk()
         local javap = jdk and vim.fs.joinpath(jdk.path, 'bin', 'javap') or 'javap'
-        local out, e =
-          util.system { javap, '-c', '-v', '-p', '--class-path', table.concat(res.classpaths, util.sep), cls }
 
-        if not out then
-          util.error('javap failed: ' .. tostring(e))
-          return
-        end
+        require('java-tools.core.exec').run(
+          { javap, '-c', '-v', '-p', '--class-path', table.concat(res.classpaths, util.sep), cls },
+          nil,
+          function(out, e)
+            if not out then
+              util.error('javap failed: ' .. tostring(e))
+              return
+            end
 
-        util.scratch('java-tools://javap/' .. cls, util.lines(out), { filetype = 'jvm-bytecode' })
+            util.scratch('java-tools://javap/' .. cls, util.lines(out), { filetype = 'jvm-bytecode' })
+          end
+        )
       end, buf)
     end,
   },

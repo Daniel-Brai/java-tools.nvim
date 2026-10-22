@@ -1,0 +1,161 @@
+---@mod java-tools.tools.run.process.spawn the terminal of an app
+---
+---@brief [[
+---Starts an app in a hidden terminal buffer, reads its startup log for the port and the
+---moment it is up, and shows its log in a split.
+---@brief ]]
+
+local util = require('java-tools.core.util')
+
+local M = {}
+
+---Port patterns of the usual servers.
+local PORT_PATTERNS = {
+  'Tomcat started on port[s]?%(?s?%)?:?%s*(%d+)',
+  'Tomcat started on port (%d+)',
+  'Netty started on port (%d+)',
+  'Jetty started on port[s]?%s*(%d+)',
+  'Undertow started on port[s]?%s*(%d+)',
+  'started on port[s]?%(?s?%)?:?%s*(%d+)',
+  'Listening on .-:(%d+)',
+}
+
+---@param line string
+---@return integer|nil
+function M.port_in(line)
+  for _, p in ipairs(PORT_PATTERNS) do
+    local port = line:match(p)
+
+    if port then
+      return tonumber(port)
+    end
+  end
+end
+
+---@param app java-tools.run.App
+local function on_line(app, line)
+  if not app.port then
+    local port = M.port_in(line)
+
+    if port then
+      app.port = port
+      app.status = 'running'
+      require('java-tools.tools.run.panel').render()
+    end
+  end
+
+  if app.status == 'starting' and line:find('Started %S+ in [%d.]+ seconds') then
+    app.status = 'running'
+    require('java-tools.tools.run.panel').render()
+
+    if not app.quiet then
+      vim.schedule(function()
+        util.notify(app.name .. ' is up' .. (app.port and (' on port ' .. app.port) or ''))
+      end)
+    end
+  end
+end
+
+---Keys of a log buffer: ]a and [a go to the next and previous app's log.
+---@param app java-tools.run.App
+local function log_keys(app)
+  vim.keymap.set('n', ']a', function()
+    require('java-tools.tools.run.process').cycle(app, 1)
+  end, { buffer = app.buf, desc = 'Log of the next app' })
+
+  vim.keymap.set('n', '[a', function()
+    require('java-tools.tools.run.process').cycle(app, -1)
+  end, { buffer = app.buf, desc = 'Log of the previous app' })
+end
+
+---Starts an app in a hidden terminal buffer.
+---@param app java-tools.run.App
+---@param env table<string, string>
+---@param cwd string
+---@param argfile string|nil
+function M.spawn(app, env, cwd, argfile)
+  local buf = vim.api.nvim_create_buf(false, false)
+  vim.bo[buf].bufhidden = 'hide'
+  app.buf = buf
+
+  local partial = ''
+
+  local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
+    app.job = vim.fn.jobstart(app.cmd, {
+      term = true,
+      cwd = cwd,
+      -- jobstart rejects an empty env table.
+      env = next(env) and env or nil,
+      on_stdout = function(_, data)
+        if not data then
+          return
+        end
+
+        data[1] = partial .. data[1]
+        partial = data[#data]
+
+        for i = 1, #data - 1 do
+          on_line(app, (data[i]:gsub('\27%[[%d;]*m', '')))
+        end
+      end,
+      on_exit = function(_, code)
+        app.code = code
+        -- A stop ends with SIGTERM (143) or the terminal's SIGHUP (129); that is not a failure.
+        app.status = (code == 0 or app.stopping or code == 143 or code == 130) and 'exited' or 'failed'
+
+        if argfile then
+          os.remove(argfile)
+        end
+
+        vim.schedule(function()
+          require('java-tools.tools.run.panel').render()
+
+          if app.status == 'failed' and not app.stopping then
+            util.warn(('%s exited with %d. :Java run log shows why.'):format(app.name, code))
+          end
+        end)
+      end,
+    })
+  end)
+
+  if not ok then
+    app.job = 0
+    util.error('Could not start ' .. app.name .. ': ' .. tostring(err))
+  end
+
+  if (app.job or 0) <= 0 then
+    app.status = 'failed'
+    util.error('Could not start ' .. app.name)
+    return
+  end
+
+  app.pid = vim.fn.jobpid(app.job)
+  pcall(vim.api.nvim_buf_set_name, buf, ('java-tools://run/%d/%s'):format(app.id, app.name))
+  log_keys(app)
+end
+
+---Shows the log terminal of an app in a split.
+---@param app java-tools.run.App
+function M.show(app)
+  if not app.buf or not vim.api.nvim_buf_is_valid(app.buf) then
+    util.warn('No log for ' .. app.name)
+    return
+  end
+
+  for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.api.nvim_win_get_buf(w) == app.buf then
+      vim.api.nvim_set_current_win(w)
+      return
+    end
+  end
+
+  vim.cmd('botright split')
+  vim.api.nvim_win_set_buf(0, app.buf)
+  vim.api.nvim_win_set_height(0, math.max(10, math.floor(vim.o.lines * 0.3)))
+  vim.cmd('normal! G')
+  vim.cmd('wincmd p')
+  -- A TermOpen autocmd may have started insert mode. The code window must not keep it.
+  vim.cmd.stopinsert()
+end
+
+return M

@@ -1,0 +1,6 @@
+logging:
+  level:
+    com.acme: DEBUG
+    root: INFO
+server:
+  port: 8080

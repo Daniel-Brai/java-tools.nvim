@@ -10,7 +10,7 @@ local M = {}
 ---@param project java-tools.Project
 ---@return string
 function M.dockerfile(project)
-  local java = (project.java_version or '21'):match('^(%d+)') or '21'
+  local java = tostring(require('java-tools.core.version').java(project.java_version) or 21)
   local maven = project.build == 'maven'
   local build
   local jar

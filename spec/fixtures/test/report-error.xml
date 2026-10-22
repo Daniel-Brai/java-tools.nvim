@@ -1,0 +1,3 @@
+<testcase name="boom" classname="com.acme.MathTest">
+<error message="NPE" type="java.lang.NullPointerException"/>
+</testcase>

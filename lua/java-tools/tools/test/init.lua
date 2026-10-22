@@ -10,7 +10,10 @@
 ---
 ---  <CR>  jump to the test       o  output of the test
 ---  r     rerun it               d  debug it (needs nvim-dap)
----  R     rerun failed           q  close
+---  c     expected vs actual     R  rerun failed
+---  q     close
+---
+---`:Java test compare` opens expected and actual of a failed assertion as a diff.
 ---
 ---Set `tools.test.runner = 'build'` to run through `mvn test -Dtest=...` or
 ---`gradle test --tests ...` instead.
@@ -78,6 +81,12 @@ M.actions = {
       require('java-tools.tools.test.coverage').clear()
     end,
   },
+  compare = {
+    desc = 'Expected and actual of the failed test, side by side',
+    impl = function()
+      require('java-tools.tools.test.runner').compare()
+    end,
+  },
   results = {
     desc = 'Show the results panel',
     impl = function()
@@ -123,6 +132,7 @@ M.keys = {
   { 'tv', 'coverage' },
   { 'tV', 'coverage-clear' },
   { 'tC', 'coverage-report' },
+  { 'te', 'compare' },
   { 'tr', 'results' },
   { 'to', 'output' },
   { 'ts', 'stop' },

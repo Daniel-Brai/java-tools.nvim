@@ -14,7 +14,7 @@ local M = {}
 ---@return string
 function M.java_for(root)
   local runtimes = require('java-tools.core.runtimes')
-  local wanted = tonumber((require('java-tools.core.project').get(root).java_version or ''):match('^(%d+)'))
+  local wanted = require('java-tools.core.version').java(require('java-tools.core.project').get(root).java_version)
   local jdk = wanted and runtimes.jdk(wanted)
 
   -- A newer JDK runs code compiled for an older release.
@@ -72,7 +72,8 @@ function M.argfile(args)
   return path
 end
 
----Opens the socket the test runner connects to.
+---Opens the socket the test runner connects to. It listens on loopback only and takes one
+---connection.
 ---@param run java-tools.test.Run
 ---@return integer|nil port
 function M.listen(run)
@@ -113,6 +114,12 @@ function M.listen(run)
     end
 
     server:accept(sock)
+
+    -- The runner's protocol has no place for a token. So the first connection is taken as the
+    -- runner's and the listener closes at once: a process that connects later finds nothing.
+    run.server = nil
+    server:close()
+
     sock:read_start(function(_, chunk)
       if chunk then
         vim.schedule(function()
@@ -138,7 +145,7 @@ function M.spawn(run, args, finish)
     return
   end
 
-  local vm = vim.deepcopy(args.vmArguments or {})
+  local vm = require('java-tools.tools.concurrency.preview').extend(run.root, vim.deepcopy(args.vmArguments or {}))
 
   if run.opts.coverage then
     vim.list_extend(vm, require('java-tools.tools.test.coverage').vm_args(run))
@@ -153,13 +160,7 @@ function M.spawn(run, args, finish)
 
   run.cmd = cmd
 
-  local function collect(_, data)
-    if data then
-      vim.schedule(function()
-        vim.list_extend(run.output, vim.split(data, '\n', { plain = true, trimempty = true }))
-      end)
-    end
-  end
+  local collect = require('java-tools.tools.test.output').collector(run)
 
   local ok, proc = pcall(vim.system, cmd, {
     cwd = args.workingDirectory or run.root,
@@ -184,7 +185,7 @@ function M.spawn(run, args, finish)
     return
   end
 
-  run.process = proc
+  run.process = require('java-tools.core.children').track(proc)
 end
 
 ---Debugs through nvim-dap with the same launch.
@@ -209,7 +210,10 @@ function M.debug(run, args, finish)
     cwd = args.workingDirectory or run.root,
     classPaths = args.classpath,
     modulePaths = args.modulepath or {},
-    vmArgs = table.concat(args.vmArguments or {}, ' '),
+    vmArgs = table.concat(
+      require('java-tools.tools.concurrency.preview').extend(run.root, vim.deepcopy(args.vmArguments or {})),
+      ' '
+    ),
     args = table.concat(M.with_port(args.programArguments or {}, port --[[@as integer]]), ' '),
     javaExec = M.java_for(run.root),
     noDebug = false,

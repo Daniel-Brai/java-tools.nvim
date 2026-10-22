@@ -1,44 +1,10 @@
 local configs = require('java-tools.tools.run.configs')
+local fixture = require('spec.support.fixture')
 
-describe('IntelliJ run configuration import', function()
-  local xml = [[
-<project version="4">
-  <component name="RunManager" selected="Application.Main">
-    <configuration name="JobportalApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
-      <envs>
-        <env name="SPRING_JPA_SHOW_SQL" value="false" />
-        <env name="DB_URL" value="jdbc:postgresql://localhost/x?a=1&amp;b=2" />
-      </envs>
-      <option name="ACTIVE_PROFILES" value="dev,local" />
-      <option name="VM_PARAMETERS" value="-Xmx512m -Dfoo=&quot;a b&quot;" />
-      <option name="PROGRAM_PARAMETERS" value="--server.port=9090" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/app" />
-      <module name="jobportal" />
-      <option name="SPRING_BOOT_MAIN_CLASS" value="com.acme.JobportalApplication" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="Main" type="Application" factoryName="Application" temporary="true">
-      <option name="MAIN_CLASS_NAME" value="com.acme.Main" />
-      <module name="core" />
-      <method v="2">
-        <option name="Make" enabled="false" />
-      </method>
-    </configuration>
-    <configuration name="OakTests" type="JUnit" factoryName="JUnit">
-      <option name="MAIN_CLASS_NAME" value="com.oak.OakTests" />
-      <option name="METHOD_NAME" value="loads" />
-      <option name="TEST_OBJECT" value="method" />
-    </configuration>
-    <configuration default="true" type="Application" factoryName="Application">
-      <option name="MAIN_CLASS_NAME" value="" />
-    </configuration>
-    <configuration name="Remote" type="Remote" factoryName="Remote" />
-  </component>
-</project>]]
+describe('.idea run configuration import', function()
+  local xml = fixture.text('run/idea-run-configurations.xml')
 
-  local list = configs.parse_intellij(xml, '/proj')
+  local list = configs.parse_idea(xml, '/proj')
   local by = {}
 
   for _, c in ipairs(list) do

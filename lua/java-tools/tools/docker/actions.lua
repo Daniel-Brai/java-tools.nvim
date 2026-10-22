@@ -22,32 +22,12 @@ local function available()
   return true
 end
 
----Runs a command in a terminal split at the bottom.
+---Runs a docker command in the project's Docker terminal.
 ---@param cmd string[]
 ---@param cwd string
 ---@param title string
 function M.terminal(cmd, cwd, title)
-  vim.cmd('botright 15split')
-  local buf = vim.api.nvim_create_buf(false, false)
-  vim.api.nvim_win_set_buf(0, buf)
-  vim.fn.jobstart(cmd, {
-    term = true,
-    cwd = cwd,
-    on_exit = function(_, code)
-      vim.schedule(function()
-        util.notify(
-          title .. (code == 0 and ' finished' or (' exited with ' .. code)),
-          code == 0 and vim.log.levels.INFO or vim.log.levels.WARN
-        )
-      end)
-    end,
-  })
-  pcall(vim.api.nvim_buf_set_name, buf, 'java-tools://docker/' .. title)
-  vim.keymap.set('n', 'q', '<cmd>close<cr>', { buffer = buf, nowait = true })
-  vim.cmd('normal! G')
-  vim.cmd('wincmd p')
-  -- A TermOpen autocmd may have started insert mode. The code window must not keep it.
-  vim.cmd.stopinsert()
+  require('java-tools.core.term').run(cmd, { cwd = cwd, title = 'docker ' .. title, slot = 'docker', quickfix = false })
 end
 
 ---The compose file of a project, existing or the one to create.
@@ -134,16 +114,18 @@ end
 function M.image()
   local r = root()
   local project = require('java-tools.core.project')
-  local exe = project.build_cmd(r)
+  local cmd = project.build_cmd(r)
 
-  if not exe then
+  if not cmd then
     util.warn('No Maven or Gradle build here')
     return
   end
 
   local p = project.get(r)
-  local cmd = p.build == 'maven' and { exe, 'spring-boot:build-image', '-DskipTests' }
-    or { exe, 'bootBuildImage', '--console=plain' }
+  vim.list_extend(
+    cmd,
+    p.build == 'maven' and { 'spring-boot:build-image', '-DskipTests' } or { 'bootBuildImage', '--console=plain' }
+  )
   M.terminal(cmd, r, 'image')
 end
 

@@ -1,0 +1,8 @@
+<testsuite name="com.acme.MathTest" tests="3">
+  <testcase name="adds" classname="com.acme.MathTest" time="0.012"/>
+  <testcase name="fails" classname="com.acme.MathTest" time="0.003">
+    <failure message="two ==&gt; expected: &lt;5&gt; but was: &lt;4&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: two
+	at com.acme.MathTest.fails(MathTest.java:17)]]></failure>
+  </testcase>
+  <testcase name="later" classname="com.acme.MathTest" time="0"><skipped/></testcase>
+</testsuite>

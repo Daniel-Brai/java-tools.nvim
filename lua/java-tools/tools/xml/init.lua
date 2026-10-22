@@ -12,12 +12,17 @@
 ---Our own tools add the rest on top through the `java-tools` server: Maven Central
 ---coordinates in pom.xml, logback pattern words and so on.
 ---
+---LemMinX itself never downloads schemas, since an XML file could name any host. The ones for
+---pom.xml, settings.xml and persistence.xml are fetched once from their own hosts and kept
+---as local files, see |java-tools.tools.xml.schemas|. A schema you add with `schemas` must be
+---a local file path to be found.
+---
 ---Options (`tools.xml`):
 ---  `schemas`  extra file associations, `{ { pattern = '**/my.xml', systemId = 'https://...xsd' } }`
 ---@brief ]]
 
 local M = {
-  desc = 'XML completion, validation and docs (LemMinX)',
+  desc = 'XML completion, validation and docs through LemMinX',
 }
 
 M.NAME = 'lemminx'
@@ -61,35 +66,43 @@ local function start()
     }
     vim.list_extend(associations, opts.schemas or {})
 
-    vim.lsp.config(M.NAME, {
-      cmd = vim.list_extend({ java, '-XX:+UseSerialGC', '-Xmx256m', '-cp', table.concat(cp, util.sep) }, {
-        'org.eclipse.lemminx.XMLServerLauncher',
-      }),
-      filetypes = { 'xml', 'xsd', 'xsl', 'xslt' },
-      root_dir = function(buf, on_dir)
-        local path = vim.api.nvim_buf_get_name(buf)
+    -- LemMinX downloads nothing: the schemas it needs for these files are local, see `schemas`.
+    require('java-tools.tools.xml.schemas').ensure(function(catalog)
+      vim.lsp.config(M.NAME, {
+        cmd = require('java-tools.core.guard').wrap {
+          java,
+          '-XX:+UseSerialGC',
+          '-Xmx256m',
+          '-cp',
+          table.concat(cp, util.sep),
+          'org.eclipse.lemminx.XMLServerLauncher',
+        },
+        filetypes = { 'xml', 'xsd', 'xsl', 'xslt' },
+        root_dir = function(buf, on_dir)
+          local path = vim.api.nvim_buf_get_name(buf)
 
-        if path ~= '' and not path:match('^%a+://') then
-          on_dir(require('java-tools.core.jdtls').root(path))
-        end
-      end,
-      init_options = {
-        settings = {
-          xml = {
-            catalogs = {},
-            fileAssociations = associations,
-            downloadExternalResources = { enabled = true },
-            validation = { enabled = true, schema = { enabled = 'always' }, noGrammar = 'ignore' },
-            completion = { autoCloseTags = true },
-            format = { enabled = true, splitAttributes = 'preserve', preserveEmptyContent = true },
-            symbols = { enabled = true },
-            codeLens = { enabled = true },
+          if path ~= '' and not path:match('^%a+://') then
+            on_dir(require('java-tools.core.jdtls').root(path))
+          end
+        end,
+        init_options = {
+          settings = {
+            xml = {
+              catalogs = catalog and { catalog } or {},
+              fileAssociations = associations,
+              downloadExternalResources = { enabled = false },
+              validation = { enabled = true, schema = { enabled = 'always' }, noGrammar = 'ignore' },
+              completion = { autoCloseTags = true },
+              format = { enabled = true, splitAttributes = 'preserve', preserveEmptyContent = true },
+              symbols = { enabled = true },
+              codeLens = { enabled = true },
+            },
           },
         },
-      },
-      settings = { xml = { fileAssociations = associations } },
-    })
-    vim.lsp.enable(M.NAME)
+        settings = { xml = { fileAssociations = associations } },
+      })
+      vim.lsp.enable(M.NAME)
+    end)
   end)
 end
 

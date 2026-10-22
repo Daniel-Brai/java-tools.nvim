@@ -108,10 +108,10 @@ local function set_level(args)
       util.notify(('logging.level.%s=%s in %s'):format(name, level, vim.fs.basename(path)))
     end
 
-    local port = require('java-tools.tools.actuator.client').running_port()
+    local port = require('java-tools.tools.spring.actuator.client').running_port()
 
     if port then
-      require('java-tools.tools.actuator.panel').set_level(port, name == 'root' and 'ROOT' or name, level)
+      require('java-tools.tools.spring.actuator.panel').set_level(port, name == 'root' and 'ROOT' or name, level)
     end
   end)
 end

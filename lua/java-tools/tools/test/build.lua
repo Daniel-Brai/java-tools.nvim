@@ -153,14 +153,12 @@ end
 ---@param finish fun(run: java-tools.test.Run)
 function M.run(run, items, finish)
   local project = require('java-tools.core.project').get(run.root)
-  local exe = require('java-tools.core.project').build_cmd(run.root)
+  local cmd = require('java-tools.core.project').build_cmd(run.root)
 
-  if not exe then
+  if not cmd then
     util.error('No Maven or Gradle build here')
     return
   end
-
-  local cmd = { exe }
 
   if project.build == 'maven' then
     vim.list_extend(cmd, { '-q', 'test' })
@@ -174,20 +172,16 @@ function M.run(run, items, finish)
   run.cmd = cmd
   run.parser = require('java-tools.tools.test.protocol').new()
 
-  local function collect(_, data)
-    if data then
-      vim.schedule(function()
-        vim.list_extend(run.output, vim.split(data, '\n', { plain = true, trimempty = true }))
-      end)
-    end
-  end
+  local collect = require('java-tools.tools.test.output').collector(run)
 
-  run.process = vim.system(cmd, { cwd = run.root, text = true, stdout = collect, stderr = collect }, function(res)
+  local opts = { cwd = run.root, text = true, stdout = collect, stderr = collect }
+
+  run.process = require('java-tools.core.children').track(vim.system(cmd, opts, function(res)
     vim.schedule(function()
       run.exit_code = res.code
 
       for _, dir in ipairs(report_dirs(run.root, project.build)) do
-        for _, f in ipairs(vim.fn.glob(vim.fs.joinpath(dir, 'TEST-*.xml'), true, true)) do
+        for _, f in ipairs(util.glob(dir, 'TEST-*.xml')) do
           if (util.mtime(f) or 0) >= since - 1 then
             for _, r in ipairs(M.parse_report(util.read_file(f) or '')) do
               run.parser.results[r.id] = r
@@ -199,7 +193,7 @@ function M.run(run, items, finish)
 
       finish(run)
     end)
-  end)
+  end))
 end
 
 return M

@@ -5,9 +5,10 @@
 ---jdtls for the coverage of each main source file and marks lines in the sign
 ---column: covered green, partly covered (a branch never taken) yellow, missed red.
 ---
----Like IntelliJ, a line counts as covered when any of it ran, and only main
----sources count. `:Java test coverage-report` lists every file with its
----percentage and missed lines in the quickfix list, worst first.
+---A line counts as covered when any of it ran. Only main sources count, since tests
+---covering themselves would only inflate the numbers. `:Java test coverage-report`
+---lists every file with its percentage and missed lines in the quickfix list, worst
+---first.
 ---@brief ]]
 
 local util = require('java-tools.core.util')

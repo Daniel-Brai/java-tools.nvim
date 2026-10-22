@@ -76,7 +76,7 @@ function M.refresh()
     return
   end
 
-  vim.system(
+  require('java-tools.core.children').system(
     { docker(), 'compose', 'ps', '--all', '--format', 'json' },
     { cwd = state.root, text = true },
     function(res)
@@ -140,15 +140,19 @@ local function compose(verb)
       return
     end
 
-    vim.system({ docker(), 'compose', verb, c.Service }, { cwd = state.root, text = true }, function(res)
-      vim.schedule(function()
-        if res.code ~= 0 then
-          util.error(vim.trim(res.stderr or ''))
-        end
+    require('java-tools.core.children').system(
+      { docker(), 'compose', verb, c.Service },
+      { cwd = state.root, text = true },
+      function(res)
+        vim.schedule(function()
+          if res.code ~= 0 then
+            util.error(vim.trim(res.stderr or ''))
+          end
 
-        M.refresh()
-      end)
-    end)
+          M.refresh()
+        end)
+      end
+    )
   end
 end
 

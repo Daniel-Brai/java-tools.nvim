@@ -1,0 +1,2 @@
+%TESTS  2,adds(com.acme.MathTest)
+%TESTE  2,adds(com.acme.MathTest)

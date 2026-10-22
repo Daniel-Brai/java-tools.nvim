@@ -1,0 +1,8 @@
+name: shop
+compose: postgres, kafka
+# a comment: ignored
+service: orders
+  profiles: dev,local
+  port: 9081
+  env: KAFKA=localhost:9092 DEBUG=true
+service: inventory

@@ -1,0 +1,3 @@
+%TESTS  2,adds(com.acme.MathTest)
+%FAILED 2,@AssumptionFailure: adds(com.acme.MathTest)
+%TESTE  2,adds(com.acme.MathTest)

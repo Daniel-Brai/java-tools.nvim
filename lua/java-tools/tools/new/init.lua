@@ -5,7 +5,7 @@
 ---`:Java new {spring|archetype|application|library|plain}` starts one, and
 ---<leader>jnn opens the Spring Initializr straight away.
 ---
----  Spring Boot           the Initializr screen, see |java-tools.tools.initializr|
+---  Spring Boot           the Initializr screen, see |java-tools.tools.spring.initializr|
 ---  Maven archetype       any archetype on Maven Central, quickstart by default
 ---  Gradle application    `gradle init --type java-application`
 ---  Gradle library        `gradle init --type java-library`
@@ -94,9 +94,9 @@ end
 
 M.KINDS = {
   {
-    'Spring Boot (Initializr)',
+    'Spring Boot, from the Initializr',
     function()
-      require('java-tools.tools.initializr').open('new')
+      require('java-tools.tools.spring.initializr').open('new')
     end,
   },
   {
@@ -117,7 +117,7 @@ M.KINDS = {
       require('java-tools.tools.gradle.actions').init('java-library')
     end,
   },
-  { 'Plain Java (no build tool)', plain_java },
+  { 'Plain Java, with no build tool', plain_java },
 }
 
 M.actions = {
@@ -153,7 +153,7 @@ M.actions = {
 -- One action per kind, so `:Java new` alone lists them.
 for i, kind in ipairs { 'spring', 'archetype', 'application', 'library', 'plain' } do
   M.actions[kind] = {
-    desc = 'New ' .. M.KINDS[i][1] .. ' project',
+    desc = 'New project: ' .. M.KINDS[i][1],
     ft = { '*' },
     impl = function()
       M.KINDS[i][2]()

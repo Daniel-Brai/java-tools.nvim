@@ -88,6 +88,9 @@ function M.parse_name(name)
   return name, nil, prefix
 end
 
+---The longest line kept while waiting for its newline, in bytes.
+M.MAX_LINE = 1024 * 1024
+
 ---@class java-tools.test.Parser
 ---@field results table<string, java-tools.test.Result>
 ---@field order string[] Ids in the order they started.
@@ -220,6 +223,12 @@ end
 ---@param chunk string
 function M:feed(chunk)
   self.buf = self.buf .. chunk
+
+  -- A line that never ends is not the runner talking, so the buffer is not allowed to grow.
+  if #self.buf > M.MAX_LINE and not self.buf:find('\n', 1, true) then
+    self.buf = ''
+    return
+  end
 
   while true do
     local nl = self.buf:find('\n', 1, true)

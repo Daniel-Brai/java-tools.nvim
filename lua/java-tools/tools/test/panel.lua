@@ -138,6 +138,7 @@ local HELP = {
   'o     output and stack trace',
   'r     rerun it',
   'd     debug it',
+  'c     expected vs actual, as a diff',
   'R     rerun failed',
   'a     rerun the last run',
   'f     toggle failures only',
@@ -181,6 +182,13 @@ local function setup_buf()
       runner().run_result(item --[[@as java-tools.test.Result]], { debug = true })
     end
   end, 'Debug')
+  map('c', function()
+    local item = current()
+
+    if item and item.status == 'failed' then
+      require('java-tools.tools.test.compare').open(item --[[@as java-tools.test.Result]])
+    end
+  end, 'Expected vs actual')
   map('R', function()
     runner().run_failed()
   end, 'Rerun failed')

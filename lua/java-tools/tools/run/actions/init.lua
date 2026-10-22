@@ -6,136 +6,24 @@
 
 local async = require('java-tools.core.async')
 local configs = require('java-tools.tools.run.configs')
-local jdtls = require('java-tools.core.jdtls')
+local groups = require('java-tools.tools.run.actions.groups')
+local pick_mod = require('java-tools.tools.run.actions.pick')
 local util = require('java-tools.core.util')
 
-local M = {}
+local M = {
+  group_names = groups.group_names,
+  group = groups.group,
+  group_stop = groups.group_stop,
+  group_edit = groups.group_edit,
+}
 
-local imported = {} ---@type table<string, boolean>
-
----Root of the current project, importing IntelliJ configs on first use.
----@return string
-local function root()
-  local client = jdtls.client()
-  local r = client and client.root_dir or jdtls.root(vim.api.nvim_buf_get_name(0))
-
-  if not imported[r] then
-    imported[r] = true
-    local n = configs.import(r)
-
-    if n > 0 then
-      util.notify(('Imported %d IntelliJ run configuration%s'):format(n, n == 1 and '' or 's'))
-    end
-  end
-
-  return r
-end
+local root, mains, from_main, pick = pick_mod.root, pick_mod.mains, pick_mod.from_main, pick_mod.pick
 
 ---@return string[]
 function M.names()
   return vim.tbl_map(function(c)
     return c.name
   end, configs.load(root()).configs)
-end
-
----Main classes from jdtls, or nil when jdtls is not up. Must run inside async.run.
----@return { mainClass: string, projectName: string }[]
-local function mains()
-  local client = jdtls.client()
-
-  if not client then
-    return {}
-  end
-
-  local err, res = async.command(client, 'vscode.java.resolveMainClass', {}, jdtls.client_buf(client))
-
-  return (not err and res) or {}
-end
-
----Whether a main class is a Spring Boot app.
----@param main string
----@param r string
-local function is_boot(main, r)
-  local project = require('java-tools.core.project').get(r)
-  return project.uses.spring_boot and main:match('Application$') ~= nil
-end
-
----A config for a main class.
----@param m { mainClass: string, projectName: string }
----@param r string
----@return java-tools.run.Config
-local function from_main(m, r)
-  return {
-    name = m.mainClass:match('([^.]+)$'),
-    type = is_boot(m.mainClass, r) and 'spring-boot' or 'application',
-    main = m.mainClass,
-    project = m.projectName,
-    build_before = true,
-  }
-end
-
----Picks a config or main class. Must run inside async.run.
----@param prompt string
----@param name? string
----@return java-tools.run.Config|nil
-local function pick(prompt, name)
-  local r = root()
-  local data = configs.load(r)
-
-  if name and name ~= '' then
-    local c = configs.get(r, name)
-
-    if not c then
-      util.warn('No run configuration ' .. name)
-    end
-
-    return c
-  end
-
-  local items = {}
-  local have = {}
-
-  -- The last one first, so <CR> reruns it.
-  local list = vim.deepcopy(data.configs)
-  table.sort(list, function(a, b)
-    if a.name == data.last then
-      return true
-    elseif b.name == data.last then
-      return false
-    end
-
-    return a.name < b.name
-  end)
-
-  for _, c in ipairs(list) do
-    have[c.main or ''] = true
-    table.insert(items, { label = c.name, kind = c.type, cfg = c })
-  end
-
-  for _, m in ipairs(mains()) do
-    if not have[m.mainClass] then
-      table.insert(items, { label = m.mainClass, kind = 'main class', cfg = from_main(m, r), new = true })
-    end
-  end
-
-  if #items == 0 then
-    util.warn('No run configuration or main class found. jdtls may still be importing.')
-    return nil
-  end
-
-  local item = require('java-tools.core.ui').pick_one(items, prompt, function(i)
-    return ('%-36s %s'):format(i.label, i.kind)
-  end, true)
-
-  if not item then
-    return nil
-  end
-
-  if item.new then
-    configs.put(r, item.cfg)
-  end
-
-  return item.cfg
 end
 
 function M.run(args)
@@ -304,9 +192,10 @@ function M.delete(args)
 end
 
 function M.import()
-  local r = root()
-  local n = configs.import(r)
-  util.notify(n > 0 and ('Imported %d IntelliJ run configuration(s)'):format(n) or 'No new IntelliJ run configurations')
+  local n = configs.import(root())
+  util.notify(
+    n > 0 and ('Imported %d run configuration(s) from .idea'):format(n) or 'No new run configurations in .idea'
+  )
 end
 
 function M.apps()
