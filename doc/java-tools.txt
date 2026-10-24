@@ -69,17 +69,25 @@ lua/java-tools/core/tools.lua for the fields. `tools.{name}.enabled = false`
 turns a tool off.
 
 ------------------------------------------------------------------------------
-ACTUATOR                                                 *java-tools.actuator*
+ANALYSIS                                                 *java-tools.analysis*
 
-Live JVM metrics, health, env, beans, mappings and loggers of a running app
+Error Prone, SpotBugs, PMD and Checkstyle findings from the project build
 
-  beans                        Beans of a running app
-  close                        Close the actuator panel
-  env                          Environment and properties of a running app
-  health                 xh    Health of a running app
-  loggers                xg    Loggers of a running app, with live level changes
-  mappings                     Request mappings of a running app
-  metrics                xm    Live JVM metrics of a running app
+  clear                  ac    Remove the analysis findings
+  docs                   ad    Open the documentation of the finding under the cursor
+  file                   af    Run the analysis tools for the module of this file
+  quickfix               aq    List the analysis findings in the quickfix window
+  run                    aa    Run the analysis tools the build configures
+  setup                  aS    Add SpotBugs or PMD to the build
+  suppress               as    Suppress the finding under the cursor
+
+------------------------------------------------------------------------------
+CONCURRENCY                                           *java-tools.concurrency*
+
+Virtual threads, structured concurrency, CompletableFuture, @Async and Reactor checks
+
+  info                   Ci    What the project Java has for concurrency
+  threads                Ct    Threads of a running JVM, virtual threads and scopes included
 
 ------------------------------------------------------------------------------
 DATABASE                                                 *java-tools.database*
@@ -91,6 +99,7 @@ Database browser, SQL console and Redis, from your Spring config
   connect                qc    Connect to a datasource
   console                qq    Open the SQL or Redis console of a datasource
   disconnect             qd    Disconnect a datasource
+  h2                     q2    Reach the in-memory H2 of the running app
   history                qh    Insert an earlier statement of this datasource
   redis                  qk    Open the Redis key browser
   remove                       Remove a saved database connection
@@ -111,7 +120,22 @@ DECOMPILE                                               *java-tools.decompile*
 
 Open library classes and .class files as source
 
-  bytecode               xb    Show the bytecode of this class (javap)
+  bytecode               xb    Show the bytecode of this class with javap
+
+------------------------------------------------------------------------------
+DEPS                                                         *java-tools.deps*
+
+Dependency vulnerabilities and licenses
+
+  audit                        List the known vulnerabilities of the dependencies, from OSV
+  licenses                     Report the licenses of the resolved dependencies, flagging denied ones
+
+------------------------------------------------------------------------------
+DESIGNER                                                 *java-tools.designer*
+
+Entity designer: attributes and relations of a JPA entity, edited with keys
+
+  open                   E     Entity designer for the entity under the cursor, or a picked one
 
 ------------------------------------------------------------------------------
 DOCKER                                                     *java-tools.docker*
@@ -143,11 +167,11 @@ Flyway migrations: schema model, SQL completion, generated migrations
 ------------------------------------------------------------------------------
 FORMAT                                                     *java-tools.format*
 
-Format with jdtls, format on save, Eclipse and IntelliJ code styles
+Format with jdtls, format on save, Eclipse and .idea code styles
 
   buffer                 ff    Format the buffer or the selected lines
   onSave                 fo    Toggle format on save
-  style                  fs    Use a code style file (Eclipse or IntelliJ XML) for this project
+  style                  fs    Use an Eclipse or .idea code style file for this project
 
 ------------------------------------------------------------------------------
 GENERATE                                                 *java-tools.generate*
@@ -155,12 +179,13 @@ GENERATE                                                 *java-tools.generate*
 Generate constructors, accessors, toString, equals, overrides and new files
 
   accessors              ga    Generate getters and setters
+  builder                gb    Generate a builder
   constructor            gc    Generate constructors
   delegate               gd    Generate delegate methods
   equals                 ge    Generate equals() and hashCode()
   getters                gG    Generate getters
-  menu                   gg    Generate... (every generate action here)
-  new                    gn    New Java file: class, record, controller, entity, test, ...
+  menu                   gg    Every generate action for the cursor
+  new                    gn    New Java file like a class, record, controller, entity or test
   override               go    Override or implement methods
   setters                gS    Generate setters
   test                   gt    New test for the class in this buffer
@@ -173,28 +198,34 @@ Gradle: tasks panel, Maven Central, catalogs, upgrades, dependencies
 
   add                          Search Maven Central and add a dependency
   analyze                      Artifacts requested with different versions
-  dependencies                 Resolved dependencies of a configuration (runtimeClasspath by default)
+  buildcache                   Gradle build cache on/off
+  configcache                  Gradle configuration cache on/off
+  dependencies                 Resolved dependencies of a configuration, runtimeClasspath by default
+  effective                    The effective build: properties, plugins, repositories, build environment
   init                         New Java application or library with gradle init
+  module                       Add another project of the build as a dependency
   offline                      Offline mode on/off
   panel                        Gradle panel: tasks and dependencies
   reload                       Sync the project in jdtls
   remove                       Remove dependencies
   rerun                        Run the last tasks again
-  run                          Run tasks (picker of recent and all tasks, or the arguments)
-  upgrade                      Dependencies and catalog entries with newer versions; upgrade some or all
+  run                          Run tasks, picked from recent and all tasks or typed
+  skiptests                    Skip tests on/off
+  upgrade                      Dependencies and catalog entries with newer versions, to upgrade some or all
+  wrapper                      Update the Gradle wrapper, to the latest release or a version
 
 ------------------------------------------------------------------------------
-INITIALIZR                                             *java-tools.initializr*
+IMPORTS                                                   *java-tools.imports*
 
-Spring Initializr: new Spring Boot projects and starters, in Neovim
+Auto import: unambiguous names on the fly, a picker for the rest
 
-  add                    na    Add Spring Boot starters to this project
-  new                    nn    New Spring Boot project (Spring Initializr screen)
+  all                    ia    Resolve every missing import in this file
+  pick                   ii    Import the class under the cursor, choosing the package
 
 ------------------------------------------------------------------------------
 JDK                                                           *java-tools.jdk*
 
-List, switch and install JDKs (SDKMAN or Adoptium)
+List, switch and install JDKs with SDKMAN or Adoptium
 
   install                ki    Install a JDK
   list                   kl    Installed JDKs
@@ -211,6 +242,25 @@ JPA, Hibernate and Spring Data: queries, inspections, generators
   entity                 pt    Create an entity from a table of the migrations
   goto                   pg    Jump between entity, repository, table and migrations
   repository             pr    Create a Spring Data repository for an entity
+  run                    pq    Run the JPQL or derived query method under the cursor
+  sql-log                pl    Log the SQL of a running app and flag N+1 selects
+
+------------------------------------------------------------------------------
+LIQUIBASE                                               *java-tools.liquibase*
+
+Liquibase changelogs: schema model, completion, generated change sets
+
+  checksums                    Run liquibase clearCheckSums through Maven or Gradle
+  generate               Wg    Generate a change set from entity changes
+  history                      Run liquibase history through Maven or Gradle
+  new                    Wn    Create a changelog with an empty change set
+  panel                  Wp    Changelogs, change sets and their changes
+  rollback               Wr    Roll back the last change sets (rollbackCount)
+  setup                        Add the Liquibase plugin, its driver and its configuration to the Maven or Gradle build
+  sql                          Run liquibase updateSQL through Maven or Gradle
+  status                 Ws    Run liquibase status through Maven or Gradle
+  update                 Wu    Run liquibase update through Maven or Gradle
+  validate                     Run liquibase validate through Maven or Gradle
 
 ------------------------------------------------------------------------------
 LOGGING                                                   *java-tools.logging*
@@ -230,6 +280,13 @@ Lombok support in jdtls, and delombok
   delombok               ld    Show this file delomboked
 
 ------------------------------------------------------------------------------
+MAPSTRUCT                                               *java-tools.mapstruct*
+
+MapStruct: unmapped and unknown properties, type checks, completion and fixes in @Mapping
+
+  new                    Gm    Write a mapper between two types
+
+------------------------------------------------------------------------------
 MAVEN                                                       *java-tools.maven*
 
 Maven: panel, goals, Maven Central, upgrades, dependency tree
@@ -237,30 +294,47 @@ Maven: panel, goals, Maven Central, upgrades, dependency tree
   add                    ma    Search Maven Central and add a dependency
   analyze                mc    Artifacts pulled in with more than one version
   archetype                    New project from a Maven archetype
-  conflicts              mC    Dependency conflicts panel, with fixes (Maven and Gradle)
+  conflicts              mC    Dependency conflicts in Maven and Gradle builds, with fixes
   effective              me    Show the effective POM
+  module                 mM    Add another module of the build as a dependency
   offline                mo    Offline mode on/off
   panel                  mm    Maven panel: lifecycle, plugins, profiles, dependencies
   profiles               mp    Pick the active profiles
   reload                 ml    Reimport the project in jdtls
   remove                 mx    Remove dependencies
   rerun                  mR    Run the last goals again
-  run                    mr    Run goals (picker of recent and common ones, or the arguments)
+  run                    mr    Run goals, picked from recent and common ones or typed
   skiptests              ms    Skip tests on/off
   tree                   mt    Resolved dependency tree
-  upgrade                mu    Dependencies, plugins and parent with newer versions; upgrade some or all
+  upgrade                mu    Dependencies, plugins and parent with newer versions, to upgrade some or all
+  wrapper                      Update the Maven or Gradle wrapper, to the latest release or a version
+
+------------------------------------------------------------------------------
+MIGRATE                                                   *java-tools.migrate*
+
+Upgrade Spring Boot, Java, jakarta, JUnit and more with OpenRewrite
+
+  review                 ur    Review the diff of the last OpenRewrite dry run again
+  upgrade                uu    Upgrade the project with an OpenRewrite recipe: dry run, review, apply per file
+
+------------------------------------------------------------------------------
+MODERN                                                     *java-tools.modern*
+
+Modern Java idioms for your Java version: patterns, switch expressions, records, text blocks
+
+  file                   yf    Apply every safe modernization in this file
 
 ------------------------------------------------------------------------------
 NEW                                                           *java-tools.new*
 
 New projects: Spring Boot, Maven archetype, Gradle, plain Java
 
-  application                  New Gradle application project
-  archetype                    New Maven archetype project
-  library                      New Gradle library project
-  plain                        New Plain Java (no build tool) project
+  application                  New project: Gradle application
+  archetype                    New project: Maven archetype
+  library                      New project: Gradle library
+  plain                        New project: Plain Java, with no build tool
   project                nN    New project: Spring Boot, Maven archetype, Gradle app or library, plain Java
-  spring                       New Spring Boot (Initializr) project
+  spring                       New project: Spring Boot, from the Initializr
 
 ------------------------------------------------------------------------------
 REFACTOR                                                 *java-tools.refactor*
@@ -276,10 +350,11 @@ Extract, inline, change signature, move, rename and organize imports
   extractVariableAll     rV    Extract variable, all occurrences
   inline                 ri    Inline variable, method or constant
   introduceParameter     rp    Introduce parameter
-  menu                   rr    Refactor... (every refactoring here)
+  menu                   rr    Every refactoring for the cursor
   move                   rM    Move class, method or member
   organizeImports        ro    Organize imports
   rename                 rn    Rename the symbol under the cursor
+  safeDelete             rd    Delete the symbol under the cursor if nothing uses it, else show the usages
 
 ------------------------------------------------------------------------------
 RUN                                                           *java-tools.run*
@@ -290,7 +365,10 @@ Run configurations, running apps and their logs
   debug                  xd    Debug a configuration or main class
   delete                 xD    Delete a run configuration
   edit                   xe    Edit a run configuration
-  import                 xi    Import IntelliJ run configurations
+  group                  xg    Start a group of services
+  group_edit             xE    Edit or create a group of services
+  group_stop             xG    Stop a group of services
+  import                 xi    Import run configurations from .idea
   last                   xl    Run the last configuration again
   log                    xo    Log of the last app
   new                    xn    New run configuration
@@ -305,21 +383,21 @@ Search classes and symbols in the project and libraries, hierarchies, usages
 
   callees                sK    Call hierarchy: outgoing calls
   callers                sk    Call hierarchy: incoming calls
-  classes                sc    Go to class (project and libraries)
+  classes                sc    Go to a class in the project or its libraries
   implementations        si    Go to implementations
   members                sm    Members of this class, inherited ones too
   references             su    Find usages
   subtypes               sH    Type hierarchy: subtypes
   super                  sS    Go to the super method
   supertypes             sh    Type hierarchy: supertypes
-  symbols                ss    Go to symbol (project and libraries)
+  symbols                ss    Go to a symbol in the project or its libraries
 
 ------------------------------------------------------------------------------
 SPRING                                                     *java-tools.spring*
 
 Spring Boot: properties, beans, endpoints, profiles, actuator, annotation docs
 
-  actuator               ba    Actuator data of the running app: health, metrics, env...
+  actuator               ba    Actuator data of the running app like health, metrics and env
   beans                  bb    Beans of the project
   config                 bc    Open an application config file
   endpoints              be    Request mappings of the project
@@ -327,6 +405,114 @@ Spring Boot: properties, beans, endpoints, profiles, actuator, annotation docs
   profile                bp    Set the active Spring profiles
   symbols                bs    Spring symbols from the Spring Boot server
   usages                 bu    Where the property under the cursor is used
+  wiring                 bw    Beans for the injection point here, or where this bean is injected
+
+------------------------------------------------------------------------------
+SPRING ACTUATOR                                          *java-tools.actuator*
+
+Live JVM metrics, health, env, beans, mappings and loggers of a running app
+
+  beans                        Beans of a running app
+  close                        Close the actuator panel
+  env                          Environment and properties of a running app
+  health                 xh    Health of a running app
+  loggers                xL    Loggers of a running app, with live level changes
+  mappings                     Request mappings of a running app
+  metrics                xm    Live JVM metrics of a running app
+
+------------------------------------------------------------------------------
+SPRING AOP                                                    *java-tools.aop*
+
+Spring AOP: pointcut expressions, advised methods and aspect checks
+
+  advised                Oa    Methods the advice under the cursor applies to
+
+------------------------------------------------------------------------------
+SPRING CLOUD                                                *java-tools.cloud*
+
+Microservices: Feign and HTTP clients, Gateway routes, topics, services panel
+
+  endpoints              ce    Endpoints of every service
+  services               cs    Services of the workspace: ports, endpoints, running state
+  topics                 ct    Topics with their producers and consumers
+
+------------------------------------------------------------------------------
+SPRING HTTP                                                  *java-tools.http*
+
+Run .http requests with rest.nvim or kulala.nvim, with a Send request code lens on controller methods
+
+  run                    Hr    Send the request under the cursor
+  run_all                Ha    Send every request of this .http file
+
+------------------------------------------------------------------------------
+SPRING INITIALIZR                                      *java-tools.initializr*
+
+Spring Initializr: new Spring Boot projects and starters, in Neovim
+
+  add                    na    Add Spring Boot starters to this project
+  new                    nn    New Spring Boot project on the Initializr screen
+
+------------------------------------------------------------------------------
+SPRING MODULITH                                          *java-tools.modulith*
+
+Spring Modulith: module boundaries, events and verification
+
+  events                 Me    Listeners of the event published here, or publishers of the event heard here
+  modules                Mm    Panel of the application modules
+  verify                 Mv    Run the module verification test, writing it if missing
+
+------------------------------------------------------------------------------
+SPRING OPENAPI                                            *java-tools.openapi*
+
+OpenAPI: springdoc specs, diffs, .http files, OpenAPI Generator
+
+  build                  ob    Write the spec at build time with springdoc's Maven or Gradle plugin
+  diff                   od    Compare the app's spec with a spec file in the project
+  generate               og    Controller interfaces and models from a spec, with OpenAPI Generator
+  http                   oh    Write an .http file with a request for every endpoint
+  preview                op    OpenAPI of the endpoint under the cursor, or of this controller
+  save                   os    Save the running app's spec as YAML, or JSON for a .json name
+  spec                   oo    Open the OpenAPI spec of the running app, or the newest spec file
+  springdoc              oa    Add springdoc to the project, from Maven Central
+  validate               ov    Lint a spec file with Redocly
+
+------------------------------------------------------------------------------
+SPRING SECURITY                                          *java-tools.security*
+
+Spring Security: method security expressions, roles and request matchers
+
+  roles                  Ar    Roles and authorities the project uses
+
+------------------------------------------------------------------------------
+SPRING THYMELEAF                                        *java-tools.thymeleaf*
+
+Thymeleaf: views, model attributes, fragments, messages and URLs
+
+  controller             hc    Controller methods that render this template
+  template               ht    Open the template of the view under the cursor, or pick one
+
+------------------------------------------------------------------------------
+SSR                                                           *java-tools.ssr*
+
+Structural search and replace: Java templates, a catalog of fixes, previews
+
+  catalog                Sc    Run a built-in inspection or one of your saved templates
+  delete                 Sd    Delete a saved template
+  edit                   Se    Write a multi-line template with constraints. :w runs it
+  last                   Sl    Run the last structural search again
+  replace                Sr    Structural search and replace, one line each, with a preview
+  results                Sp    Results panel of the last structural search
+  save                   Sw    Save the last template under a name
+  scope                  So    Default scope of structural search: file, package, module or project
+  search                 Ss    Structural search with a one-line template, or the selected code
+
+------------------------------------------------------------------------------
+TEMPLATES                                               *java-tools.templates*
+
+Live templates, postfix completion and your own snippets
+
+  edit                   gU    Edit your own templates
+  list                   gT    Every template and where it applies
 
 ------------------------------------------------------------------------------
 TEST                                                         *java-tools.test*
@@ -336,8 +522,10 @@ Run, debug and navigate tests
   all                    ta    Run every test of the project
   class                  tc    Run the tests of this class
   clear                  tx    Clear test results from the buffers
+  compare                te    Expected and actual of the failed test, side by side
   coverage               tv    Run the tests of this class with coverage
   coverage-clear         tV    Hide coverage signs
+  coverage-report        tC    Coverage per file in the quickfix list, least covered first
   debug                  td    Debug the test under the cursor
   debug-class            tD    Debug the tests of this class
   failed                 tF    Rerun the tests that failed
@@ -351,18 +539,18 @@ Run, debug and navigate tests
   stop                   ts    Stop the running tests
 
 ------------------------------------------------------------------------------
-THYMELEAF                                               *java-tools.thymeleaf*
+TESTCONTAINERS                                     *java-tools.testcontainers*
 
-Thymeleaf: views, model attributes, fragments, messages and URLs
+Testcontainers: declared containers, checks, start and stop, database datasources
 
-  controller             hc    Controller methods that render this template
-  template               ht    Open the template of the view under the cursor, or pick one
+  down                   Td    Remove the containers this tool started
+  run                    Tr    Run a TestXxxApplication with its containers
+  up                     Tu    Start the containers of a test class or dev application
 
 ------------------------------------------------------------------------------
 XML                                                           *java-tools.xml*
 
-XML completion, validation and docs (LemMinX)
-
+XML completion, validation and docs through LemMinX
 
 ==============================================================================
 STATUS LINE                                              *java-tools.statusline*
