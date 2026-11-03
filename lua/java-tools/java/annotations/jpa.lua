@@ -57,7 +57,7 @@ return {
   },
   {
     group = 'Hibernate',
-    base = 'https://docs.jboss.org/hibernate/orm/7.0/javadocs/org/hibernate/annotations/',
+    base = 'https://docs.hibernate.org/orm/7.0/javadocs/org/hibernate/annotations/',
     package = 'org.hibernate',
     docs = {
       NaturalId = {
@@ -73,7 +73,11 @@ return {
         'An SQL condition added to every load of the entity or collection. Replaces @Where.',
         'SQLRestriction.html',
       },
-      Where = { 'Deprecated since Hibernate 6.3. Use @SQLRestriction.', 'Where.html' },
+      -- Removed in Hibernate 7, so its page lives in the 6.6 docs.
+      Where = {
+        'Deprecated since Hibernate 6.3 and removed in 7. Use @SQLRestriction.',
+        'https://docs.hibernate.org/orm/6.6/javadocs/org/hibernate/annotations/Where.html',
+      },
       SoftDelete = { 'Deletes set a flag instead of removing the row.', 'SoftDelete.html' },
       Type = { 'A custom UserType for the attribute.', 'Type.html' },
       JdbcTypeCode = { 'The JDBC type, like SqlTypes.JSON for a JSON column.', 'JdbcTypeCode.html' },
@@ -87,11 +91,11 @@ return {
       Cache = { 'Second-level cache strategy for the entity or collection.', 'Cache.html' },
       Audited = {
         'Hibernate Envers keeps the history of the entity in _AUD tables.',
-        'https://docs.jboss.org/hibernate/orm/7.0/javadocs/org/hibernate/envers/Audited.html',
+        'https://docs.hibernate.org/orm/7.0/javadocs/org/hibernate/envers/Audited.html',
       },
       NotAudited = {
         'Envers leaves this attribute out of the history.',
-        'https://docs.jboss.org/hibernate/orm/7.0/javadocs/org/hibernate/envers/NotAudited.html',
+        'https://docs.hibernate.org/orm/7.0/javadocs/org/hibernate/envers/NotAudited.html',
       },
     },
   },

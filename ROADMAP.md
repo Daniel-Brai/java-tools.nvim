@@ -15,6 +15,7 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 - [x] Refactor: extract method, variable, constant, field and interface, inline, change signature, move, introduce parameter, rename
 - [x] Safe delete with a usage preview
 - [x] Imports added as you type when one class fits, a picker when several do, sorted into place
+- [x] Generated code and fixes write Java the way people do: package, import groups in the project's order and the type set apart by blank lines, unused imports dropped
 - [x] Live templates and postfix completion, plus your own templates
 - [x] Structural search and replace with a catalog of fixes
 - [x] Search classes and symbols across the project and libraries, hierarchies, implementations, usages, super method
@@ -22,7 +23,7 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 - [x] Formatting, format on save, Eclipse code styles and `.idea` code style files
 - [x] Lombok in jdtls, delombok
 - [x] Error Prone, SpotBugs, PMD and Checkstyle findings as diagnostics from the build's own plugins, run through Maven or Gradle, with suppress and docs code actions, quickfix, run on save and setup of SpotBugs or PMD
-- [x] OpenRewrite upgrades that fit the project's versions, run as a dry run through Maven or Gradle with a per-file diff review, `git apply` of the accepted files and a jdtls reimport
+- [x] OpenRewrite upgrades that fit the project's versions, run as a dry run through Maven or Gradle (multi-module too) with a per-file diff review, `git apply` of the accepted files and a jdtls reimport, `:Java migrate` to start
 - [x] Per-project Java version, the newest Java release and the LTS ones to install with SDKMAN or Adoptium
 
 ## Concurrency
@@ -63,7 +64,6 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 - [x] Vulnerabilities from OSV on every dependency and plugin (inline, property, variable, catalog, BOM-managed and transitive), with a bump to the first fixed release that has none, and `:Java deps audit` for the project
 - [x] License report for the resolved tree of Maven and Gradle builds, grouped by SPDX id, with a deny list (`:Java deps licenses`)
 - [x] Wrapper upgrades for Gradle and Maven, checked against the installed JDKs and the Spring Boot version
-
 - [x] Panels with lifecycle, plugins, profiles, tasks, modules and dependencies
 - [x] Goals and tasks per module in a terminal with errors in quickfix, offline and skip tests toggles, history
 - [x] Maven Central search inside Neovim, add with BOM-managed versions left out, background reimport
@@ -78,7 +78,6 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 ## Spring
 
 - [x] Spring AOP: pointcut completion, hover and checks, pointcuts that match nothing, self-invocation that skips the proxy, advice on private or final methods, "advised by" navigation both ways
-
 - [x] Behavior follows the project's Spring Boot, Security, Hibernate, Jackson and JUnit versions, Boot 2 to 4
 - [x] application.properties and YAML completion, hover with type, default, description and possible values
 - [x] Your own @ConfigurationProperties keys with completion, possible values and go to definition
@@ -102,6 +101,7 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 - [x] JPQL and HQL completion, diagnostics, hover and go to definition inside `@Query` and `createQuery`
 - [x] Native queries checked against the migration schema
 - [x] Spring Data method name completion and checks
+- [x] Repositories of every Spring Data store, through your own base interfaces and `@RepositoryDefinition`, with other stores' `@Query` left alone and R2DBC `@Query` read as SQL
 - [x] Entity inspections, reserved-word columns per database, Hibernate pitfalls, `ddl-auto` against migrations
 - [x] Generate a repository, DTO, record or projection, an entity from a table, DDL from an entity
 - [x] Entity designer for attributes and relations
@@ -135,5 +135,5 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 ## Operations
 
 - [x] Dockerfile, .dockerignore, compose services, Buildpacks images, containers panel
-- [x] Testcontainers: `@Container`, `@ServiceConnection`, `@DynamicPropertySource` and `TestXxxApplication` read from the index, checks by Boot version with fixes, hover, `up` and `down` with `docker run`, running containers as database datasources
+- [x] Testcontainers: `@Container`, `@ServiceConnection`, `@DynamicPropertySource` and `TestXxxApplication` read from the index, checks by Boot version with fixes, hover, `up` and `down` with `docker run`, Kafka included, running containers as database datasources
 - [x] logback-spring.xml and log4j2 generation, log levels in config and live, completion in logging XML

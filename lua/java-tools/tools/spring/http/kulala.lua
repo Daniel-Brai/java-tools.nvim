@@ -11,7 +11,7 @@ local util = require('java-tools.core.util')
 local M = {}
 
 M.NAME = 'kulala'
-M.PLUGIN = 'kulala.nvim (https://github.com/mistweaverco/kulala.nvim)'
+M.PLUGIN = 'kulala.nvim (https://github.com/dont-be-evil-company/kulala.nvim)'
 
 ---The kulala module, or nil when kulala.nvim is not installed.
 ---@return table|nil

@@ -47,7 +47,7 @@ Optional
 
 - [nvim-dap](https://github.com/mfussenegger/nvim-dap) to debug. Tests run without it.
 - [nvim-cmp](https://github.com/hrsh7th/nvim-cmp) or [blink.cmp](https://github.com/Saghen/blink.cmp) for completion menus
-- [rest.nvim](https://github.com/rest-nvim/rest.nvim) or [kulala.nvim](https://github.com/mistweaverco/kulala.nvim) to run the `.http` requests java-tools writes
+- [rest.nvim](https://github.com/rest-nvim/rest.nvim) or [kulala.nvim](https://github.com/dont-be-evil-company/kulala.nvim) to run the `.http` requests java-tools writes
 - [telescope.nvim](https://github.com/nvim-telescope/telescope.nvim), snacks.nvim or fzf-lua for live search
 - [which-key.nvim](https://github.com/folke/which-key.nvim) to see the key groups
 - Docker for the docker tool

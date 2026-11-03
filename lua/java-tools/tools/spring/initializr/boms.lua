@@ -16,7 +16,7 @@ local TTL = 24 * 3600
 local FILE = vim.fs.joinpath(vim.fn.stdpath('cache') --[[@as string]], 'java-tools', 'bom-ranges.json')
 
 -- Spring Cloud release trains from before the ones start.spring.io lists today.
--- https://spring.io/projects/spring-cloud#overview
+-- https://spring.io/projects/spring-cloud
 local PAST = {
   ['spring-cloud'] = {
     ['2020.0'] = '>=2.4.0 and <2.6.0',

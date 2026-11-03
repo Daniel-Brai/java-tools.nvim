@@ -8,7 +8,7 @@ return {
       Test = { 'A test method.', 'Test.html' },
       ParameterizedTest = {
         'Runs once per argument set from a source like @ValueSource or @CsvSource.',
-        'https://docs.junit.org/current/user-guide/#writing-tests-parameterized-tests',
+        'https://docs.junit.org/current/writing-tests/parameterized-classes-and-tests.html',
       },
       BeforeEach = { 'Runs before each test.', 'BeforeEach.html' },
       AfterEach = { 'Runs after each test.', 'AfterEach.html' },

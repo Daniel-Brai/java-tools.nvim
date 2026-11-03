@@ -36,7 +36,7 @@ return {
         'Default modifiers for fields, like makeFinal and level = PRIVATE.',
         'experimental/FieldDefaults',
       },
-      SuperBuilder = { 'A builder that works with inheritance.', 'experimental/SuperBuilder' },
+      SuperBuilder = { 'A builder that works with inheritance.', 'SuperBuilder' },
     },
   },
 }

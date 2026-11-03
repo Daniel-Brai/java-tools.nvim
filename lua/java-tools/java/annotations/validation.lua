@@ -18,7 +18,7 @@ return {
       Future = { 'Must be a date in the future.', 'Future.html' },
       Valid = {
         'Validates the nested object too.',
-        'https://jakarta.ee/specifications/bean-validation/3.1/apidocs/jakarta/validation/valid',
+        'https://jakarta.ee/specifications/bean-validation/3.1/apidocs/jakarta/validation/Valid.html',
       },
     },
   },
