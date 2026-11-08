@@ -26,6 +26,7 @@ local M = {}
 ---@field port integer|nil
 ---@field quiet? boolean Started by a group, with its log kept hidden.
 ---@field status 'starting'|'running'|'exited'|'failed'
+---@field spring_started? boolean Spring logged that the app started.
 ---@field code integer|nil
 ---@field started number os.time
 ---@field cmd string[]

@@ -32,6 +32,10 @@ function M.port_in(line)
   end
 end
 
+-- How long an app must keep running after Spring says it started before it counts as up.
+-- An app without a server logs "Started" and exits right after.
+M.UP_AFTER_MS = 1000
+
 ---@param app java-tools.run.App
 local function on_line(app, line)
   if not app.port then
@@ -44,14 +48,19 @@ local function on_line(app, line)
     end
   end
 
-  if app.status == 'starting' and line:find('Started %S+ in [%d.]+ seconds') then
+  -- The port line often comes first and already marks the app running, so the notice
+  -- keys on Spring's own "Started" line.
+  if not app.spring_started and app.status ~= 'failed' and line:find('Started %S+ in [%d.]+ seconds') then
     app.status = 'running'
+    app.spring_started = true
     require('java-tools.tools.run.panel').render()
 
     if not app.quiet then
-      vim.schedule(function()
-        util.notify(app.name .. ' is up' .. (app.port and (' on port ' .. app.port) or ''))
-      end)
+      vim.defer_fn(function()
+        if app.status == 'running' then
+          util.notify(app.name .. ' is up' .. (app.port and (' on port ' .. app.port) or ''))
+        end
+      end, M.UP_AFTER_MS)
     end
   end
 end
@@ -100,8 +109,9 @@ function M.spawn(app, env, cwd, argfile)
       end,
       on_exit = function(_, code)
         app.code = code
-        -- A stop ends with SIGTERM (143) or the terminal's SIGHUP (129); that is not a failure.
-        app.status = (code == 0 or app.stopping or code == 143 or code == 130) and 'exited' or 'failed'
+        -- A stop ends with SIGTERM (143), the terminal's SIGHUP (129) or Ctrl-C (130); none is a failure.
+        local stopped = code == 143 or code == 129 or code == 130
+        app.status = (code == 0 or app.stopping or stopped) and 'exited' or 'failed'
 
         if argfile then
           os.remove(argfile)
@@ -112,6 +122,8 @@ function M.spawn(app, env, cwd, argfile)
 
           if app.status == 'failed' and not app.stopping then
             util.warn(('%s exited with %d. :Java run log shows why.'):format(app.name, code))
+          elseif code == 0 and app.spring_started and not app.stopping and not app.quiet then
+            util.notify(app.name .. ' started, ran and exited')
           end
         end)
       end,
