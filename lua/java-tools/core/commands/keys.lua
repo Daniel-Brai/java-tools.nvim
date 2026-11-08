@@ -31,12 +31,15 @@ function M.key_list()
   local list = {}
 
   for _, tool in ipairs(tools.all()) do
+    local keyed = {}
+
     for _, key in ipairs(tool.keys or {}) do
       local action = tool.actions and tool.actions[key[2]]
 
       if action then
         local id = tool.name .. '.' .. key[2]
         local lhs = keymaps[id]
+        keyed[key[2]] = true
 
         if lhs ~= false then
           table.insert(list, {
@@ -48,6 +51,22 @@ function M.key_list()
             ft = key.ft or action.ft or { 'java' },
           })
         end
+      end
+    end
+
+    -- An action without a key of its own gets one when the config names it.
+    for name, action in pairs(tool.actions or {}) do
+      local lhs = keymaps[tool.name .. '.' .. name]
+
+      if not keyed[name] and type(lhs) == 'string' then
+        table.insert(list, {
+          lhs = lhs,
+          id = tool.name .. '.' .. name,
+          desc = action.desc,
+          rhs = M.plug(tool.name, name),
+          mode = 'n',
+          ft = action.ft or { 'java' },
+        })
       end
     end
   end

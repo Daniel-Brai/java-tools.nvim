@@ -68,8 +68,8 @@ vim.g.java_tools = vim.g.java_tools
 
 ---@class java-tools.keymaps.Opts
 ---@field prefix? string Leader for every tool key. Default `<leader>j`.
----@field [string] string|false Override a key by `tool.action`, like `['test.nearest'] = '<leader>tt'`, or `false` to
----drop it.
+---@field [string] string|false Set a key by `tool.action`, like `['test.nearest'] = '<leader>tt'`, for any action,
+---or `false` to drop it.
 
 ---@class java-tools.tool.Opts
 ---@field enabled? boolean

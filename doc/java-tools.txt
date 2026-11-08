@@ -37,7 +37,8 @@ Set |g:java_tools| before the first Java buffer opens.        *g:java_tools*
     }
 <
 Set `keymaps = false` for no keys. Set a key to `false` to drop it. Keys are
-named `tool.action`, as `:Java keys` lists them.
+named `tool.action`, as `:Java keys` lists them, and any action can get a key
+this way, even one with no key by default: `["run.import"] = "<leader>ri"`.
 
 ==============================================================================
 COMMANDS                                                               *:Java*
