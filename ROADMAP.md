@@ -54,6 +54,7 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 - [x] Navigate between a class and its test, and create the test when it's missing
 - [x] Run configurations with VM options, program args, env vars, profiles, JDK and working dir
 - [x] Run configurations imported from `.idea`
+- [x] `:Java run` on a Java file outside any Maven or Gradle build: reads whether it is a compact source file, has an instance main, uses `import module` or needs sibling files, and runs it on the JDK that fits (Java 11 source launcher, 21 to 24 preview with `--enable-preview --source`, 22 multi-file, 25 final, javac into the cache for older JDKs), or says which Java version it needs and why
 - [x] Running apps panel with logs, stop and restart
 - [x] Groups that start several services together
 - [x] Coverage of main sources with line and branch signs, and a per-file report worst first

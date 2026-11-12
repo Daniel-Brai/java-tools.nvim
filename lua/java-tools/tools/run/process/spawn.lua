@@ -38,6 +38,10 @@ M.UP_AFTER_MS = 1000
 
 ---@param app java-tools.run.App
 local function on_line(app, line)
+  if app.plain then
+    return
+  end
+
   if not app.port then
     local port = M.port_in(line)
 

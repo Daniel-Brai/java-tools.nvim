@@ -28,10 +28,11 @@ end
 
 function M.run(args)
   async.run(function()
-    local cfg = pick('Run', args[1])
+    local r = root()
+    local cfg = (not args[1] and require('java-tools.tools.run.source').current(r)) or pick('Run', args[1])
 
     if cfg then
-      require('java-tools.tools.run.process').start(cfg, root())
+      require('java-tools.tools.run.process').start(cfg, r)
     end
   end)
 end

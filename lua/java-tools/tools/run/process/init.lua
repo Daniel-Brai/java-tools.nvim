@@ -25,6 +25,7 @@ local M = {}
 ---@field pid integer|nil
 ---@field port integer|nil
 ---@field quiet? boolean Started by a group, with its log kept hidden.
+---@field plain? boolean A source file, which shows its output and its exit and nothing more.
 ---@field status 'starting'|'running'|'exited'|'failed'
 ---@field spring_started? boolean Spring logged that the app started.
 ---@field code integer|nil
@@ -115,15 +116,22 @@ function M.start(cfg, root, opts)
 
   configs.set_last(root, cfg.name)
 
+  if opts.debug and cfg.type == 'source' then
+    util.warn('Debugging a Java file outside a build is not supported')
+    return
+  end
+
   if opts.debug then
     M.debug(cfg, root)
     return
   end
 
   local client = client_of(root)
-  local cmd, argfile
+  local cmd, argfile, cwd
 
-  if cfg.runner == 'build' or not client then
+  if cfg.type == 'source' then
+    cmd, cwd = require('java-tools.tools.run.source').command(cfg)
+  elseif cfg.runner == 'build' or not client then
     cmd = M.build_command(cfg, root)
   else
     if cfg.build_before ~= false and not jdtls.build(client) then
@@ -145,7 +153,8 @@ function M.start(cfg, root, opts)
     name = cfg.name,
     cfg = cfg,
     root = root,
-    status = 'starting',
+    status = cfg.type == 'source' and 'running' or 'starting',
+    plain = cfg.type == 'source',
     quiet = opts.quiet,
     started = os.time(),
     cmd = cmd,
@@ -159,7 +168,7 @@ function M.start(cfg, root, opts)
     env.SPRING_PROFILES_ACTIVE = cfg.profiles
   end
 
-  spawn.spawn(app, env, cfg.cwd or root, argfile)
+  spawn.spawn(app, env, cwd or cfg.cwd or root, argfile)
 
   if not opts.quiet then
     M.show(app)

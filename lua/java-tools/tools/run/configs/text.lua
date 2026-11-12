@@ -9,7 +9,7 @@ local M = {}
 
 local FIELDS = {
   { 'name', 'Name' },
-  { 'type', 'Type (application, spring-boot, junit)' },
+  { 'type', 'Type (application, spring-boot, junit, source)' },
   { 'main', 'Main class' },
   { 'project', 'Project (module)' },
   { 'profiles', 'Active profiles' },

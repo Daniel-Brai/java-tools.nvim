@@ -20,7 +20,7 @@ local M = {
 
 ---@class java-tools.run.Config
 ---@field name string
----@field type 'application'|'spring-boot'|'junit'
+---@field type 'application'|'spring-boot'|'junit'|'source' `source` is a Java file outside a build, `main` is its path.
 ---@field main string|nil Fully qualified main class.
 ---@field project string|nil jdtls project (module) name.
 ---@field vm_options string|nil

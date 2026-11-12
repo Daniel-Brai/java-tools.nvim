@@ -10,6 +10,11 @@
 ---start in about a second. Set `runner: build` in a config to go through
 ---`mvn spring-boot:run` or `gradle bootRun` instead.
 ---
+---`:Java run run` on a Java file that no Maven or Gradle build owns runs that file with
+---the Java version it needs: a compact source file or an instance main on Java 21 and newer
+---(a preview flag before 25), files of its directory it uses on Java 22 and newer, or javac
+---into the cache on older JDKs. The JDK that runs it is chosen from the file's features.
+---
 ---Actions:
 ---  `:Java run run [name]`    run a config, or pick one; main classes appear too
 ---  `:Java run debug [name]`  the same in the debugger

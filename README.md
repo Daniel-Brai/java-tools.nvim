@@ -84,7 +84,7 @@ Each feature is a tool in its own folder under `lua/java-tools/tools/`, and the 
 | debug | nvim-dap for main classes and tests, attach to a JVM, hot swap on save |
 | concurrency | Virtual threads, structured concurrency and scoped values judged by your Java version, CompletableFuture, `@Async` and Reactor checks with fixes, and a live view of an app's threads |
 | modern | Modern Java for your Java version, each with a fix that compiles: pattern matching, switch expressions and patterns, records, text blocks, sealed hierarchies, `isBlank`, `Stream.toList()`, and a whole-file "Modernize this file" |
-| run | Run configurations with VM options, env vars and profiles, groups that start several services, and import from `.idea` |
+| run | Run configurations with VM options, env vars and profiles, groups that start several services, and import from `.idea`. A Java file outside a Maven or Gradle build runs as it is: a compact source file, an instance main, module imports and the files of its folder it uses, on the JDK whose Java version supports them (with the preview flags where it needs them) |
 | maven | A Maven panel, goals per module with errors in quickfix, Maven Central search and add, upgrades, conflicts with fixes |
 | gradle | The same for Gradle with Kotlin DSL, named version catalogs, task completion and wrapper upgrades, run on a JDK the wrapper supports |
 | deps | Known vulnerabilities from OSV as diagnostics on every dependency and plugin, transitive ones on the dependency that pulls them in, with a fix to the first release that has none. `:Java deps audit` for the whole project and `:Java deps licenses` for a license report with a deny list |
