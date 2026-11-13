@@ -88,7 +88,7 @@ Each feature is a tool in its own folder under `lua/java-tools/tools/`, and the 
 | maven | A Maven panel, goals per module with errors in quickfix, Maven Central search and add, upgrades, conflicts with fixes |
 | gradle | The same for Gradle with Kotlin DSL, named version catalogs, task completion and wrapper upgrades, run on a JDK the wrapper supports |
 | deps | Known vulnerabilities from OSV as diagnostics on every dependency and plugin, transitive ones on the dependency that pulls them in, with a fix to the first release that has none. `:Java deps audit` for the whole project and `:Java deps licenses` for a license report with a deny list |
-| new | New Spring Boot, Maven archetype, Gradle or plain Java projects |
+| new | New projects. `:Java new java` asks Maven or Gradle (Kotlin or Groovy DSL) and writes an application, a library, an application with its library, or several libraries and applications that use each other, with tests, a README and the wrapper. Also Spring Boot, Maven archetypes, `gradle init` and plain Java |
 | spring | Properties and YAML with docs and possible values, beans and wiring checks, endpoints, profiles, SpEL, `.http` requests |
 | spring/initializr | The Spring Initializr as a Neovim screen. Pick starters, generate, open |
 | spring/security | Request matcher paths, method security, SpEL in `@PreAuthorize`, deprecated APIs judged by your Security version |

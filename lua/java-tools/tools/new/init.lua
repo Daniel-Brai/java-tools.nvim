@@ -2,9 +2,11 @@
 ---
 ---@brief [[
 ---Starts a project of any kind. `:Java new` or <leader>jnN lists the kinds,
----`:Java new {spring|archetype|application|library|plain}` starts one, and
+---`:Java new {java|spring|archetype|application|library|plain}` starts one, and
 ---<leader>jnn opens the Spring Initializr straight away.
 ---
+---  Java project          Maven or Gradle, an application, a library or several modules that
+---                        use each other, see |java-tools.tools.new.java|
 ---  Spring Boot           the Initializr screen, see |java-tools.tools.spring.initializr|
 ---  Maven archetype       any archetype on Maven Central, quickstart by default
 ---  Gradle application    `gradle init --type java-application`
@@ -15,7 +17,7 @@
 ---@brief ]]
 
 local M = {
-  desc = 'New projects: Spring Boot, Maven archetype, Gradle, plain Java',
+  desc = 'New projects: Java with Maven or Gradle, Spring Boot, Maven archetype, plain Java',
 }
 
 ---Opens a project: sets the tab's directory and opens its main class or README.
@@ -94,6 +96,12 @@ end
 
 M.KINDS = {
   {
+    'Java project with Maven or Gradle: application, library or several modules',
+    function()
+      require('java-tools.tools.new.java').start()
+    end,
+  },
+  {
     'Spring Boot, from the Initializr',
     function()
       require('java-tools.tools.spring.initializr').open('new')
@@ -122,7 +130,7 @@ M.KINDS = {
 
 M.actions = {
   project = {
-    desc = 'New project: Spring Boot, Maven archetype, Gradle app or library, plain Java',
+    desc = 'New project: Java with Maven or Gradle, Spring Boot, Maven archetype, plain Java',
     ft = { '*' },
     impl = function(args)
       local want = (args[1] or ''):lower()
@@ -145,13 +153,13 @@ M.actions = {
       end)
     end,
     complete = function()
-      return { 'spring', 'maven', 'application', 'library', 'plain' }
+      return { 'java', 'spring', 'maven', 'application', 'library', 'plain' }
     end,
   },
 }
 
 -- One action per kind, so `:Java new` alone lists them.
-for i, kind in ipairs { 'spring', 'archetype', 'application', 'library', 'plain' } do
+for i, kind in ipairs { 'java', 'spring', 'archetype', 'application', 'library', 'plain' } do
   M.actions[kind] = {
     desc = 'New project: ' .. M.KINDS[i][1],
     ft = { '*' },

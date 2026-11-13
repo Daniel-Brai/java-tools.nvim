@@ -1,0 +1,9 @@
+.gradle/
+build/
+*.class
+out/
+
+.classpath
+.project
+.settings/
+.vscode/

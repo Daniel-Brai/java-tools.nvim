@@ -35,7 +35,7 @@ end
 function M.dir(rel)
   local files = {}
 
-  for name, kind in vim.fs.dir(ROOT .. rel, { depth = 8 }) do
+  for name, kind in vim.fs.dir(ROOT .. rel, { depth = 12 }) do
     if kind == 'file' then
       files[name] = M.text(rel .. '/' .. name)
     end

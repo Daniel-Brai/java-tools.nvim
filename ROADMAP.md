@@ -92,6 +92,7 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 - [x] Run `.http` requests with rest.nvim or kulala.nvim, both optional: a Send request lens, a `local` environment file, run request or file
 - [x] Annotation hover docs with links for Spring, Boot, Data, JPA, Hibernate, Validation, Lombok and JUnit
 - [x] Spring Initializr screen and adding starters to an existing project
+- [x] New plain Java projects with `:Java new java`: Maven, Gradle with the Kotlin DSL or the Groovy DSL, an application, a library, both, or several libraries and applications that use each other (cycles refused). Maven gets a parent pom and one pom per module, Gradle a version catalog and one `buildSrc` convention plugin, each module a class, a test and a `main`, plus a README, `.gitignore` and the wrapper
 - [x] Live metrics, health, env, beans, mappings and logger levels through Actuator
 - [x] Spring Modulith module boundaries through imports and qualified names, events and verification
 - [x] Spring Cloud services panel, Gateway routes, Feign and HTTP clients, Kafka topics, Resilience4j names
