@@ -80,7 +80,7 @@ end
 ---Heads of the declarations that stand outside any type, like `static void main(String[] a)`.
 ---@param toks java-tools.java.Token[]
 ---@return java-tools.java.Token[][]
-local function loose_members(toks)
+function M.loose_members(toks)
   local heads = {}
   local i, n = 1, #toks
 
@@ -140,7 +140,7 @@ end
 ---Whether a loose declaration is a main method: `void main` with no parameter or a `String[]`.
 ---@param head java-tools.java.Token[]
 ---@return boolean
-local function loose_main(head)
+function M.loose_main(head)
   for i, t in ipairs(head) do
     if t.v == 'main' and head[i + 1] and head[i + 1].v == '(' and head[i - 1] and head[i - 1].v == 'void' then
       local params = {}
@@ -169,7 +169,7 @@ end
 ---The kind of a main method of a class.
 ---@param method java-tools.java.Method
 ---@return 'classic'|'modern'|nil
-local function class_main(method)
+function M.class_main(method)
   if method.name ~= 'main' or method.constructor or method.type ~= 'void' then
     return nil
   end
@@ -191,7 +191,7 @@ end
 ---@param types java-tools.java.Type[]
 ---@param stem string
 ---@return java-tools.java.Type|nil
-local function launched(types, stem)
+function M.launched(types, stem)
   for _, t in ipairs(types) do
     if t.name == stem then
       return t
@@ -271,8 +271,8 @@ function M.read(file)
   local toks = scanner.tokenize(text)
   local parsed = scanner.scan(text, toks)
   local stem = vim.fn.fnamemodify(file, ':t:r')
-  local loose = loose_members(toks)
-  local type_decl = launched(parsed.types, stem)
+  local loose = M.loose_members(toks)
+  local type_decl = M.launched(parsed.types, stem)
 
   ---@type java-tools.run.source.Features
   local f = {
@@ -288,14 +288,14 @@ function M.read(file)
 
   if f.compact then
     for _, head in ipairs(loose) do
-      f.main = (loose_main(head) or f.main) and 'modern' or nil
+      f.main = (M.loose_main(head) or f.main) and 'modern' or nil
     end
   elseif type_decl then
     f.first = type_decl == parsed.types[1]
     f.class = type_decl.qualified
 
     for _, m in ipairs(type_decl.methods) do
-      local kind = class_main(m)
+      local kind = M.class_main(m)
 
       if kind and (f.main ~= 'classic') then
         f.main = kind

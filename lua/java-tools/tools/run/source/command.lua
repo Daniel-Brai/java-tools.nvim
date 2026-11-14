@@ -21,6 +21,9 @@ local M = {}
 ---@field compile? string[] javac, run first.
 ---@field out? string Folder of the compiled classes.
 ---@field run string[]
+---@field class string The class that starts.
+---@field vm string[] JVM options: the preview flag and the config's.
+---@field args string[] Program arguments.
 
 ---Where the classes of a file compile to.
 ---@param file string
@@ -29,39 +32,43 @@ function M.out_dir(file)
   return vim.fs.joinpath(vim.fn.stdpath('cache') --[[@as string]], 'java-tools', 'run', vim.fn.sha256(file):sub(1, 12))
 end
 
----The commands of a plan.
+---The commands of a plan. A debug build always compiles with `-g`, so the debugger sees
+---local variables, and never goes through the source launcher.
 ---@param plan java-tools.run.source.Plan
 ---@param cfg java-tools.run.Config
+---@param debug? boolean
 ---@return java-tools.run.source.Command
-function M.build(plan, cfg)
+function M.build(plan, cfg, debug)
   local f, major = plan.features, plan.jdk.major
   local run = { plan.jdk.java }
   local flags = plan.preview and { '--enable-preview' } or {}
+  local vm = vim.list_extend(vim.deepcopy(flags), configs.words(cfg.vm_options))
+  local args = configs.words(cfg.args)
 
-  if plan.launch then
+  if plan.launch and not debug then
     vim.list_extend(run, flags)
     vim.list_extend(run, plan.preview and { '--source', tostring(major) } or {})
     vim.list_extend(run, configs.words(cfg.vm_options))
     table.insert(run, f.file)
-    vim.list_extend(run, configs.words(cfg.args))
+    vim.list_extend(run, args)
 
-    return { run = run }
+    return { run = run, class = f.class, vm = vm, args = args }
   end
 
   local out = M.out_dir(f.file)
   local compile = { vim.fs.joinpath(plan.jdk.path, 'bin', 'javac') }
 
   vim.list_extend(compile, flags)
+  vim.list_extend(compile, debug and { '-g' } or {})
   vim.list_extend(compile, plan.preview and { '--release', tostring(major) } or {})
   vim.list_extend(compile, { '-d', out, f.file })
   vim.list_extend(compile, f.siblings)
 
-  vim.list_extend(run, flags)
-  vim.list_extend(run, configs.words(cfg.vm_options))
+  vim.list_extend(run, vm)
   vim.list_extend(run, { '-cp', out, f.class })
-  vim.list_extend(run, configs.words(cfg.args))
+  vim.list_extend(run, args)
 
-  return { compile = compile, out = out, run = run }
+  return { compile = compile, out = out, run = run, class = f.class, vm = vm, args = args }
 end
 
 return M

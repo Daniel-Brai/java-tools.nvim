@@ -15,7 +15,22 @@
 ---(a preview flag before 25), files of its directory it uses on Java 22 and newer, or javac
 ---into the cache on older JDKs. The JDK that runs it is chosen from the file's features.
 ---
----Actions:
+---Run and debug from the code, like a play button: every main shows "Run" and "Debug" code
+---lenses (`public static void main(String[])`, an instance or no-arg main where the project's
+---Java allows it, the main of a compact source file, and a `@SpringBootApplication` class on
+---its class line). Run starts at once with no picker, in the configuration saved for that
+---main or a new one, and opens the output in a terminal split at the bottom while the cursor
+---stays in the code. The next run of the app takes the split over. Debug starts the same target
+---under nvim-dap (see `java-tools.tools.debug`) and says nvim-dap is needed when it is missing.
+---
+---Neovim draws lenses as virtual lines, so a click on the lens line runs it (Run or Debug,
+---by where you click), and so does a click in the sign or number column of a main. Other
+---clicks are left alone. Code lenses are turned on for Java buffers. Options of the tool:
+---`lens = false` keeps them off, `click = false` leaves the mouse alone.
+---
+---Actions, keys under the prefix:
+---  `:Java run play`          x p  run the main under the cursor or of this file
+---  `:Java run play_debug`    x P  debug it
 ---  `:Java run run [name]`    run a config, or pick one; main classes appear too
 ---  `:Java run debug [name]`  the same in the debugger
 ---  `:Java run last`          run the last config again
@@ -66,6 +81,8 @@ function M.bundles()
 end
 
 M.actions = {
+  play = { desc = 'Run the main under the cursor', impl = act('play') },
+  play_debug = { desc = 'Debug the main under the cursor', impl = act('play_debug') },
   run = { desc = 'Run a configuration or main class', impl = act('run'), complete = complete_configs },
   debug = { desc = 'Debug a configuration or main class', impl = act('debug'), complete = complete_configs },
   last = { desc = 'Run the last configuration again', impl = act('last') },
@@ -86,6 +103,8 @@ M.actions = {
 local ANY = { 'java', 'jproperties', 'yaml', 'xml', 'html', 'sql', 'groovy', 'kotlin', 'toml' }
 
 M.keys = {
+  { 'xp', 'play' },
+  { 'xP', 'play_debug' },
   { 'xx', 'run', ft = ANY },
   { 'xd', 'debug', ft = ANY },
   { 'xl', 'last', ft = ANY },
@@ -101,5 +120,24 @@ M.keys = {
   { 'xG', 'group_stop', ft = ANY },
   { 'xE', 'group_edit', ft = ANY },
 }
+
+M.server = {
+  filetypes = { 'java' },
+  code_lens = function(ctx)
+    return require('java-tools.tools.run.play.lens').code_lens(ctx)
+  end,
+  commands = {
+    ['java-tools.run.play'] = function(args)
+      require('java-tools.tools.run.play.lens').command(false)(args)
+    end,
+    ['java-tools.run.debug'] = function(args)
+      require('java-tools.tools.run.play.lens').command(true)(args)
+    end,
+  },
+}
+
+function M.setup()
+  require('java-tools.tools.run.play.click').setup()
+end
 
 return M

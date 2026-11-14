@@ -202,6 +202,75 @@ describe('the analysis shared by the providers', function()
   end)
 end)
 
+describe('the Run and Debug lenses', function()
+  local lens = require('java-tools.tools.run.play.lens')
+  local play = require('spec.support.play')
+  local util = require('java-tools.core.util')
+  local restores, reads
+
+  before_each(function()
+    local tokenize, scan, file_text = scanner.tokenize, scanner.scan, util.file_text
+
+    reads = 0
+    restores = {
+      require('spec.support.stub').stub(scanner, {
+        tokenize = function(...)
+          reads = reads + 1
+
+          return tokenize(...)
+        end,
+        scan = function(...)
+          reads = reads + 1
+
+          return scan(...)
+        end,
+      }),
+      require('spec.support.stub').stub(util, {
+        file_text = function(...)
+          reads = reads + 1
+
+          return file_text(...)
+        end,
+      }),
+    }
+  end)
+
+  after_each(function()
+    for _, restore in ipairs(restores) do
+      restore()
+    end
+  end)
+
+  it('read nothing of a file that has no main in it', function()
+    local ctx = play.open('none/Helper.java', { java = '21' })
+    ctx.text = ctx.text:gsub('main', 'mean')
+    reads = 0
+
+    assert.same({}, lens.code_lens(ctx))
+    assert.equal(0, reads)
+  end)
+
+  it('use the scan the other providers share, and read no file', function()
+    local ctx = play.open('classic/Inventory.java', { java = '17' })
+    local _ = ctx.scan
+    reads = 0
+
+    assert.equal(2, #lens.code_lens(ctx))
+    assert.equal(2, #lens.code_lens(ctx))
+    assert.equal(0, reads)
+  end)
+
+  it('find the main of a compact file in the shared tokens, and read no file', function()
+    local ctx = play.open('compact/Hello.java')
+    local _ = ctx.scan
+    local _ = ctx.tokens
+    reads = 0
+
+    assert.equal(2, #lens.code_lens(ctx))
+    assert.equal(0, reads)
+  end)
+end)
+
 describe('the cursor in a string', function()
   local lsputil = require('java-tools.java.lsputil')
 

@@ -86,7 +86,7 @@ end
 ---classpath, so without one the app goes through the build tool.
 ---@param root string
 ---@return vim.lsp.Client|nil
-local function client_of(root)
+function M.client_of(root)
   for _, c in ipairs(vim.lsp.get_clients { name = jdtls.NAME }) do
     if c.root_dir == root then
       return c
@@ -116,17 +116,12 @@ function M.start(cfg, root, opts)
 
   configs.set_last(root, cfg.name)
 
-  if opts.debug and cfg.type == 'source' then
-    util.warn('Debugging a Java file outside a build is not supported')
-    return
-  end
-
   if opts.debug then
     M.debug(cfg, root)
     return
   end
 
-  local client = client_of(root)
+  local client = M.client_of(root)
   local cmd, argfile, cwd
 
   if cfg.type == 'source' then
@@ -180,35 +175,48 @@ function M.start(cfg, root, opts)
   return app
 end
 
----Debugs a config through nvim-dap.
+---Debugs a config through nvim-dap. Must run inside async.run.
 ---@param cfg java-tools.run.Config
 ---@param root string
 function M.debug(cfg, root)
-  local ok, dap = pcall(require, 'dap')
+  local session = require('java-tools.tools.debug.session')
+  local dap = session.dap()
 
-  if not ok then
-    util.error('Debugging needs nvim-dap')
+  if not dap then
     return
   end
 
-  local tool = require('java-tools.core.tools').get('debug')
-
-  if tool then
+  if require('java-tools.core.tools').get('debug') then
     require('java-tools.tools.debug.dap').register()
   end
 
-  dap.run {
-    type = 'java',
-    request = 'launch',
-    name = cfg.name,
-    mainClass = cfg.main,
-    projectName = cfg.project,
-    vmArgs = cfg.vm_options,
-    args = table.concat(command.program_args(cfg), ' '),
-    env = cfg.env,
-    cwd = cfg.cwd or root,
-    javaExec = command.java_of(cfg, root),
-  }
+  local launch
+
+  if cfg.type == 'source' then
+    launch = require('java-tools.tools.run.source').debug_config(cfg)
+  else
+    local vm = require('java-tools.tools.concurrency.preview').extend(root, configs.words(cfg.vm_options))
+
+    launch = {
+      type = 'java',
+      request = 'launch',
+      name = cfg.name,
+      mainClass = cfg.main,
+      projectName = cfg.project,
+      vmArgs = table.concat(vm, ' '),
+      args = table.concat(command.program_args(cfg), ' '),
+      env = cfg.env,
+      cwd = cfg.cwd or root,
+      javaExec = command.java_of(cfg, root),
+    }
+  end
+
+  if launch then
+    launch.console = 'integratedTerminal'
+    vim.schedule(function()
+      dap.run(launch)
+    end)
+  end
 end
 
 ---Runs a JUnit config through the test tool.

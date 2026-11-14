@@ -244,6 +244,49 @@ describe('choosing the JDK of a source file', function()
     assert.same({ plan.jdk.java, '--enable-preview', '-cp', out, 'Main' }, cmd.run)
   end)
 
+  it('compiles for the debugger with -g, even where the source launcher would run it', function()
+    local cfg = config('compact', 'Hello', { vm_options = '-Xmx64m', args = 'a b' })
+    local plan
+
+    with_jdks({ 25 }, 25, function()
+      plan = source.plan(cfg)
+    end)
+
+    local cmd = command.build(plan, cfg, true)
+    local out = command.out_dir(cfg.main)
+
+    assert.is_true(plan.launch)
+    assert.same({ plan.jdk.path .. '/bin/javac', '-g', '-d', out, cfg.main }, cmd.compile)
+    assert.same({ plan.jdk.java, '-Xmx64m', '-cp', out, 'Hello', 'a', 'b' }, cmd.run)
+    assert.same({ '-Xmx64m' }, cmd.vm)
+    assert.same({ 'a', 'b' }, cmd.args)
+    assert.equal('Hello', cmd.class)
+    assert.equal(out, cmd.out)
+  end)
+
+  it('compiles for the debugger with the preview flags of a Java that needs them', function()
+    local cfg = config('compact-system', 'Main')
+    local plan
+
+    with_jdks({ 21 }, 21, function()
+      plan = source.plan(cfg)
+    end)
+
+    local cmd = command.build(plan, cfg, true)
+
+    assert.same({
+      plan.jdk.path .. '/bin/javac',
+      '--enable-preview',
+      '-g',
+      '--release',
+      '21',
+      '-d',
+      command.out_dir(cfg.main),
+      cfg.main,
+    }, cmd.compile)
+    assert.same({ '--enable-preview' }, cmd.vm)
+  end)
+
   it('compiles even a single file on Java 8, which has no source launcher', function()
     local plan, cmd, cfg = built('classic', 'Plain', { 8 }, 8)
 

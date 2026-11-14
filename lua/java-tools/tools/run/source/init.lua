@@ -91,6 +91,37 @@ function M.plan(cfg)
   return { features = f, keys = keys, jdk = jdk, preview = preview, launch = versions.launches(f, jdk.major) }
 end
 
+---Compiles what a plan needs compiled. Must run inside async.run. Says why and returns
+---false when it fails.
+---@param built java-tools.run.source.Command
+---@param plan java-tools.run.source.Plan
+---@param cfg java-tools.run.Config
+---@return boolean
+local function compile(built, plan, cfg)
+  if not built.compile then
+    return true
+  end
+
+  if vim.fn.executable(built.compile[1]) ~= 1 then
+    util.error(('The JDK %s has no javac'):format(plan.jdk.path))
+    return false
+  end
+
+  vim.fn.delete(built.out, 'rf')
+  vim.fn.mkdir(built.out, 'p')
+
+  local res = async.await(function(cb)
+    vim.system(built.compile, { text = true, cwd = plan.features.dir }, cb)
+  end)
+
+  if res.code ~= 0 then
+    util.error(('Compiling %s failed:\n%s'):format(vim.fs.basename(cfg.main), vim.trim(res.stderr or '')))
+    return false
+  end
+
+  return true
+end
+
 ---The command and working directory that run a source file. Compiles first when the JDK
 ---has no source launcher for it. Must run inside async.run. Says why and returns nil when
 ---the file cannot run.
@@ -106,39 +137,54 @@ function M.command(cfg)
 
   local built = command.build(plan, cfg)
 
-  if built.compile then
-    if vim.fn.executable(built.compile[1]) ~= 1 then
-      util.error(('The JDK %s has no javac'):format(plan.jdk.path))
-      return nil
-    end
-
-    vim.fn.delete(built.out, 'rf')
-    vim.fn.mkdir(built.out, 'p')
-
-    local res = async.await(function(cb)
-      vim.system(built.compile, { text = true, cwd = plan.features.dir }, cb)
-    end)
-
-    if res.code ~= 0 then
-      util.error(('Compiling %s failed:\n%s'):format(vim.fs.basename(cfg.main), vim.trim(res.stderr or '')))
-      return nil
-    end
+  if not compile(built, plan, cfg) then
+    return nil
   end
 
   return built.run, cfg.cwd or plan.features.dir
 end
 
----The run configuration of the current buffer when it is a Java file outside any build,
----saved on first use so `last` and `restart` find it again. Nil for anything else.
----@param root string
----@return java-tools.run.Config|nil
-function M.current(root)
-  local file = vim.api.nvim_buf_get_name(0)
+---The nvim-dap launch of a source file: compiled with `-g` into the cache, started by the
+---java-debug adapter on that folder. Must run inside async.run. Says why and returns nil
+---when the file cannot run.
+---@param cfg java-tools.run.Config
+---@return table|nil
+function M.debug_config(cfg)
+  local plan, err = M.plan(cfg)
 
-  if not file:match('%.java$') or require('java-tools.core.project').get(root).build ~= 'none' then
+  if not plan then
+    util.warn(err or 'Cannot debug ' .. tostring(cfg.main))
     return nil
   end
 
+  local built = command.build(plan, cfg, true)
+
+  if not compile(built, plan, cfg) then
+    return nil
+  end
+
+  return {
+    type = 'java',
+    request = 'launch',
+    name = cfg.name,
+    mainClass = built.class,
+    projectName = '',
+    classPaths = { built.out },
+    modulePaths = {},
+    vmArgs = table.concat(built.vm, ' '),
+    args = table.concat(built.args, ' '),
+    env = cfg.env,
+    cwd = cfg.cwd or plan.features.dir,
+    javaExec = plan.jdk.java,
+  }
+end
+
+---The run configuration of a Java file, saved on first use so `last` and `restart` find it
+---again.
+---@param root string
+---@param file string
+---@return java-tools.run.Config
+function M.for_file(root, file)
   local name = vim.fn.fnamemodify(file, ':t:r')
   local taken = configs.get(root, name)
 
@@ -160,6 +206,20 @@ function M.current(root)
   configs.put(root, cfg)
 
   return cfg
+end
+
+---The run configuration of the current buffer when it is a Java file outside any build.
+---Nil for anything else.
+---@param root string
+---@return java-tools.run.Config|nil
+function M.current(root)
+  local file = vim.api.nvim_buf_get_name(0)
+
+  if not file:match('%.java$') or require('java-tools.core.project').get(root).build ~= 'none' then
+    return nil
+  end
+
+  return M.for_file(root, file)
 end
 
 return M

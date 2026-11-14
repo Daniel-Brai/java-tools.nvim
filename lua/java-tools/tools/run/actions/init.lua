@@ -37,6 +37,14 @@ function M.run(args)
   end)
 end
 
+function M.play()
+  require('java-tools.tools.run.play').here()
+end
+
+function M.play_debug()
+  require('java-tools.tools.run.play').here { debug = true }
+end
+
 function M.debug(args)
   async.run(function()
     local cfg = pick('Debug', args[1])
@@ -69,7 +77,14 @@ function M.stop()
   end, process.list())
 
   if #running == 0 then
-    util.notify('Nothing is running')
+    local session = require('java-tools.tools.debug.session')
+
+    if session.active() then
+      session.terminate()
+    else
+      util.notify('Nothing is running')
+    end
+
     return
   end
 

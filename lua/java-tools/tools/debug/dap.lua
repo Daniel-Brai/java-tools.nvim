@@ -132,6 +132,12 @@ function M.register()
   end
 
   M.registered = true
+  require('java-tools.tools.debug.session').watch()
+
+  -- The output of a program under the debugger goes to the bottom, like a run.
+  if dap.defaults.java.terminal_win_cmd == dap.defaults.fallback.terminal_win_cmd then
+    dap.defaults.java.terminal_win_cmd = 'botright new'
+  end
 
   dap.adapters.java = function(callback)
     local client = jdtls.client()

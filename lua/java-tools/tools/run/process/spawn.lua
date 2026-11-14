@@ -150,7 +150,25 @@ function M.spawn(app, env, cwd, argfile)
   log_keys(app)
 end
 
----Shows the log terminal of an app in a split.
+---The window that still shows the log of an earlier run of the same app.
+---@param app java-tools.run.App
+---@return integer|nil
+local function window_of_last_run(app)
+  local apps = require('java-tools.tools.run.process').apps
+
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    local buf = vim.api.nvim_win_get_buf(win)
+
+    for _, other in pairs(apps) do
+      if other ~= app and other.name == app.name and other.buf == buf then
+        return win
+      end
+    end
+  end
+end
+
+---Shows the log terminal of an app in a split at the bottom. A run of an app that has a
+---log window open takes that window over, and the cursor stays in the code.
 ---@param app java-tools.run.App
 function M.show(app)
   if not app.buf or not vim.api.nvim_buf_is_valid(app.buf) then
@@ -163,6 +181,17 @@ function M.show(app)
       vim.api.nvim_set_current_win(w)
       return
     end
+  end
+
+  local last = window_of_last_run(app)
+
+  if last then
+    vim.api.nvim_win_set_buf(last, app.buf)
+    vim.api.nvim_win_call(last, function()
+      vim.cmd('normal! G')
+    end)
+
+    return
   end
 
   vim.cmd('botright split')
