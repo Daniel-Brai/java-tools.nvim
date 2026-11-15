@@ -134,13 +134,13 @@ function M.statusline()
     return ''
   end
 
-  local status = jdtls.status[jdtls.root(path)]
+  local status = jdtls.status[require('java-tools.core.project').root(path)]
 
   if not status then
     return ''
   end
 
-  local icons = { starting = '󰔟 Java', ready = ' Java', error = ' Java' }
+  local icons = { starting = '󰔟 Java', indexing = '󰔟 Java indexing', ready = ' Java', error = ' Java' }
 
   return icons[status] or ''
 end

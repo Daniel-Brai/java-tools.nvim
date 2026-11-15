@@ -44,6 +44,13 @@ function M.client(buf)
   return vim.lsp.get_clients({ name = M.NAME })[1]
 end
 
+---Whether jdtls is still building or indexing the project, so an empty answer may not be final.
+---@param client vim.lsp.Client
+---@return boolean
+function M.indexing(client)
+  return M.status[client.root_dir] == 'indexing'
+end
+
 ---A buffer jdtls is attached to, for requests that need one.
 ---@param client vim.lsp.Client
 ---@return integer|nil
@@ -188,6 +195,7 @@ function M.enable()
 
         if not alive then
           M.status[root] = nil
+          handlers.busy[root] = nil
         end
       end
 

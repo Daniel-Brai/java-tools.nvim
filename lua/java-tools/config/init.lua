@@ -65,6 +65,8 @@ vim.g.java_tools = vim.g.java_tools
 ---@field lombok? boolean Load Lombok into jdtls. Default true.
 ---@field build? 'maven'|'gradle' Which build jdtls imports when a project has both. By default the one with a wrapper,
 ---Maven on a tie.
+---@field protobuf? 'ask'|'generate'|'skip' What to do when a project has `.proto` files and no generated Java for them:
+---ask each time jdtls offers to generate (default), generate at once, or skip it and never ask.
 
 ---@class java-tools.keymaps.Opts
 ---@field prefix? string Leader for every tool key. Default `<leader>j`.

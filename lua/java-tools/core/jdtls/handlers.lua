@@ -6,9 +6,12 @@
 ---`:Java progress`.
 ---@brief ]]
 
+local config = require('java-tools.config.internal')
 local util = require('java-tools.core.util')
 
 local M = {}
+
+local PROTOBUF = 'java.protobuf.generateSources'
 
 ---Status of each jdtls, by root, for the status line.
 ---@type table<string, string>
@@ -22,6 +25,48 @@ function M.set_status(client, text)
     vim.schedule(function()
       vim.cmd.redrawstatus { bang = true }
     end)
+  end
+end
+
+---Progress jobs jdtls has open, by root and token. A big project goes on building and
+---indexing long after the server is ready, and the status says so.
+---@type table<string, table<string, boolean>>
+M.busy = {}
+
+---How long a job runs before the status turns to `indexing`, and how long no job runs before
+---it is `ready` again. A small project's jobs end sooner, so its status never changes.
+M.SLOW_MS = 1500
+M.QUIET_MS = 2000
+
+---@param client vim.lsp.Client|nil
+---@param result { token: string|integer, value: table }
+function M.track(client, result)
+  local root = client and client.root_dir
+
+  if not root or type(result.value) ~= 'table' then
+    return
+  end
+
+  local kind, token = result.value.kind, tostring(result.token)
+  local jobs = M.busy[root] or {}
+  M.busy[root] = jobs
+
+  if kind == 'begin' then
+    jobs[token] = true
+
+    vim.defer_fn(function()
+      if jobs[token] and M.status[root] == 'ready' then
+        M.set_status(client, 'indexing')
+      end
+    end, M.SLOW_MS)
+  elseif kind == 'end' then
+    jobs[token] = nil
+
+    vim.defer_fn(function()
+      if M.status[root] == 'indexing' and next(jobs) == nil then
+        M.set_status(client, 'ready')
+      end
+    end, M.QUIET_MS)
   end
 end
 
@@ -101,6 +146,22 @@ M.handlers = {
     return vim.lsp.handlers['window/logMessage'](err, result, ctx)
   end,
 
+  -- jdtls offers to generate Java for a project's proto files. The default answers with a
+  -- prompt, and `jdtls.protobuf = 'generate'` takes the offer without one.
+  ['window/showMessageRequest'] = function(err, params, ctx)
+    local client = vim.lsp.get_client_by_id(ctx.client_id)
+
+    for _, action in ipairs(params and params.actions or {}) do
+      if client and action.command == PROTOBUF and config.jdtls.protobuf == 'generate' then
+        client:exec_cmd(action)
+
+        return action
+      end
+    end
+
+    return vim.lsp.handlers['window/showMessageRequest'](err, params, ctx)
+  end,
+
   ['language/status'] = function(_, result, ctx)
     local client = vim.lsp.get_client_by_id(ctx.client_id)
 
@@ -124,6 +185,8 @@ M.handlers = {
   -- lines get the file name only, and `:Java progress` shows the full text.
   ['$/progress'] = function(err, result, ctx)
     local value = result and result.value
+
+    M.track(vim.lsp.get_client_by_id(ctx.client_id), result)
 
     if type(value) == 'table' then
       for _, field in ipairs { 'title', 'message' } do

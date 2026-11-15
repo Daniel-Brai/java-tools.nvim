@@ -1,0 +1,11 @@
+{
+  "type": 3,
+  "message": "Would you like to generate Java source files out of your proto files?",
+  "actions": [
+    {
+      "title": "Generate",
+      "command": "java.protobuf.generateSources",
+      "arguments": [["clients"]]
+    }
+  ]
+}

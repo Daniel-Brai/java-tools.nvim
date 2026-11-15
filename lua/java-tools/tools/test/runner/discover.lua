@@ -167,7 +167,9 @@ function M.launch_args(client, items, level, buf)
       end
     end
 
-    args.classpath = merged
+    local ext = require('java-tools.core.install').path('java_test')
+    args.classpath =
+      require('java-tools.tools.test.runner.junit').align(merged, ext and vim.fs.joinpath(ext, 'extension', 'server'))
   end
 
   args.testKind = first.testKind

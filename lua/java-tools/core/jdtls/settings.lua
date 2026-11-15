@@ -82,7 +82,12 @@ function M.settings(root)
     errors = { incompleteClasspath = { severity = 'warning' } },
     project = { referencedLibraries = { 'lib/**/*.jar' } },
     server = { launchMode = 'Standard' },
-    jdt = { ls = { lombokSupport = { enabled = config.jdtls.lombok }, protobufSupport = { enabled = true } } },
+    jdt = {
+      ls = {
+        lombokSupport = { enabled = config.jdtls.lombok },
+        protobufSupport = { enabled = config.jdtls.protobuf ~= 'skip' },
+      },
+    },
     telemetry = { enabled = false },
   }
 

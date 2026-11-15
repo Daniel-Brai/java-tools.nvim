@@ -118,7 +118,7 @@ function M.run(scope, o)
     end
 
     if #picked == 0 then
-      util.warn('No tests found here')
+      util.warn(jdtls.indexing(client) and 'No tests found yet: jdtls is still indexing' or 'No tests found here')
       return
     end
 

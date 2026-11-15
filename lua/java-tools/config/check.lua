@@ -50,6 +50,14 @@ function M.validate(cfg)
     { 'jdtls.workspace_dir', cfg.jdtls and cfg.jdtls.workspace_dir, 'string' },
     { 'jdtls.lombok', cfg.jdtls and cfg.jdtls.lombok, 'boolean' },
     { 'jdtls.build', cfg.jdtls and cfg.jdtls.build, 'string', true },
+    {
+      'jdtls.protobuf',
+      cfg.jdtls and cfg.jdtls.protobuf,
+      function(v)
+        return vim.list_contains({ 'ask', 'generate', 'skip' }, v), "'ask', 'generate' or 'skip'"
+      end,
+      true,
+    },
     { 'keymaps', cfg.keymaps, { 'table', 'boolean' } },
     { 'tools', cfg.tools, 'table' },
   }

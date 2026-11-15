@@ -98,7 +98,8 @@ local function prompt_and_pick(client, buf, types_only, query)
     local res = query_symbols(client, buf, query, types_only)
 
     if #res == 0 then
-      util.notify('Nothing matches ' .. query)
+      local later = require('java-tools.core.jdtls').indexing(client) and ': jdtls is still indexing' or ''
+      util.notify('Nothing matches ' .. query .. later)
       return
     end
 

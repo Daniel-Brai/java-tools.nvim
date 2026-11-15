@@ -6,9 +6,18 @@
 ---@field java string|nil
 ---@field runtimes 'auto'|java-tools.Runtime[]
 ---@field trusted string[]|boolean
----@field jdtls { jvm_args: string[], settings: table, root_markers: string[], workspace_dir: string, lombok: boolean }
+---@field jdtls java-tools.JdtlsConfig
 ---@field keymaps table<string, string|false>|false
 ---@field tools table<string, table>
+
+---@class java-tools.JdtlsConfig
+---@field jvm_args string[]
+---@field settings table
+---@field root_markers string[]
+---@field workspace_dir string
+---@field lombok boolean
+---@field build? string
+---@field protobuf 'ask'|'generate'|'skip'
 
 ---@type java-tools.Config
 local default_config = {
@@ -37,6 +46,7 @@ local default_config = {
     },
     workspace_dir = vim.fs.joinpath(vim.fn.stdpath('cache') --[[@as string]], 'java-tools', 'workspaces'),
     lombok = true,
+    protobuf = 'ask',
   },
 
   keymaps = {
