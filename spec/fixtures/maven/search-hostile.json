@@ -1,0 +1,11 @@
+{
+  "response": {
+    "docs": [
+      { "g": "org.example", "a": "good-lib", "latestVersion": "1.2.3" },
+      { "g": "org.example</groupId><x>", "a": "bad-group", "latestVersion": "1.0.0" },
+      { "g": "org.example", "a": "bad-version", "latestVersion": "1.0\";evil()" },
+      { "g": ["not", "a", "string"], "a": "bad-type", "latestVersion": "1.0.0" },
+      { "g": "org.example", "a": "../../bad-artifact", "latestVersion": "1.0.0" }
+    ]
+  }
+}

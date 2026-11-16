@@ -6,6 +6,9 @@
 ---reused, so repeated runs don't pile up windows. When a build ends, compiler errors
 ---and warnings go to the quickfix list.
 ---
+---Nothing runs in the folder of a project that is not trusted, see |java-tools.trust|: the
+---build tools run what the project says.
+---
 ---In the terminal: `q` closes the window when the build is done, `<C-c>` stops it.
 ---@brief ]]
 
@@ -160,10 +163,26 @@ end
 ---@field on_exit? fun(code: integer, lines: string[])
 ---@field slot? string Runs in another slot keep their own terminal, so Docker doesn't stop a build.
 
+---Says why nothing runs in a folder whose project is not trusted.
+---@param cwd string
+---@return string|nil reason
+local function refusal(cwd)
+  if not require('java-tools.core.trust').allows(cwd) then
+    return ('%s is not trusted, so its build does not run. Trust it with :Java trust'):format(vim.fs.basename(cwd))
+  end
+end
+
 ---Runs `cmd` in the project terminal.
 ---@param cmd string[]
 ---@param opts java-tools.term.Opts
 function M.run(cmd, opts)
+  local refused = refusal(opts.cwd)
+
+  if refused then
+    util.error(refused)
+    return
+  end
+
   local key = opts.cwd .. (opts.slot and ('#' .. opts.slot) or '')
   local prev = M.runs[key]
 
@@ -263,6 +282,16 @@ end
 ---@param title? string Progress title, none when nil.
 ---@param env? table<string, string> Added to the environment, for values that must stay out of the arguments.
 function M.background(cmd, cwd, cb, title, env)
+  local refused = refusal(cwd)
+
+  if refused then
+    vim.schedule(function()
+      cb(-1, '', refused)
+    end)
+
+    return
+  end
+
   local progress = require('java-tools.core.progress')
   local token = title and progress.begin(title)
 

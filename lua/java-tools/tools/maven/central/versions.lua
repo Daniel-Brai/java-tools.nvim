@@ -46,7 +46,10 @@ function M.versions(g, a, cb, repo)
     local versions = {}
 
     for v in body:gmatch('<version>%s*([^<%s]+)%s*</version>') do
-      table.insert(versions, v)
+      -- A version ends up in paths, poms and build scripts, so a response can't choose an odd one.
+      if version.safe(v) then
+        table.insert(versions, v)
+      end
     end
 
     table.sort(versions, function(x, y)

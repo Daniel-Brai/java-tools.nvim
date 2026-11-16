@@ -218,6 +218,7 @@ describe('choosing the JDK of a source file', function()
     assert.is_truthy(vim.startswith(out, vim.fn.stdpath('cache') .. '/java-tools/run/'))
     assert.same({
       plan.jdk.path .. '/bin/javac',
+      '-proc:none',
       '-d',
       out,
       cfg.main,
@@ -233,6 +234,7 @@ describe('choosing the JDK of a source file', function()
 
     assert.same({
       plan.jdk.path .. '/bin/javac',
+      '-proc:none',
       '--enable-preview',
       '--release',
       '21',
@@ -256,7 +258,7 @@ describe('choosing the JDK of a source file', function()
     local out = command.out_dir(cfg.main)
 
     assert.is_true(plan.launch)
-    assert.same({ plan.jdk.path .. '/bin/javac', '-g', '-d', out, cfg.main }, cmd.compile)
+    assert.same({ plan.jdk.path .. '/bin/javac', '-proc:none', '-g', '-d', out, cfg.main }, cmd.compile)
     assert.same({ plan.jdk.java, '-Xmx64m', '-cp', out, 'Hello', 'a', 'b' }, cmd.run)
     assert.same({ '-Xmx64m' }, cmd.vm)
     assert.same({ 'a', 'b' }, cmd.args)
@@ -276,6 +278,7 @@ describe('choosing the JDK of a source file', function()
 
     assert.same({
       plan.jdk.path .. '/bin/javac',
+      '-proc:none',
       '--enable-preview',
       '-g',
       '--release',
@@ -290,6 +293,12 @@ describe('choosing the JDK of a source file', function()
   it('compiles even a single file on Java 8, which has no source launcher', function()
     local plan, cmd, cfg = built('classic', 'Plain', { 8 }, 8)
 
-    assert.same({ plan.jdk.path .. '/bin/javac', '-d', command.out_dir(cfg.main), cfg.main }, cmd.compile)
+    assert.same({
+      plan.jdk.path .. '/bin/javac',
+      '-proc:none',
+      '-d',
+      command.out_dir(cfg.main),
+      cfg.main,
+    }, cmd.compile)
   end)
 end)

@@ -102,6 +102,10 @@ end
 function M.start(cfg, root, opts)
   opts = opts or {}
 
+  if not require('java-tools.core.trust').permit(root, 'Running ' .. cfg.name) then
+    return
+  end
+
   if cfg.type == 'junit' then
     M.start_junit(cfg, root)
     return
@@ -179,6 +183,10 @@ end
 ---@param cfg java-tools.run.Config
 ---@param root string
 function M.debug(cfg, root)
+  if not require('java-tools.core.trust').permit(root, 'Debugging ' .. cfg.name) then
+    return
+  end
+
   local session = require('java-tools.tools.debug.session')
   local dap = session.dap()
 

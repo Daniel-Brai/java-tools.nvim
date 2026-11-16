@@ -194,6 +194,13 @@ end
 
 ---Debugs a main class picked from the project.
 function M.start()
+  local file = vim.api.nvim_buf_get_name(0)
+  local root = require('java-tools.core.jdtls').root(file)
+
+  if not require('java-tools.core.trust').permit(root, 'Debugging') then
+    return
+  end
+
   local ok, dap = pcall(require, 'dap')
 
   if not ok then

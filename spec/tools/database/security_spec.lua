@@ -58,6 +58,11 @@ describe('database url parameters', function()
       { 'jdbc:mysql://address=(host=h)(autoDeserialize=true)/db', 'autoDeserialize' },
       { 'jdbc:postgresql://h/db?%69nit=1', 'init' },
       { 'jdbc:sqlserver://h;databaseName=x;socketFactoryClass=evil.F', 'socketFactoryClass' },
+      { 'jdbc:sqlserver://h;databaseName=x;accessTokenCallbackClass=evil.Callback', 'accessTokenCallbackClass' },
+      { 'jdbc:postgresql://h/db?jaasApplicationName=evil', 'jaasApplicationName' },
+      { 'jdbc:db2://h:50000/db:pluginName=evil;traceFile=/tmp/t;', 'pluginName' },
+      { 'jdbc:mariadb://h/db?localSocket=/tmp/s', 'localSocket' },
+      { 'jdbc:h2:mem:t;TRACE_LEVEL_FILE=3', 'TRACE_LEVEL_FILE' },
     }
 
     for _, case in ipairs(bad) do

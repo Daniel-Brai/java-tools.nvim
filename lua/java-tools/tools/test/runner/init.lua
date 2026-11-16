@@ -130,6 +130,10 @@ end
 ---@param spec { scope: string, items: table[], level: integer, root: string, buf: integer, opts: table }
 ---@param client vim.lsp.Client
 function M.start(spec, client)
+  if not require('java-tools.core.trust').permit(spec.root, 'Running tests') then
+    return
+  end
+
   ---@type java-tools.test.Run
   local run = vim.tbl_extend('force', spec, {
     output = {},

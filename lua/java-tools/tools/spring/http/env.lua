@@ -108,7 +108,8 @@ function M.update(dir, vars)
 
   merge(doc, vars)
 
-  return util.write_file(path, yaml.encode_json(doc)), nil
+  -- The file is where a token goes, so only its owner reads it.
+  return util.write_file(path, yaml.encode_json(doc), { private = true }), nil
 end
 
 ---The string variables of the `local` environment of the nearest environment file at or

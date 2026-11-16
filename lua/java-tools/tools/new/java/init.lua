@@ -75,6 +75,13 @@ function M.generate(spec)
   -- The wrapper goes first, so the tool does not evaluate the build it is about to get.
   vim.fn.mkdir(spec.dir, 'p')
 
+  -- The user is writing this build, so it is theirs to run.
+  local trust = require('java-tools.core.trust')
+
+  if not trust.trusted(spec.dir) then
+    trust.set(spec.dir, true)
+  end
+
   local made = wrapper.make(spec)
   local ok
   ok, err = write(spec.dir, M.files(spec, found))

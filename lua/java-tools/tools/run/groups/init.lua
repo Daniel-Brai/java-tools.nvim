@@ -254,6 +254,10 @@ end
 function M.start(root, group)
   local process = require('java-tools.tools.run.process')
 
+  if not require('java-tools.core.trust').permit(root, 'Starting ' .. group.name) then
+    return {}
+  end
+
   if #group.members == 0 or not settle_ports(group) or not compose_up(root, group) then
     return {}
   end

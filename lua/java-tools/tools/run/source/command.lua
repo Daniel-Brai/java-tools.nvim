@@ -56,7 +56,8 @@ function M.build(plan, cfg, debug)
   end
 
   local out = M.out_dir(f.file)
-  local compile = { vim.fs.joinpath(plan.jdk.path, 'bin', 'javac') }
+  -- No annotation processors: on Java 21 and older javac would load any it finds in the folder.
+  local compile = { vim.fs.joinpath(plan.jdk.path, 'bin', 'javac'), '-proc:none' }
 
   vim.list_extend(compile, flags)
   vim.list_extend(compile, debug and { '-g' } or {})

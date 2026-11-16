@@ -28,6 +28,13 @@ function M.encode(s)
   end))
 end
 
+---Whether a group or artifact id from a response is made of plain characters only.
+---@param id any
+---@return boolean
+function M.plain(id)
+  return type(id) == 'string' and id:match('^[%w][%w._-]*$') ~= nil
+end
+
 ---Sorts search results so the artifact you most likely meant comes first: every word
 ---in it, the group named by the first word, no test or sample artifacts, shorter names.
 ---@param results java-tools.Artifact[]
@@ -116,7 +123,12 @@ local function fetch(query, rows, cb)
     local out = {}
 
     for _, d in ipairs(vim.tbl_get(util.json(body) or {}, 'response', 'docs') or {}) do
-      table.insert(out, { g = d.g, a = d.a, v = d.latestVersion or d.v, p = d.p })
+      local v = d.latestVersion or d.v
+
+      -- These go into poms and build scripts, so only plain coordinates are kept.
+      if M.plain(d.g) and M.plain(d.a) and (v == nil or version.safe(v)) then
+        table.insert(out, { g = d.g, a = d.a, v = v, p = d.p })
+      end
     end
 
     cache.store(key, out)

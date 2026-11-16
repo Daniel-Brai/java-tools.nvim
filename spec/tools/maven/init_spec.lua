@@ -82,7 +82,48 @@ describe('pom.remove_dependency', function()
   end)
 end)
 
+describe('central search', function()
+  it('drops results whose coordinates or version are not plain', function()
+    local util = require('java-tools.core.util')
+    local cache = require('java-tools.tools.maven.central.cache')
+    local http, store, cached = util.http, cache.store, cache.cached
+    local got
+
+    cache.store = function() end
+    cache.cached = function() end
+    util.http = function(_, cb)
+      cb(fixture.raw('maven/search-hostile.json'))
+    end
+    central.search('hostilelib', function(results)
+      got = results
+    end)
+    util.http, cache.store, cache.cached = http, store, cached
+
+    assert.are.equal(1, #got)
+    assert.are.equal('org.example:good-lib:1.2.3', got[1].g .. ':' .. got[1].a .. ':' .. got[1].v)
+  end)
+end)
+
 describe('central versions', function()
+  it('keeps only versions that are safe in a path, a pom and a build script', function()
+    local util = require('java-tools.core.util')
+    local cache = require('java-tools.tools.maven.central.cache')
+    local http, store = util.http, cache.store
+    local got
+
+    cache.reset()
+    cache.store = function() end
+    util.http = function(_, cb)
+      cb(fixture.raw('maven/metadata-hostile.xml'))
+    end
+    central.versions('org.example', 'hostile-lib', function(vs)
+      got = vs
+    end, 'https://repo.example/maven2/')
+    util.http, cache.store = http, store
+
+    assert.are.same({ '2.0.0', '1.0.0' }, got)
+  end)
+
   it('compares versions like Maven', function()
     assert.are.equal(1, semver.compare('1.10.0', '1.9.9'))
     assert.are.equal(-1, semver.compare('1.0-RC1', '1.0'))

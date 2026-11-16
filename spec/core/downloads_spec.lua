@@ -1,5 +1,6 @@
 local archive = require('java-tools.core.archive')
 local download = require('java-tools.core.download')
+local fixture = require('spec.support.fixture')
 local http = require('java-tools.core.http')
 local util = require('java-tools.core.util')
 
@@ -129,6 +130,37 @@ describe('http.cmd', function()
     assert.is_nil((http.cmd('http://localhost.evil.example/x')))
   end)
 
+  it('does not take a host that hides behind a local name in the user part of the URL', function()
+    assert.is_nil((http.cmd('http://localhost:80@evil.example/x')))
+    assert.is_nil((http.cmd('http://127.0.0.1@evil.example/x')))
+    assert.is_nil((http.cmd('http://localhost\\@evil.example/x')))
+    assert.is_false(http.is_local('http://localhost:80@evil.example/'))
+    assert.is_true(http.is_local('http://localhost/'))
+  end)
+
+  it('sends a body on stdin, so a body that starts with @ is not a file and a secret is not an argument', function()
+    local cmd = http.cmd('https://example.com/x', { data = '@/etc/passwd secret' })
+    local joined = table.concat(cmd, ' ')
+
+    assert.is_nil(joined:find('/etc/passwd', 1, true))
+    assert.is_nil(joined:find('secret', 1, true))
+    assert.truthy(joined:find('--data-binary @-', 1, true))
+  end)
+
+  it('hands the body to curl as its stdin', function()
+    local children = require('java-tools.core.children')
+    local system = children.system
+    local seen
+
+    children.system = function(_, opts)
+      seen = opts.stdin
+    end
+    http.get('https://example.com/x', function() end, { data = '{"a":1}' })
+    children.system = system
+
+    assert.equals('{"a":1}', seen)
+  end)
+
   it('reports a refused URL to the callback', function()
     local _, err = wait(function(done)
       util.http('file:///etc/passwd', done)
@@ -243,6 +275,20 @@ describe('archive', function()
     assert.truthy(archive.unsafe { { name = 'C:/x', kind = '-' } })
     assert.truthy(archive.unsafe { { name = 'a/link', kind = 'l' } })
     assert.is_nil(archive.unsafe { { name = 'a/b/..c', kind = '-' }, { name = 'a/', kind = 'd' } })
+  end)
+
+  it('accepts a listing that accounts for every entry its summary counts', function()
+    local entries = archive.zip_entries(fixture.raw('archive/zipinfo-plain.txt'))
+
+    assert.equals(2, #entries)
+    assert.equals('proj/g.txt', entries[2].name)
+  end)
+
+  it('refuses a listing with an entry the parser could not read, like a name with a line break', function()
+    local entries, err = archive.zip_entries(fixture.raw('archive/zipinfo-hidden-entry.txt'))
+
+    assert.is_nil(entries)
+    assert.truthy(err:find('entry by entry', 1, true))
   end)
 
   local function zip_of(dir, link)

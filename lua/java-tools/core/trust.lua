@@ -20,6 +20,16 @@ local M = {}
 
 local FILE = vim.fs.joinpath(vim.fn.stdpath('state') --[[@as string]], 'java-tools', 'trust.json')
 
+local BUILD_MARKERS = {
+  'pom.xml',
+  'build.gradle',
+  'build.gradle.kts',
+  'settings.gradle',
+  'settings.gradle.kts',
+  'mvnw',
+  'gradlew',
+}
+
 local answers ---@type table<string, boolean>|nil
 local asking = {} ---@type table<string, fun(trusted: boolean)[]>
 
@@ -70,6 +80,36 @@ end
 ---@return boolean
 function M.trusted(root)
   return M.state(root) == true
+end
+
+---Whether a command may run in a folder: true outside any Java build, and for a build
+---only when its project is trusted. The build tools run what the project says, so every
+---command that starts one in a project's folder asks here first. Never asks the user.
+---@param dir string
+---@return boolean
+function M.allows(dir)
+  if not vim.fs.root(dir, BUILD_MARKERS) then
+    return true
+  end
+
+  return M.trusted(require('java-tools.core.jdtls.root').root(vim.fs.joinpath(dir, 'x')))
+end
+
+---Whether code of the project at `dir` may run, saying so when it may not. Apps, tests,
+---debug sessions and compose groups run the project's own code, so they need trust.
+---@param dir string
+---@param what string What would run, like `Running ShelfApplication`.
+---@return boolean
+function M.permit(dir, what)
+  if M.allows(dir) then
+    return true
+  end
+
+  require('java-tools.core.util').warn(
+    what .. ' runs code from this project, which is not trusted. `:Java trust yes` allows it.'
+  )
+
+  return false
 end
 
 ---Remembers an answer for a project.

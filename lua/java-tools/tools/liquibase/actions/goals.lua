@@ -59,6 +59,10 @@ end
 ---@param cb fun(output: string[])
 ---@return boolean started
 local function background(root, goal, cb)
+  if not require('java-tools.core.trust').allows(root) then
+    return false
+  end
+
   local cmd, env, cleanup = command.build(root, goal)
 
   if not cmd then

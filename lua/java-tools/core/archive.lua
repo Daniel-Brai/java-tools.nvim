@@ -52,6 +52,21 @@ function M.parse_zip(out)
   return entries
 end
 
+---The entries of an `unzip -Z` listing, or nil and why when it can't be trusted. A line the parser
+---does not understand is dropped without a word, and an entry that is not checked is a way past
+---the checks, so the listing has to account for every file its summary line counts.
+---@param out string
+---@return java-tools.archive.Entry[]|nil entries, string|nil err
+function M.zip_entries(out)
+  local entries = M.parse_zip(out)
+
+  if tonumber(out:match('\n(%d+) files?, ')) ~= #entries then
+    return nil, 'its listing could not be checked entry by entry'
+  end
+
+  return entries
+end
+
 ---Entries of a tar listing, from its names and its verbose lines in the same order.
 ---@param names string
 ---@param verbose string
@@ -102,7 +117,11 @@ local function list(archive, cb)
   end
 
   run({ 'unzip', '-Z', archive }, function(out, err)
-    cb(out and M.parse_zip(out), err)
+    if not out then
+      return cb(nil, err)
+    end
+
+    cb(M.zip_entries(out))
   end)
 end
 

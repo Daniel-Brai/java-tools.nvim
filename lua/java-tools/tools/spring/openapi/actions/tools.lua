@@ -40,7 +40,12 @@ function M.validate(args)
   local r = common.root()
 
   local function lint(file)
-    vim.system({ 'redocly', 'lint', '--format', 'stylish', file }, { text = true }, function(res)
+    -- Redocly loads the plugins its config file names, so it runs only in a project that is trusted.
+    if not require('java-tools.core.trust').allows(r) then
+      return util.error(('%s is not trusted, so Redocly does not run. Run :Java trust'):format(vim.fs.basename(r)))
+    end
+
+    vim.system({ 'redocly', 'lint', '--format', 'stylish', file }, { text = true, cwd = r }, function(res)
       vim.schedule(function()
         local out = (res.stdout or '') .. (res.stderr or '')
         util.scratch('java-tools://openapi-lint', vim.split(out, '\n', { plain = true }))

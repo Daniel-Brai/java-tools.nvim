@@ -21,6 +21,7 @@ for _, name in ipairs {
   'init',
   'runscript',
   'authrealm',
+  'trace_level_file',
   -- MySQL and MariaDB
   'autodeserialize',
   'allowloadlocalinfile',
@@ -48,17 +49,24 @@ for _, name in ipairs {
   'sslpasswordcallback',
   'loggerfile',
   'authenticationpluginclassname',
+  'jaasapplicationname',
   -- SQL Server
   'socketfactoryclass',
   'socketfactoryconstructorarg',
   'jaasconfigurationname',
+  'accesstokencallbackclass',
+  -- DB2, and MariaDB's socket file
+  'pluginname',
+  'tracefile',
+  'localsocket',
 } do
   M.DENY[name] = true
 end
 
 ---Parameter names of a URL, as written. Parameters follow `;` (H2, SQL Server), `?` and `&`,
----or sit in `(name=value)` (MySQL host lists). A piece with no `=` still gives its first word,
----so `;RUNSCRIPT FROM 'x'` counts as `RUNSCRIPT`. `%XX` is decoded so an escaped name can't hide.
+---or sit in `(name=value)` (MySQL host lists), or follow the database after a `:` (DB2). A piece with
+---no `=` still gives its first word, so `;RUNSCRIPT FROM 'x'` counts as `RUNSCRIPT`. `%XX` is
+---decoded so an escaped name can't hide.
 ---@param url string
 ---@return string[]
 function M.params(url)
@@ -72,6 +80,13 @@ function M.params(url)
 
     if name then
       table.insert(names, name)
+    end
+
+    -- DB2 puts the first one after the database: `jdbc:db2://h:50000/db:pluginName=x;`.
+    local after = token:match('[:/]([^:/=%s]+)=')
+
+    if after then
+      table.insert(names, after)
     end
   end
 

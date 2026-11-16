@@ -61,7 +61,9 @@ local function delombok(buf, cb)
     end)
   end
 
-  if not jdtls.client(buf) then
+  -- The classpath of a project that is not trusted can hold jars of its own, and delombok loads
+  -- the handlers they bring.
+  if not jdtls.client(buf) or not require('java-tools.core.trust').allows(vim.fs.dirname(path)) then
     run(nil)
     return
   end

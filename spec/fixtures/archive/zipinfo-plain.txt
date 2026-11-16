@@ -1,0 +1,5 @@
+Archive:  c.zip
+Zip file size: 297 bytes, number of entries: 2
+-rw-r--r--  3.0 unx        3 tx stor 26-Dec-04 12:59 proj/f.txt
+-rw-r--r--  3.0 unx        4 tx stor 26-Dec-04 12:59 proj/g.txt
+2 files, 7 bytes uncompressed, 7 bytes compressed:  0.0%

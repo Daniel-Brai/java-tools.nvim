@@ -56,6 +56,14 @@ function M.open_project(dir)
   util.notify('Opened ' .. vim.fs.basename(dir) .. '. jdtls is importing it.')
 end
 
+---Whether text can name a project folder and sit in a Java string: no slash, no quote, no
+---leading dot, so the folder lands in the one the user picked.
+---@param name string
+---@return boolean
+function M.plain_name(name)
+  return name:match('^[%w][%w._-]*$') ~= nil
+end
+
 ---A folder with src/Main.java, run with `java src/Main.java`.
 local function plain_java()
   local async = require('java-tools.core.async')
@@ -64,6 +72,11 @@ local function plain_java()
 
   async.run(function()
     local name = ui.input('Project name', 'hello')
+
+    if name and not M.plain_name(name) then
+      return util.error(name .. ' is not a project name: use letters, digits, dots, dashes and underscores')
+    end
+
     local parent = name and ui.input('Create in folder', vim.fn.getcwd())
 
     if not parent then

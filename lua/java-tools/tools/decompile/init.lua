@@ -113,15 +113,31 @@ function M.open(buf, name)
   end
 end
 
+---Whether text is a dotted Java class name. javap reads anything else, `-J-javaagent:x` included,
+---as an option, and the name of a class from a jar is the jar's to choose.
+---@param name string
+---@return boolean
+local function is_class(name)
+  for part in (name .. '.'):gmatch('([^.]*)%.') do
+    if not part:match('^[%a_$][%w_$]*$') then
+      return false
+    end
+  end
+
+  return true
+end
+
 ---Fully qualified name of the class in a buffer.
 ---@param buf integer
 ---@return string|nil
-local function class_name(buf)
+function M.class_name(buf)
   local name = vim.api.nvim_buf_get_name(buf)
   local from_uri = name:match('jdt://contents/[^/]+/([^?]+)%.class')
 
   if from_uri then
-    return from_uri:gsub('/', '.')
+    local qualified = from_uri:gsub('/', '.')
+
+    return is_class(qualified) and qualified or nil
   end
 
   local text = util.buf_text(buf)
@@ -129,11 +145,9 @@ local function class_name(buf)
   local cls = vim.fn.fnamemodify(name, ':t:r')
 
   -- The name goes to javap as an argument, so it must be a class name and not an option.
-  if not cls:match('^[%a_$][%w_$]*$') then
-    return nil
-  end
+  local qualified = pkg and (pkg .. '.' .. cls) or cls
 
-  return pkg and (pkg .. '.' .. cls) or cls
+  return is_class(qualified) and qualified or nil
 end
 
 M.actions = {
@@ -141,7 +155,7 @@ M.actions = {
     desc = 'Show the bytecode of this class with javap',
     impl = function()
       local buf = vim.api.nvim_get_current_buf()
-      local cls = class_name(buf)
+      local cls = M.class_name(buf)
 
       if not cls then
         util.warn('No class in this buffer')

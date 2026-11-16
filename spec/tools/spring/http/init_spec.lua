@@ -39,17 +39,7 @@ describe('http request text', function()
       body = { '{', '  "total": 0', '}' },
     }
 
-    assert.same({
-      '### OrderController#create',
-      '# @name OrderController_create',
-      'POST {{host}}/orders/{{id}}',
-      'Authorization: Bearer {{token}}',
-      'Content-Type: application/json',
-      '',
-      '{',
-      '  "total": 0',
-      '}',
-    }, lines)
+    assert.same(fixture.lines('spring/http/create-order.http.expected'), lines)
   end)
 
   it('turns names into identifiers', function()
@@ -111,6 +101,21 @@ describe('http environment file', function()
 
     assert.is_true((env.update(d, { host = 'http://localhost:9090', token = '' })))
     assert.same({ ['local'] = { host = 'http://localhost:9090', token = '' } }, json(vim.fs.joinpath(d, env.FILE)))
+  end)
+
+  it('keeps the file readable by its owner only, new or old, since a token goes in it', function()
+    local d = dir()
+    local path = d .. '/http-client.env.json'
+    local function mode()
+      return vim.uv.fs_stat(path).mode % 512
+    end
+
+    assert.is_true((env.update(d, { host = 'http://localhost:8080', token = '' })))
+    assert.equals(tonumber('600', 8), mode())
+
+    vim.uv.fs_chmod(path, tonumber('644', 8))
+    assert.is_true((env.update(d, { host = 'http://localhost:9090', token = '' })))
+    assert.equals(tonumber('600', 8), mode())
   end)
 
   it('keeps the other environments and the keys the user added', function()

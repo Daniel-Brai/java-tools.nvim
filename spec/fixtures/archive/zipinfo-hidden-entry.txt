@@ -1,0 +1,5 @@
+Archive:  b.zip
+Zip file size: 238 bytes, number of entries: 2
+?rw-------  2.0 unx        4 b- stor 26-Dec-04 12:59 x^J../../etc/cron.d/evil
+?rw-------  2.0 unx        2 b- stor 26-Dec-04 12:59 ok.txt
+2 files, 6 bytes uncompressed, 6 bytes compressed:  0.0%

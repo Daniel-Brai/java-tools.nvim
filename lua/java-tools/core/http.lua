@@ -13,14 +13,21 @@ local M = {}
 ---@field headers? table<string,string>
 ---@field output? string File to write the body to.
 ---@field method? string
----@field data? string
+---@field data? string Request body. It goes to curl on stdin, so it is neither in the arguments nor read as a file.
 ---@field max_time? integer Seconds for the whole request, two minutes by default.
 
 ---Whether a URL points at this machine, where plain http is fine.
 ---@param url string
 ---@return boolean
 function M.is_local(url)
-  local host = url:match('^%a+://%[?([^/:%]]+)')
+  local authority = url:match('^%a[%w+.-]*://([^/?#]*)') or ''
+
+  -- `http://localhost:80@evil.example/` sends the request to evil.example.
+  if authority:find('[@\\%s]') then
+    return false
+  end
+
+  local host = authority:match('^%[([^%]]+)%]') or authority:match('^([^:]+)')
 
   return host == 'localhost' or host == '127.0.0.1' or host == '::1'
 end
@@ -54,7 +61,7 @@ function M.cmd(url, opts)
   end
 
   if opts.data then
-    vim.list_extend(cmd, { '--data-binary', opts.data })
+    vim.list_extend(cmd, { '--data-binary', '@-' })
   end
 
   if opts.output then
@@ -82,7 +89,7 @@ function M.get(url, cb, opts)
     return
   end
 
-  require('java-tools.core.children').system(cmd, { text = not opts.output }, function(res)
+  require('java-tools.core.children').system(cmd, { text = not opts.output, stdin = opts.data }, function(res)
     vim.schedule(function()
       if res.code ~= 0 then
         cb(nil, vim.trim(res.stderr or ('curl exited with ' .. res.code)))

@@ -57,6 +57,21 @@ local function run(opts)
   require('java-tools.tools.analysis.run').run(p.root, { scope = opts and opts.scope and detect.module_of(p, path) })
 end
 
+---Opens the page of a finding. The address comes from a report the build wrote, so only a
+---web link opens, never a file or a program's own scheme.
+---@param url any
+---@return boolean opened
+function M.open_link(url)
+  if type(url) ~= 'string' or not url:match('^https?://[^%s%c]+$') then
+    util.warn('Not a web link, so it was not opened: ' .. tostring(url):sub(1, 100))
+    return false
+  end
+
+  vim.ui.open(url)
+
+  return true
+end
+
 ---The code actions at the cursor.
 ---@return lsp.CodeAction[]
 local function actions_at_cursor()
@@ -144,7 +159,7 @@ M.actions = {
       choose(links, 'Docs', function(a)
         return a.title
       end, function(a)
-        vim.ui.open(a.command.arguments[1])
+        M.open_link(a.command.arguments[1])
       end)
     end,
   },
@@ -170,7 +185,7 @@ M.server = {
   code_actions = suppress.code_actions,
   commands = {
     [suppress.DOCS_COMMAND] = function(args)
-      vim.ui.open(args[1])
+      M.open_link(args[1])
     end,
     [suppress.ALLOW_COMMAND] = function(args)
       local ok, why = require('java-tools.tools.analysis.checkstyle').allow(args[1])

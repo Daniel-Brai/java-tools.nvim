@@ -322,3 +322,33 @@ describe('analysis: build commands', function()
     assert.is_false(util.exists(root .. '/target/pmd.xml'))
   end)
 end)
+
+describe('analysis: the page of a finding', function()
+  local analysis = require('java-tools.tools.analysis')
+  local open, warn
+
+  before_each(function()
+    open, warn = vim.ui.open, util.warn
+  end)
+
+  after_each(function()
+    vim.ui.open, util.warn = open, warn
+  end)
+
+  it('opens a web link and nothing else, since the report it came from is the build of a project', function()
+    local opened = {}
+
+    vim.ui.open = function(url)
+      table.insert(opened, url)
+    end
+    util.warn = function() end
+
+    assert.is_true(analysis.open_link('https://pmd.github.io/pmd/pmd_rules_java_design.html#godclass'))
+    assert.is_false(analysis.open_link('file:///home/user/.bashrc'))
+    assert.is_false(analysis.open_link('ms-msdt:/id PCWDiagnostic'))
+    assert.is_false(analysis.open_link('-javaagent:x.jar'))
+    assert.is_false(analysis.open_link('https://example.com/a b'))
+    assert.is_false(analysis.open_link(nil))
+    assert.same({ 'https://pmd.github.io/pmd/pmd_rules_java_design.html#godclass' }, opened)
+  end)
+end)
