@@ -51,24 +51,32 @@ end
 ---@param root string
 ---@return java-tools.security.Roles
 function M.of(root)
-  return require('java-tools.tools.spring.security.project').fold(root, 'roles', function()
-    return { roles = {}, authorities = {} }
-  end, function(acc, text)
-    local found = M.in_text(text)
+  return require('java-tools.tools.spring.security.project').fold(root, 'roles', {
+    init = function()
+      return { roles = {}, authorities = {} }
+    end,
+    read = function(text)
+      local found = M.in_text(text)
 
-    for _, r in ipairs(found.roles) do
-      acc.roles[r] = true
-    end
+      return (#found.roles > 0 or #found.authorities > 0) and found or nil
+    end,
+    merge = function(acc, found)
+      for _, r in ipairs(found.roles) do
+        acc.roles[r] = true
+      end
 
-    for _, a in ipairs(found.authorities) do
-      acc.authorities[a] = true
-    end
-  end, function(acc)
-    local value = { roles = vim.tbl_keys(acc.roles), authorities = vim.tbl_keys(acc.authorities) }
-    table.sort(value.roles)
-    table.sort(value.authorities)
-    return value
-  end)
+      for _, a in ipairs(found.authorities) do
+        acc.authorities[a] = true
+      end
+    end,
+    finish = function(acc)
+      local value = { roles = vim.tbl_keys(acc.roles), authorities = vim.tbl_keys(acc.authorities) }
+      table.sort(value.roles)
+      table.sort(value.authorities)
+
+      return value
+    end,
+  })
 end
 
 return M

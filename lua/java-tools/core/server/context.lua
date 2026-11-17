@@ -59,7 +59,7 @@ function M.of(uri, position)
     filetype = vim.bo[buf].filetype,
     lines = lines,
     text = table.concat(lines, '\n'),
-    root = require('java-tools.core.jdtls').root(path),
+    root = require('java-tools.core.project').root(path),
     position = position,
   }
 

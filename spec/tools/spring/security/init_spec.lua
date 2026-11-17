@@ -30,3 +30,46 @@ describe('request matchers', function()
     assert.equal('/public', found[2][1].v)
   end)
 end)
+
+describe('what the security tool reads from every file of a project', function()
+  local idx = require('java-tools.java.index')
+  local util = require('java-tools.core.util')
+
+  local function project()
+    local root = vim.fn.tempname()
+    local dir = root .. '/src/main/java/com/shop'
+
+    vim.fn.mkdir(dir, 'p')
+    vim.fn.writefile({ '<project><artifactId>spring-boot-starter-security</artifactId></project>' }, root .. '/pom.xml')
+    vim.fn.writefile(fixture.lines('spring/security/roles/Greeter.java'), dir .. '/Greeter.java')
+    vim.fn.writefile(fixture.lines('spring/security/roles/AccessRules.java'), dir .. '/AccessRules.java')
+    idx.wait(root, 10000)
+
+    return root, dir
+  end
+
+  it('is read again only for the file that changed', function()
+    local root, dir = project()
+    local reads, read = 0, util.file_text
+
+    util.file_text = function(path)
+      reads = reads + 1
+
+      return read(path)
+    end
+
+    local ok, err = pcall(function()
+      assert.is_false(vim.list_contains(roles.of(root).roles, 'MODERATOR'))
+      assert.equals(2, reads)
+
+      vim.fn.writefile(fixture.lines('spring/security/roles/Moderation.java'), dir .. '/Moderation.java')
+      idx.update(dir .. '/Moderation.java')
+
+      assert.is_true(vim.list_contains(roles.of(root).roles, 'MODERATOR'))
+      assert.equals(3, reads)
+    end)
+
+    util.file_text = read
+    assert(ok, err)
+  end)
+end)

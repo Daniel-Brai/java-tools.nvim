@@ -28,20 +28,27 @@ local ENABLE_ASYNC = 'org.springframework.scheduling.annotation.EnableAsync'
 ---@param root string
 ---@return { enabled: boolean, app?: { path: string, at: integer, indent: string } }
 local function async_facts(root)
-  return require('java-tools.tools.spring.security.project').fold(root, 'enable-async', function()
-    return { enabled = false }
-  end, function(acc, text, path)
-    if text:find('@EnableAsync', 1, true) then
-      acc.enabled = true
-    end
+  return require('java-tools.tools.spring.security.project').fold(root, 'enable-async', {
+    init = function()
+      return { enabled = false }
+    end,
+    read = function(text, path)
+      local enabled = text:find('@EnableAsync', 1, true) ~= nil
+      local at = text:find('@SpringBootApplication', 1, true)
+      local app
 
-    local at = text:find('@SpringBootApplication', 1, true)
+      if at then
+        local line_start = text:sub(1, at - 1):match('.*\n()') or 1
+        app = { path = path, at = line_start, indent = text:sub(line_start, at - 1):match('^[ \t]*') }
+      end
 
-    if at and not acc.app then
-      local line_start = text:sub(1, at - 1):match('.*\n()') or 1
-      acc.app = { path = path, at = line_start, indent = text:sub(line_start, at - 1):match('^[ \t]*') }
-    end
-  end)
+      return (enabled or app) and { enabled = enabled, app = app } or nil
+    end,
+    merge = function(acc, found)
+      acc.enabled = acc.enabled or found.enabled
+      acc.app = acc.app or found.app
+    end,
+  })
 end
 
 ---The edits that put @EnableAsync on the application class, imports included.
@@ -181,7 +188,7 @@ local function self_invocation(f, out)
       if async_annotation(m) and counts[m.name] == 1 and not m.modifiers.private and not m.modifiers.static then
         local declared = scanner.offset(f.starts, m.row, m.col)
 
-        for i = 1, #f.toks do
+        for _, i in ipairs(f:positions(m.name)) do
           local caller = calls_own(f, i, m.name, declared) and f:method_of(i)
 
           -- A caller that is @Async itself already runs on the executor.

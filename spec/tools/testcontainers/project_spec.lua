@@ -53,8 +53,8 @@ describe('running containers as datasources', function()
 
   before_each(function()
     root = project { ['OrderIT.java'] = PLAIN_TEST }
-    docker.running = function()
-      return {
+    docker.running = function(_, cb)
+      cb {
         {
           name = 'jt-tc-shop-db',
           image = 'postgres:17',
@@ -80,6 +80,22 @@ describe('running containers as datasources', function()
   after_each(function()
     docker.running = original
     sources.providers = {}
+  end)
+
+  it('do not make the caller wait for Docker, and show up in the stamp once Docker answers', function()
+    local answer
+    docker.running = function(_, cb)
+      answer = cb
+    end
+    local fresh = project { ['OrderIT.java'] = PLAIN_TEST }
+    local before = sources.provider_stamp(fresh)
+
+    assert.same({}, source.discover(fresh))
+    assert.same({}, source.discover(fresh))
+
+    answer { { name = 'jt-tc-shop-db', image = 'postgres:17', field = 'db', env = {}, ports = {} } }
+
+    assert.are_not.equal(before, sources.provider_stamp(fresh))
   end)
 
   it('are listed with their mapped port and credentials', function()

@@ -41,8 +41,7 @@ local M = {
 M.bundled = false
 
 local function root()
-  local path = vim.api.nvim_buf_get_name(0)
-  return require('java-tools.core.jdtls').root(path ~= '' and path or vim.fs.joinpath(vim.fn.getcwd(), 'x'))
+  return require('java-tools.core.project').root_of(0)
 end
 
 local function actions()

@@ -145,9 +145,8 @@ M.server = {
   filetypes = { 'java' },
   code_actions = function(ctx, range)
     local builder = require('java-tools.tools.generate.builder')
-    local edits = builder.edits(ctx.text, ctx.lines, range.start.line, { indent = '    ', lombok = false })
 
-    if not edits then
+    if builder.blocked(builder.type_at(ctx.scan, ctx.text, range.start.line, ctx.starts)) then
       return nil
     end
 

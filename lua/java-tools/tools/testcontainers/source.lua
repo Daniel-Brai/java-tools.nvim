@@ -17,6 +17,8 @@ local BACKOFF_MS = 30000
 local REFRESH_MS = 5000
 
 local versions = {} ---@type table<string, integer>
+local listed = {} ---@type table<string, java-tools.tc.Running[]>
+local asking = {} ---@type table<string, boolean>
 local failed_at ---@type number|nil
 
 ---@param root string
@@ -71,7 +73,49 @@ local function source_of(r)
   }
 end
 
----Datasources of the containers running for a project.
+---What a list of containers amounts to for the database tool, so a list that came out the same
+---doesn't make it look again.
+---@param list java-tools.tc.Running[]
+---@return string
+local function signature(list)
+  local parts = {}
+
+  for _, r in ipairs(list) do
+    local ports = {}
+
+    for container, host in pairs(r.ports) do
+      table.insert(ports, container .. '=' .. host)
+    end
+
+    table.sort(ports)
+    table.insert(parts, r.name .. ' ' .. r.image .. ' ' .. table.concat(ports, ','))
+  end
+
+  return table.concat(parts, '\n')
+end
+
+---Asks Docker which containers run, unless it is already being asked.
+---@param root string
+local function ask(root)
+  if asking[root] then
+    return
+  end
+
+  asking[root] = true
+
+  docker.running(root, function(list)
+    asking[root] = nil
+    failed_at = not list and vim.uv.now() or nil
+
+    if signature(list or {}) ~= signature(listed[root] or {}) then
+      listed[root] = list or {}
+      versions[root] = (versions[root] or 0) + 1
+    end
+  end)
+end
+
+---Datasources of the containers running for a project, as Docker last said. The answer to
+---this call starts the next one, and the stamp changes when it differs.
 ---@param root string
 ---@return java-tools.db.Source[]
 function M.discover(root)
@@ -79,13 +123,11 @@ function M.discover(root)
     return {}
   end
 
-  local list = docker.running(root)
-
-  failed_at = not list and vim.uv.now() or nil
+  ask(root)
 
   local out = {}
 
-  for _, r in ipairs(list or {}) do
+  for _, r in ipairs(listed[root] or {}) do
     out[#out + 1] = source_of(r)
   end
 
@@ -104,6 +146,7 @@ end
 function M.refresh(root)
   versions[root] = (versions[root] or 0) + 1
   failed_at = nil
+  ask(root)
 end
 
 ---Lets the database tool list the containers.

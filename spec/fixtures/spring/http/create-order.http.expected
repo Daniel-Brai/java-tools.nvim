@@ -1,0 +1,9 @@
+### OrderController#create
+# @name OrderController_create
+POST {{host}}/orders/{{id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "total": 0
+}

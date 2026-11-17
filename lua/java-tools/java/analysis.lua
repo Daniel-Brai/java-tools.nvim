@@ -21,6 +21,7 @@ local M = {}
 ---@field tokens java-tools.java.Token[]
 ---@field starts integer[] Offset of each line's first byte, 1-based.
 ---@field scan java-tools.java.File
+---@field file? java-tools.concurrency.File Rules' view of the text, set by the first rule set that wants it.
 
 local COMPUTE = {
   tokens = function(a)

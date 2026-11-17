@@ -8,8 +8,41 @@
 
 local lsputil = require('java-tools.java.lsputil')
 local schema_mod = require('java-tools.tools.flyway.schema')
+local watch = require('java-tools.core.watch')
 
 local M = {}
+
+local earlier = {} ---@type table<string, { path: string, schema: java-tools.sql.Schema }>
+
+---The schema the migrations before `path` build. Replaying them is the cost of a request in a late
+---migration, so it is kept until one of them could have changed.
+---@param root string
+---@param files string[] Migrations in the order they run.
+---@param idx integer Position of `path` in them.
+---@param path string
+---@return java-tools.sql.Schema
+local function schema_before(root, files, idx, path)
+  local hit = earlier[root]
+
+  if hit and hit.path == path and watch.valid(root, 'migrations-before') then
+    return hit.schema
+  end
+
+  local s = schema_mod.empty()
+
+  for i = 1, idx - 1 do
+    local text = require('java-tools.core.util').file_text(files[i])
+
+    if text then
+      schema_mod.replay(s, text, files[i])
+    end
+  end
+
+  earlier[root] = { path = path, schema = s }
+  watch.mark(root, 'migrations-before', vim.list_slice(files, 1, idx - 1))
+
+  return s
+end
 
 ---Schema as of the cursor in a migration, or the whole schema elsewhere.
 ---@param ctx java-tools.server.Ctx
@@ -29,15 +62,8 @@ local function schema_for(ctx, upto_cursor)
     return full
   end
 
-  local s = schema_mod.empty()
-
-  for i = 1, idx - 1 do
-    local text = require('java-tools.core.util').file_text(full.files[i])
-
-    if text then
-      schema_mod.replay(s, text, full.files[i])
-    end
-  end
+  -- What the cursor's file adds goes on a copy, so the migrations before it stay as they were.
+  local s = vim.deepcopy(schema_before(ctx.root, full.files, idx, ctx.path))
 
   local text = ctx.text
 

@@ -25,11 +25,7 @@ local M = {}
 M.NAME = base.NAME
 M.client = base.client
 M.execute = base.execute
-M.is_app_props = base.is_app_props
-M.is_app_yml = base.is_app_yml
 M.settings = launch.settings
-M.skip_queries = queries.skip_queries
-M.settle = handlers.settle
 
 local registered = false
 

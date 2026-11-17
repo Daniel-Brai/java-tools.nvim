@@ -51,6 +51,11 @@ local function flag(attrs, name)
   end
 end
 
+---@return java-tools.security.MethodFacts
+local function blank()
+  return { pre_post = false, secured = false, jsr250 = false }
+end
+
 ---Reads what one file turns on into `acc`.
 ---@param acc java-tools.security.MethodFacts
 ---@param text string
@@ -86,9 +91,22 @@ end
 ---@param root string
 ---@return java-tools.security.MethodFacts
 function M.facts(root)
-  return project.fold(root, 'method-security', function()
-    return { pre_post = false, secured = false, jsr250 = false }
-  end, read)
+  return project.fold(root, 'method-security', {
+    init = blank,
+    read = function(text, path)
+      local found = blank()
+      read(found, text, path)
+
+      return (found.pre_post or found.secured or found.jsr250 or found.enable or found.config) and found or nil
+    end,
+    merge = function(acc, found)
+      acc.pre_post = acc.pre_post or found.pre_post
+      acc.secured = acc.secured or found.secured
+      acc.jsr250 = acc.jsr250 or found.jsr250
+      acc.enable = acc.enable or found.enable
+      acc.config = acc.config or found.config
+    end,
+  })
 end
 
 ---Edits that import `class` into a file, as byte offsets like the other security edits.

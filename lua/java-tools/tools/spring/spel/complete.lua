@@ -39,6 +39,31 @@ local COMMON_TYPES = {
   'org.springframework.util.StringUtils',
 }
 
+---The keys set in the project's application*.properties files, kept until one could have changed.
+---@param root string
+---@return string[]
+local function file_keys(root)
+  return require('java-tools.core.watch').memo(root, 'spel.property-keys', function()
+    local keys, files = {}, {}
+
+    for _, dir in ipairs(require('java-tools.core.project').source_dirs(root, 'resources')) do
+      for _, file in ipairs(require('java-tools.core.util').glob(dir, 'application*.properties')) do
+        files[#files + 1] = vim.fs.normalize(file)
+
+        for line in (util.file_text(file) or ''):gmatch('[^\n]+') do
+          local k = line:match('^%s*([%w%.%-_%[%]]+)%s*[=:]')
+
+          if k then
+            keys[#keys + 1] = k
+          end
+        end
+      end
+    end
+
+    return keys, files
+  end)
+end
+
 ---Keys a `${...}` placeholder can name: your @ConfigurationProperties and the keys
 ---set in the project's application*.properties files.
 ---@param root string
@@ -60,16 +85,8 @@ function M.property_keys(root, model)
     end
   end
 
-  for _, dir in ipairs(require('java-tools.core.project').source_dirs(root, 'resources')) do
-    for _, file in ipairs(require('java-tools.core.util').glob(dir, 'application*.properties')) do
-      for line in (util.file_text(file) or ''):gmatch('[^\n]+') do
-        local k = line:match('^%s*([%w%.%-_%[%]]+)%s*[=:]')
-
-        if k then
-          add(k)
-        end
-      end
-    end
+  for _, k in ipairs(file_keys(root)) do
+    add(k)
   end
 
   table.sort(keys)

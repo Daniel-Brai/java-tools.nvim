@@ -6,6 +6,7 @@
 ---@brief ]]
 
 local util = require('java-tools.core.util')
+local watch = require('java-tools.core.watch')
 
 local M = {}
 
@@ -65,60 +66,64 @@ function M.view_of(root, path)
   end
 end
 
----Every template view name.
+---Every template view name. Kept until a file could have changed.
 ---@param root string
 ---@return string[]
 function M.views(root)
-  local out = {}
+  return watch.memo(root, 'thymeleaf.views', function()
+    local out = {}
 
-  for _, d in ipairs(M.template_dirs(root)) do
-    for name, kind in vim.fs.dir(d, { depth = 10 }) do
-      if kind == 'file' and name:match('%.html$') then
-        out[#out + 1] = name:gsub('%.html$', '')
+    for _, d in ipairs(M.template_dirs(root)) do
+      for name, kind in vim.fs.dir(d, { depth = 10 }) do
+        if kind == 'file' and name:match('%.html$') then
+          out[#out + 1] = name:gsub('%.html$', '')
+        end
       end
     end
-  end
 
-  table.sort(out)
+    table.sort(out)
 
-  return out
+    return out, {}
+  end)
 end
 
----Message keys from messages*.properties.
+---Message keys from messages*.properties. Kept until a file could have changed.
 ---@param root string
 ---@return { key: string, value: string, path: string, row: integer }[]
 function M.messages(root)
-  local base = require('java-tools.tools.flyway.schema').app_property(root, 'spring.messages.basename') or 'messages'
-  local out = {}
-  local seen = {}
+  return watch.memo(root, 'thymeleaf.messages', function()
+    local base = require('java-tools.tools.flyway.schema').app_property(root, 'spring.messages.basename') or 'messages'
+    local out, seen, files = {}, {}, {}
 
-  for b in base:gmatch('[^,]+') do
-    b = vim.trim(b):gsub('^classpath:', '')
+    for b in base:gmatch('[^,]+') do
+      b = vim.trim(b):gsub('^classpath:', '')
 
-    for _, r in ipairs(require('java-tools.core.project').source_dirs(root, 'resources')) do
-      local dir = vim.fs.joinpath(r, vim.fs.dirname(b) ~= '.' and vim.fs.dirname(b) or '')
-      local stem = vim.fs.basename(b)
+      for _, r in ipairs(require('java-tools.core.project').source_dirs(root, 'resources')) do
+        local dir = vim.fs.joinpath(r, vim.fs.dirname(b) ~= '.' and vim.fs.dirname(b) or '')
+        local stem = vim.fs.basename(b)
 
-      if util.is_dir(dir) then
-        for name in vim.fs.dir(dir) do
-          if name:match('^' .. util.pesc(stem) .. '[_%w]*%.properties$') then
-            local path = vim.fs.joinpath(dir, name)
+        if util.is_dir(dir) then
+          for name in vim.fs.dir(dir) do
+            if name:match('^' .. util.pesc(stem) .. '[_%w]*%.properties$') then
+              local path = vim.fs.joinpath(dir, name)
+              files[#files + 1] = vim.fs.normalize(path)
 
-            for row, line in ipairs(util.lines(util.read_file(path) or '')) do
-              local k, v = line:match('^%s*([^#!=:%s][^=:]-)%s*[=:]%s*(.*)$')
+              for row, line in ipairs(util.lines(util.read_file(path) or '')) do
+                local k, v = line:match('^%s*([^#!=:%s][^=:]-)%s*[=:]%s*(.*)$')
 
-              if k and not seen[k] then
-                seen[k] = true
-                out[#out + 1] = { key = vim.trim(k), value = v, path = path, row = row - 1 }
+                if k and not seen[k] then
+                  seen[k] = true
+                  out[#out + 1] = { key = vim.trim(k), value = v, path = path, row = row - 1 }
+                end
               end
             end
           end
         end
       end
     end
-  end
 
-  return out
+    return out, files
+  end)
 end
 
 ---Fragments a template declares.

@@ -87,6 +87,23 @@ describe('docker run for a container', function()
     assert.equal('apache/kafka:3.8.0', argv[#argv])
   end)
 
+  it('refuses an image that docker would read as an option or as two arguments', function()
+    for _, image in ipairs { '--privileged', '-v/:/host', 'postgres:17 --privileged', 'postgres;id' } do
+      local argv, why = docker.run_argv(root, container(swap(PLAIN_TEST, 'postgres:17', image)))
+
+      assert.is_nil(argv, image)
+      assert.truthy(why:find('image', 1, true))
+    end
+  end)
+
+  it('keeps registry, tag and digest images', function()
+    for _, image in ipairs { 'localhost:5000/team/postgres:17-alpine', 'postgres@sha256:0123abcd' } do
+      local argv = docker.run_argv(root, container(swap(PLAIN_TEST, 'postgres:17', image)))
+
+      assert.equal(image, argv[#argv])
+    end
+  end)
+
   it('refuses a container whose image is a constant', function()
     local text = fixture.text('testcontainers/docker/ImageConstant.java')
     local argv, why = docker.run_argv(root, container(text))

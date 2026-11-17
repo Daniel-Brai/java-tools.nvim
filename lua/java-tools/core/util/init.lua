@@ -59,26 +59,6 @@ function M.debounce(ms, fn)
   end
 end
 
----Runs `cmd` and returns its output lines, or nil and the error.
----@param cmd string[]
----@param opts? vim.SystemOpts
----@return string|nil stdout, string|nil err
-function M.system(cmd, opts)
-  local ok, res = pcall(function()
-    return vim.system(cmd, vim.tbl_extend('force', { text = true }, opts or {})):wait()
-  end)
-
-  if not ok then
-    return nil, tostring(res)
-  end
-
-  if res.code ~= 0 then
-    return nil, (res.stderr ~= '' and res.stderr or res.stdout or ''):sub(1, 2000)
-  end
-
-  return res.stdout
-end
-
 ---Fetches a URL with curl, https only. Calls back on the main loop with the body or an error.
 ---See |java-tools.http|.
 ---@param url string

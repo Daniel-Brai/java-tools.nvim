@@ -21,7 +21,7 @@ local M = {
 }
 
 local function root()
-  return require('java-tools.core.jdtls').root(vim.api.nvim_buf_get_name(0))
+  return require('java-tools.core.project').root_of(0)
 end
 
 local function provider()

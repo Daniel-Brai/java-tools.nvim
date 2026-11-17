@@ -33,7 +33,7 @@ local M = {}
 ---Runs `fetch` for the latest query only: a slower answer to an older query is dropped.
 ---@param opts java-tools.picker.Opts
 ---@param show fun(items: any[], status: string)
----@return fun(query: string)
+---@return fun(query: string) search, fun() stop Stops the timer for good when the picker closes.
 local function searcher(opts, show)
   local generation = 0
   local timer = vim.uv.new_timer()
@@ -65,6 +65,13 @@ local function searcher(opts, show)
         end)
       end)
     end)
+  end, function()
+    generation = generation + 1
+
+    if not timer:is_closing() then
+      timer:stop()
+      timer:close()
+    end
   end
 end
 
@@ -92,7 +99,7 @@ local function telescope(opts)
   end
 
   local picker
-  local search = searcher(opts, function(items, status)
+  local search, stop = searcher(opts, function(items, status)
     if not picker or not picker.prompt_bufnr or not vim.api.nvim_buf_is_valid(picker.prompt_bufnr) then
       return
     end
@@ -128,6 +135,8 @@ local function telescope(opts)
         buffer = bufnr,
         once = true,
         callback = function()
+          stop()
+
           if not chosen and opts.on_cancel then
             vim.schedule(opts.on_cancel)
           end
@@ -203,6 +212,7 @@ local function floating(opts)
   local closed = false
 
   local chosen = false
+  local stop_search
 
   local function close()
     if closed then
@@ -210,6 +220,7 @@ local function floating(opts)
     end
 
     closed = true
+    stop_search()
     vim.cmd.stopinsert()
     pcall(vim.api.nvim_win_close, prompt_win, true)
     pcall(vim.api.nvim_win_close, list_win, true)
@@ -234,7 +245,8 @@ local function floating(opts)
     end
   end
 
-  local search = searcher(opts, function(found, status)
+  local search
+  search, stop_search = searcher(opts, function(found, status)
     if found then
       items = found
       selected = 1

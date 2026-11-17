@@ -44,6 +44,28 @@ function M.mark(root, key, files)
   end
 end
 
+local kept = {} ---@type table<string, { value: any }>
+
+---Keeps what `build` makes until something could have changed the files it read.
+---@generic T
+---@param root string
+---@param key string Names the answer, so one project can hold several.
+---@param build fun(): T, string[] The answer, and the files it was built from.
+---@return T
+function M.memo(root, key, build)
+  local hit = kept[id(root, key)]
+
+  if hit and M.valid(root, key) then
+    return hit.value
+  end
+
+  local value, files = build()
+  kept[id(root, key)] = { value = value }
+  M.mark(root, key, files)
+
+  return value
+end
+
 ---Makes every answer check the file system again on its next use.
 function M.invalidate()
   valid = {}
@@ -53,7 +75,7 @@ local group = vim.api.nvim_create_augroup('java-tools.watch', { clear = true })
 
 vim.api.nvim_create_autocmd({ 'FocusGained', 'ShellCmdPost' }, { group = group, callback = M.invalidate })
 
-local PATTERNS = { '*.sql', '*.xml', '*.yaml', '*.yml', '*.json' }
+local PATTERNS = { '*.sql', '*.xml', '*.yaml', '*.yml', '*.json', '*.properties', '*.html' }
 
 -- A file that was saved, deleted or opened may be a new one, so these always count.
 vim.api.nvim_create_autocmd({ 'BufWritePost', 'BufDelete', 'BufReadPost', 'BufNewFile' }, {

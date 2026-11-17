@@ -163,6 +163,15 @@ describe('generate: builder', function()
     assert.equal('Order already has a Builder', reason)
   end)
 
+  it('says from a scan alone whether a builder fits', function()
+    local scanner = require('java-tools.java.scanner')
+    local existing = fixture.text('generate/builder/ExistingBuilder.java')
+    local person = fixture.text('generate/builder/Person.java')
+
+    assert.equal('Order already has a Builder', builder.blocked(builder.type_at(scanner.scan(existing), existing, 1)))
+    assert.is_nil(builder.blocked(builder.type_at(scanner.scan(person), person, 5)))
+  end)
+
   it('works with the cursor on the class line, modifiers and all', function()
     local out = generate(fixture.text('generate/builder/FinalClass.java'), 2)
     assert.truthy(out and out:find('public static final class Builder', 1, true))

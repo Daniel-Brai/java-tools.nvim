@@ -166,8 +166,6 @@ scalar = function(s)
   return s
 end
 
-M.scalar = scalar
-
 ---Parses YAML text. Returns the first document, and the rows of its nodes. A document
 ---nested too deeply is not read, and the third result says so.
 ---@param text string

@@ -91,8 +91,8 @@ function M.create(kind, name)
 
     local pkg, src_root = current(buf)
     local path = vim.api.nvim_buf_get_name(buf)
-    local root = require('java-tools.core.jdtls').root(path ~= '' and path or (vim.fn.getcwd() .. '/x'))
-    local facts = project.get(root)
+    local facts = project.of(buf)
+    local root = facts.root
     local test = kind == 'test'
     local subject, subject_kind
 

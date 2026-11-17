@@ -139,21 +139,7 @@ describe('java.imports header', function()
       'com.acme.Money',
     })
 
-    assert.same({
-      'package a.b;',
-      '',
-      'import static org.junit.Assert.fail;',
-      '',
-      'import java.util.List;',
-      'import java.util.Map;',
-      '',
-      'import org.springframework.stereotype.Service;',
-      '',
-      'import com.acme.Money;',
-      '',
-      'import lombok.Data;',
-      '',
-    }, lines)
+    assert.same(fixture.lines('java/imports/header.expected'), lines)
   end)
 end)
 

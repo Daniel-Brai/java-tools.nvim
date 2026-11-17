@@ -132,3 +132,40 @@ describe('generated migrations', function()
     assert.truthy(sql:find('PRIMARY KEY (id)', 1, true))
   end)
 end)
+
+describe('application properties', function()
+  local watch = require('java-tools.core.watch')
+
+  local function project(properties)
+    local root = vim.fn.tempname()
+
+    vim.fn.mkdir(root .. '/src/main/resources', 'p')
+    vim.fn.writefile({ '<project/>' }, root .. '/pom.xml')
+    vim.fn.writefile(properties, root .. '/src/main/resources/application.properties')
+
+    return root
+  end
+
+  it('are nil for a key nobody set', function()
+    assert.is_nil(schema.app_property(project { 'server.port=8080' }, 'spring.messages.basename'))
+  end)
+
+  it('are read from the file, and again after the file may have changed', function()
+    local root = project { 'server.port=8080' }
+
+    assert.equal('8080', schema.app_property(root, 'server.port'))
+
+    vim.fn.writefile({ 'server.port=9090' }, root .. '/src/main/resources/application.properties')
+    assert.equal('8080', schema.app_property(root, 'server.port'))
+
+    watch.invalidate()
+    assert.equal('9090', schema.app_property(root, 'server.port'))
+  end)
+
+  it('come from application.yml when the properties file does not set them', function()
+    local root = project { 'server.port=8080' }
+    vim.fn.writefile(fixture.lines('flyway/application-messages.yml'), root .. '/src/main/resources/application.yml')
+
+    assert.equal('labels', schema.app_property(root, 'spring.messages.basename'))
+  end)
+end)

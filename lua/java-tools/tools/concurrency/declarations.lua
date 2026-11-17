@@ -8,6 +8,8 @@
 
 local scanner = require('java-tools.java.scanner')
 
+local NONE = {}
+
 ---@param File table the file class to add the methods to
 return function(File)
   ---Names declared with a type, like `executor -> ExecutorService`, from fields, locals
@@ -98,20 +100,40 @@ return function(File)
     end
   end
 
-  ---Every identifier of the file, as a set.
-  ---@return table<string, boolean>
-  function File:names()
+  ---Token indexes of every identifier, by name, in file order.
+  ---@return table<string, integer[]>
+  function File:idents_index()
     if not self.idents then
       self.idents = {}
 
-      for _, t in ipairs(self.toks) do
+      for i, t in ipairs(self.toks) do
         if t.t == 'ident' then
-          self.idents[t.v] = true
+          local list = self.idents[t.v]
+
+          if list then
+            list[#list + 1] = i
+          else
+            self.idents[t.v] = { i }
+          end
         end
       end
     end
 
     return self.idents
+  end
+
+  ---Every identifier of the file, as a set.
+  ---@return table<string, integer[]>
+  function File:names()
+    return self:idents_index()
+  end
+
+  ---Token indexes where the identifier `name` appears, so a rule looks at those and
+  ---not at every token of the file.
+  ---@param name string
+  ---@return integer[]
+  function File:positions(name)
+    return self:idents_index()[name] or NONE
   end
 
   ---The parsed declarations of the file.

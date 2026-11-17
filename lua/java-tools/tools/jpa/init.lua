@@ -32,7 +32,7 @@ local function provider()
 end
 
 local function root()
-  return require('java-tools.core.jdtls').root(vim.api.nvim_buf_get_name(0))
+  return require('java-tools.core.project').root_of(0)
 end
 
 ---Entity class in the current buffer, if any.

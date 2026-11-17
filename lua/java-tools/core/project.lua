@@ -190,6 +190,8 @@ local function resolve(text, v)
   return v and not v:find('${', 1, true) and v or nil
 end
 
+M.resolve = resolve
+
 ---@param text string
 ---@return string|nil
 local function boot_version(text)
@@ -287,17 +289,32 @@ function M.get(root)
   return project
 end
 
----Facts about the project of a buffer or path.
+---The project root of a file, like `jdtls.root` finds it.
+---@param path string
+---@return string
+function M.root(path)
+  return require('java-tools.core.jdtls').root(path)
+end
+
+---The project root of a buffer or path. An unnamed buffer belongs to the project of the
+---working directory.
 ---@param buf_or_path? integer|string
----@return java-tools.Project
-function M.of(buf_or_path)
+---@return string
+function M.root_of(buf_or_path)
   local path = type(buf_or_path) == 'string' and buf_or_path or vim.api.nvim_buf_get_name(buf_or_path or 0)
 
   if path == '' then
     path = vim.fs.joinpath(vim.fn.getcwd(), 'x')
   end
 
-  return M.get(require('java-tools.core.jdtls').root(path))
+  return M.root(path)
+end
+
+---Facts about the project of a buffer or path.
+---@param buf_or_path? integer|string
+---@return java-tools.Project
+function M.of(buf_or_path)
+  return M.get(M.root_of(buf_or_path))
 end
 
 ---Whether the project of `buf` uses a feature.
@@ -357,6 +374,7 @@ end
 
 function M.clear()
   cache = {}
+  require('java-tools.core.jdtls.root').forget()
 end
 
 return M

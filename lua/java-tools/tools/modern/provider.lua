@@ -13,6 +13,7 @@
 ---@brief ]]
 
 local analysis = require('java-tools.tools.concurrency.analysis')
+local fixes = require('java-tools.java.fixes')
 local lsputil = require('java-tools.java.lsputil')
 
 local M = {}
@@ -37,24 +38,6 @@ local function cache_key(ctx)
   local stamp = require('java-tools.core.project').get(ctx.root).stamp
 
   return ('%d:%s:%d:%s'):format(ctx.tick, stamp, generation, tostring(var_enabled()))
-end
-
----Edits of a fix as LSP text edits.
----@param ctx java-tools.server.Ctx
----@param edits table[]
----@return lsp.TextEdit[]
-local function text_edits(ctx, edits)
-  local out = {}
-
-  for _, edit in ipairs(edits) do
-    out[#out + 1] = edit.raw
-      or {
-        range = lsputil.range(ctx.starts, ctx.lines, edit.s, edit.e),
-        newText = edit.text,
-      }
-  end
-
-  return out
 end
 
 ---Problems of the buffer with LSP ranges, and their fixes with the edits both ways.
@@ -82,7 +65,7 @@ local function problems(ctx)
           title = p.fix.title,
           bulk = p.fix.bulk ~= false,
           edits = p.fix.edits,
-          edit = { changes = { [uri] = text_edits(ctx, p.fix.edits) } },
+          edit = { changes = { [uri] = fixes.text_edits(ctx, p.fix.edits) } },
         }
 
       out[#out + 1] = {
@@ -116,86 +99,11 @@ function M.diagnostics(ctx)
   return out
 end
 
----Whether two offset edits touch the same text. Inserting at an edge is no conflict.
----@param a table
----@param b table
----@return boolean
-local function conflict(a, b)
-  if a.s == a.e or b.s == b.e then
-    local point, other = a, b
-
-    if b.s == b.e then
-      point, other = b, a
-    end
-
-    return other.s < point.s and point.s < other.e
-  end
-
-  return a.s < b.e and b.s < a.e
-end
-
----Key of an edit, to take the same edit of two fixes once.
----@param edit table
----@return string
-local function edit_key(edit)
-  return edit.raw and vim.inspect(edit.raw) or ('%d:%d:%s'):format(edit.s, edit.e, edit.text)
-end
-
----First offset of a fix.
----@param p table
----@return integer
-local function first_offset(p)
-  local first = math.huge
-
-  for _, edit in ipairs(p.fix.edits) do
-    first = math.min(first, edit.s or math.huge)
-  end
-
-  return first
-end
-
----Whether a fix can be taken beside the edits already taken.
----@param fix table
----@param taken table[]
----@return boolean
-local function fits(fix, taken)
-  for _, edit in ipairs(fix.edits) do
-    for _, other in ipairs(taken) do
-      if edit.s and other.s and conflict(edit, other) and edit_key(edit) ~= edit_key(other) then
-        return false
-      end
-    end
-  end
-
-  return true
-end
-
 ---One code action that applies every fix that is safe in the whole file.
 ---@param ctx java-tools.server.Ctx
 ---@return { title: string, kind: string, edit: table, count: integer }|nil
 function M.fix_all(ctx)
-  local list = vim.tbl_filter(function(p)
-    return p.fix and p.fix.bulk
-  end, problems(ctx))
-
-  table.sort(list, function(a, b)
-    return first_offset(a) < first_offset(b)
-  end)
-
-  local taken, seen, count = {}, {}, 0
-
-  for _, p in ipairs(list) do
-    if fits(p.fix, taken) then
-      count = count + 1
-
-      for _, edit in ipairs(p.fix.edits) do
-        if not seen[edit_key(edit)] then
-          seen[edit_key(edit)] = true
-          taken[#taken + 1] = edit
-        end
-      end
-    end
-  end
+  local taken, count = fixes.merge(problems(ctx))
 
   if count == 0 then
     return nil
@@ -204,7 +112,7 @@ function M.fix_all(ctx)
   local uri = vim.uri_from_bufnr(ctx.buf)
   local title = count == 1 and 'Modernize this file (1 change)' or ('Modernize this file (%d changes)'):format(count)
 
-  local edit = { changes = { [uri] = text_edits(ctx, taken) } }
+  local edit = { changes = { [uri] = fixes.text_edits(ctx, taken) } }
 
   return { title = title, kind = 'source.fixAll', edit = edit, count = count }
 end

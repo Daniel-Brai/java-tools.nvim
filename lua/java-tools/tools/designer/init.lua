@@ -44,7 +44,7 @@ M.actions = {
     desc = 'Entity designer for the entity under the cursor, or a picked one',
     impl = function(args)
       local index = require('java-tools.java.index')
-      local root = require('java-tools.core.jdtls').root(vim.api.nvim_buf_get_name(0))
+      local root = require('java-tools.core.project').root_of(0)
 
       if not require('java-tools.core.project').get(root).uses.jpa then
         require('java-tools.core.util').warn('This project does not use JPA')

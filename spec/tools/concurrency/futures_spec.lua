@@ -95,6 +95,7 @@ describe('Spring @Async', function()
     assert.equal('spring.threads.virtual.enabled=true\n', p.fix.edits[1].text)
 
     vim.fn.writefile({ 'spring.threads.virtual.enabled=true' }, root .. '/src/main/resources/application.properties')
+    require('java-tools.core.watch').invalidate()
     assert.is_nil(by_code(check(app, root, { 'spring' }), 'spring-virtual-threads'))
   end)
 end)

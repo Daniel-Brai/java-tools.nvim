@@ -22,6 +22,7 @@ local M = {}
 ---@field starts integer[]
 ---@field major integer|nil Java major of the project.
 ---@field project java-tools.Project
+---@field stamp string Stamp of the project when the file was made.
 ---@field shared table The server context, which carries the scan other providers share.
 local File = {}
 File.__index = File
@@ -41,6 +42,15 @@ local CLOSERS = { [')'] = '(', ['}'] = '{', [']'] = '[' }
 ---@return java-tools.concurrency.File
 function M.new(ctx)
   local project = require('java-tools.core.project').get(ctx.root)
+  local record = ctx.buf and ctx.tick and require('java-tools.java.analysis').of(ctx.buf, ctx.text, ctx.tick)
+  local shared = record and record.file
+
+  -- Concurrency and modern Java read the same text. What one finds out about it, the
+  -- pairs of brackets and the identifiers, the other reuses.
+  if shared and shared.stamp == project.stamp then
+    return shared
+  end
+
   local self = setmetatable({
     text = ctx.text,
     lines = ctx.lines,
@@ -51,7 +61,12 @@ function M.new(ctx)
     shared = ctx,
     major = require('java-tools.core.version').java(project.java_version),
     project = project,
+    stamp = project.stamp,
   }, File)
+
+  if record then
+    record.file = self
+  end
 
   return self
 end

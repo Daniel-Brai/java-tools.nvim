@@ -13,24 +13,16 @@
 ---  - ~{...}, th:replace and th:insert: templates and their th:fragment names
 ---@brief ]]
 
-local types = require('java-tools.tools.spring.thymeleaf.types')
 local context = require('java-tools.tools.spring.thymeleaf.provider.context')
-local data = require('java-tools.tools.spring.thymeleaf.provider.data')
 local templates = require('java-tools.tools.spring.thymeleaf.provider.templates')
 
 local M = {}
 
-M.ATTRIBUTES = data.ATTRIBUTES
-M.UTILITIES = data.UTILITIES
-M.template_dirs = templates.template_dirs
 M.template = templates.template
 M.view_of = templates.view_of
 M.views = templates.views
-M.messages = templates.messages
-M.fragments = templates.fragments
 M.controllers_for = context.controllers_for
 M.model_attributes = context.model_attributes
-M.properties = types.properties
 M.completion = require('java-tools.tools.spring.thymeleaf.provider.completion').completion
 M.definition = require('java-tools.tools.spring.thymeleaf.provider.definition').definition
 M.hover = require('java-tools.tools.spring.thymeleaf.provider.hover').hover

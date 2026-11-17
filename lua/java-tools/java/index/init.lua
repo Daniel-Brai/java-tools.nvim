@@ -160,8 +160,8 @@ end
 ---@param buf? integer
 ---@return java-tools.index.Model, string root
 function M.model_of(buf)
-  local path = vim.api.nvim_buf_get_name(buf or 0)
-  local root = require('java-tools.core.jdtls').root(path ~= '' and path or vim.fs.joinpath(vim.fn.getcwd(), 'x'))
+  local root = require('java-tools.core.project').root_of(buf or 0)
+
   return M.model(root), root
 end
 

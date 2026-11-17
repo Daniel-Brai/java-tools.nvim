@@ -96,11 +96,11 @@ local function pinning(f, out)
     return
   end
 
-  for i = 1, #f.toks do
-    if f:is(i, 'synchronized') and f:is(i + 1, '(') and f:pair(i + 1) and f:is(f:pair(i + 1) + 1, '{') then
+  for _, i in ipairs(f:positions('synchronized')) do
+    if f:is(i + 1, '(') and f:pair(i + 1) and f:is(f:pair(i + 1) + 1, '{') then
       local open = f:pair(i + 1) + 1
       report_pinning(f, i, open, f:pair(open), out)
-    elseif f:is(i, 'synchronized') and not f:is(i + 1, '(') then
+    elseif not f:is(i + 1, '(') then
       local open
       for k = i + 1, math.min(i + 40, #f.toks) do
         if f:is(k, '{') then
@@ -127,7 +127,7 @@ local function initializer_pinning(f, out)
     return
   end
 
-  for i = 1, #f.toks do
+  for _, i in ipairs(f:positions('static')) do
     if f:seq(i, 'static', '{') and f:pair(i + 1) then
       local call = blocking_call(f, i + 1, f:pair(i + 1))
 
@@ -155,7 +155,9 @@ local function threadlocal_cache(f, out)
     return
   end
 
-  for i = 1, #f.toks do
+  for _, with in ipairs(f:positions('withInitial')) do
+    local i = with - 2
+
     if f:seq(i, 'ThreadLocal', '.', 'withInitial', '(') then
       out[#out + 1] = f:problem(
         i,
@@ -182,8 +184,8 @@ local function semaphore_release(f, out)
     if ty == 'Semaphore' then
       local acquire, released
 
-      for k = 1, #f.toks do
-        if f:name(k) == name and f:is(k + 1, '.') and not f:is(k - 1, '.') then
+      for _, k in ipairs(f:positions(name)) do
+        if f:is(k + 1, '.') and not f:is(k - 1, '.') then
           local method = f:name(k + 2) or ''
           acquire = acquire or (method:match('^acquire') or method:match('^tryAcquire')) and k
           released = released or method == 'release'
@@ -216,7 +218,7 @@ local function thread_local(f, out)
     return
   end
 
-  for i = 1, #f.toks do
+  for _, i in ipairs(f:positions('static')) do
     if f:seq(i, 'static', 'final', 'ThreadLocal', '<') then
       local close = f:generic_end(i + 3)
       local name = close and f:name(close + 1)
@@ -224,8 +226,8 @@ local function thread_local(f, out)
       if name and f:is(close + 2, '=') and f:seq(close + 3, 'new', 'ThreadLocal') then
         local sets, removes = false, false
 
-        for k = 1, #f.toks do
-          if f:name(k) == name and f:is(k + 1, '.') then
+        for _, k in ipairs(f:positions(name)) do
+          if f:is(k + 1, '.') then
             sets = sets or f:is(k + 2, 'set')
             removes = removes or f:is(k + 2, 'remove')
           end

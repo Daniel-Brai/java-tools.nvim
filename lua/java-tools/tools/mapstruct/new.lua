@@ -213,8 +213,8 @@ end
 function M.run(at)
   local buf = at and at.buf or vim.api.nvim_get_current_buf()
   local row = at and at.row or vim.api.nvim_win_get_cursor(0)[1] - 1
-  local root = require('java-tools.core.jdtls').root(vim.api.nvim_buf_get_name(buf))
-  local project = require('java-tools.core.project').get(root)
+  local project = require('java-tools.core.project').of(buf)
+  local root = project.root
 
   require('java-tools.core.async').run(function()
     local model = require('java-tools.java.index').model(root)

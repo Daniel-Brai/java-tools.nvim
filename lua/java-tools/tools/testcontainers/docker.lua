@@ -79,8 +79,13 @@ end
 ---@param c java-tools.tc.Container
 ---@return string|nil
 function M.image(c)
-  if c.image and not c.image:find('${', 1, true) then
+  -- The name sits after the options of `docker run`, so one that starts with a dash would be an option.
+  if c.image and c.image:match('^[%w][%w._/:@+-]*$') then
     return c.image
+  end
+
+  if c.image and not c.image:find('${', 1, true) then
+    return nil
   end
 
   return c.kind and (c.kind.images[1] .. ':' .. c.kind.tag) or nil
@@ -175,19 +180,9 @@ end
 ---@param argv string[]
 ---@param cb fun(out: string|nil, err: string|nil, stderr: string|nil) A command that worked may still write to stderr.
 function M.run(argv, cb)
-  local ok, err = pcall(vim.system, argv, { text = true, timeout = 600000 }, function(res)
-    vim.schedule(function()
-      if res.code == 0 then
-        cb(res.stdout, nil, res.stderr)
-      else
-        cb(nil, vim.trim(res.stderr ~= '' and res.stderr or res.stdout or ''))
-      end
-    end)
+  require('java-tools.core.exec').run(argv, { timeout = 600000 }, function(out, err, stderr)
+    cb(out, err and vim.trim(err), stderr)
   end)
-
-  if not ok then
-    cb(nil, tostring(err))
-  end
 end
 
 -- How long a container may take to say it is ready, and how often its log is read.
@@ -235,34 +230,10 @@ end
 ---@field env table<string, string>
 ---@field ports table<integer, integer> Container port to host port.
 
----Containers of a project that this tool started and that are running.
----@param root string
----@return java-tools.tc.Running[]|nil list, string|nil err
-function M.running(root)
-  local filter = 'label=' .. M.LABEL .. '=' .. root
-  local names, err = util.system { M.cmd(), 'ps', '--filter', filter, '--format', '{{.Names}}' }
-
-  if not names then
-    return nil, err
-  end
-
-  local argv = { M.cmd(), 'inspect' }
-
-  for name in names:gmatch('%S+') do
-    table.insert(argv, name)
-  end
-
-  if #argv == 2 then
-    return {}
-  end
-
-  local json, ierr = util.system(argv)
-  local data = json and util.json(json)
-
-  if not data then
-    return nil, ierr
-  end
-
+---The running containers `docker inspect` described.
+---@param data table[]
+---@return java-tools.tc.Running[]
+local function from_inspect(data)
   local list = {}
 
   for _, info in ipairs(data) do
@@ -297,6 +268,40 @@ function M.running(root)
   end)
 
   return list
+end
+
+---Containers of a project that this tool started and that are running. Docker answers on
+---its own time, so the editor doesn't wait for it.
+---@param root string
+---@param cb fun(list: java-tools.tc.Running[]|nil, err: string|nil)
+function M.running(root, cb)
+  local filter = 'label=' .. M.LABEL .. '=' .. root
+
+  M.run({ M.cmd(), 'ps', '--filter', filter, '--format', '{{.Names}}' }, function(names, err)
+    if not names then
+      return cb(nil, err)
+    end
+
+    local argv = { M.cmd(), 'inspect' }
+
+    for name in names:gmatch('%S+') do
+      table.insert(argv, name)
+    end
+
+    if #argv == 2 then
+      return cb {}
+    end
+
+    M.run(argv, function(json, ierr)
+      local data = json and util.json(json)
+
+      if not data then
+        return cb(nil, ierr)
+      end
+
+      cb(from_inspect(data))
+    end)
+  end)
 end
 
 ---Removes the containers this tool started for a project, running or not.

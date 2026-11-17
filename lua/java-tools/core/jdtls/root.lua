@@ -17,7 +17,7 @@ local BUILD_FILES = { 'pom.xml', 'build.gradle', 'build.gradle.kts' }
 ---The project root for a file: the top of its build, so modules share one server.
 ---@param path string
 ---@return string
-function M.root(path)
+local function find(path)
   local dir = vim.fs.dirname(path)
 
   -- A wrapper or settings file marks the top of a build.
@@ -66,6 +66,46 @@ function M.root(path)
   end
 
   return vim.fs.root(dir, config.jdtls.root_markers) or dir
+end
+
+-- Finding a root walks up the folders and stats the markers of each, which is too much for a
+-- status line redraw or a keystroke. A root found a moment ago is trusted, per folder.
+local TTL_MS = 5000
+local LIMIT = 256
+
+local roots = {} ---@type table<string, { root: string, at: number }>
+local count = 0
+
+---The project root for a file: the top of its build, so modules share one server. Remembered
+---per folder for a few seconds.
+---@param path string
+---@return string
+function M.root(path)
+  local dir = vim.fs.dirname(path)
+  local now = vim.uv.hrtime() / 1e6
+  local hit = roots[dir]
+
+  if hit and now - hit.at < TTL_MS then
+    return hit.root
+  end
+
+  if not hit then
+    if count >= LIMIT then
+      roots, count = {}, 0
+    end
+
+    count = count + 1
+  end
+
+  local root = find(path)
+  roots[dir] = { root = root, at = now }
+
+  return root
+end
+
+---Forgets the roots found so far, as when a build file appears.
+function M.forget()
+  roots, count = {}, 0
 end
 
 ---Where jdtls keeps the data of a project.

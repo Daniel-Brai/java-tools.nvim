@@ -108,7 +108,7 @@ end
 ---@param buf? integer
 function M.run(buf)
   buf = buf or vim.api.nvim_get_current_buf()
-  local root = require('java-tools.core.jdtls').root(vim.api.nvim_buf_get_name(buf))
+  local root = require('java-tools.core.project').root_of(buf)
 
   if not require('java-tools.core.trust').trusted(root) then
     return util.error('This project is not trusted, so nothing runs. Trust it with :Java trust')

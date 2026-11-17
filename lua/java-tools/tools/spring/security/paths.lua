@@ -15,13 +15,23 @@ local M = {}
 ---@param root string
 ---@return string[]
 function M.prefixes(root)
-  return require('java-tools.tools.spring.security.project').fold(root, 'path-prefixes', function()
-    return {}
-  end, function(acc, text)
-    for prefix in text:gmatch('addPathPrefix%s*%(%s*"([^"]*)"') do
-      acc[#acc + 1] = '/' .. prefix:gsub('^/+', ''):gsub('/+$', '')
-    end
-  end)
+  return require('java-tools.tools.spring.security.project').fold(root, 'path-prefixes', {
+    init = function()
+      return {}
+    end,
+    read = function(text)
+      local found = {}
+
+      for prefix in text:gmatch('addPathPrefix%s*%(%s*"([^"]*)"') do
+        found[#found + 1] = '/' .. prefix:gsub('^/+', ''):gsub('/+$', '')
+      end
+
+      return #found > 0 and found or nil
+    end,
+    merge = function(acc, found)
+      vim.list_extend(acc, found)
+    end,
+  })
 end
 
 ---The paths requests reach the project's mappings on: each mapping's path, and the

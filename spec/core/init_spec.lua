@@ -126,6 +126,31 @@ describe('jdtls root', function()
   end)
 end)
 
+describe('the project root asked for again and again', function()
+  local project = require('java-tools.core.project')
+
+  it('is remembered for the folder, until the facts are cleared', function()
+    local dir = vim.fn.tempname()
+    vim.fn.mkdir(dir .. '/api/src/main/java/a', 'p')
+    vim.fn.writefile({ '<project/>' }, dir .. '/api/pom.xml')
+    local file = dir .. '/api/src/main/java/a/A.java'
+
+    assert.equal(dir .. '/api', project.root(file))
+
+    vim.fn.writefile({ '<project/>' }, dir .. '/pom.xml')
+    assert.equal(dir .. '/api', project.root(file))
+
+    project.clear()
+    assert.equal(dir, project.root(file))
+  end)
+
+  it('belongs to the working directory for a buffer without a file', function()
+    local buf = vim.api.nvim_create_buf(false, true)
+
+    assert.equal(project.root(vim.fs.joinpath(vim.fn.getcwd(), 'x')), project.root_of(buf))
+  end)
+end)
+
 describe('util.plural', function()
   it('handles the words a plain s gets wrong', function()
     assert.equal('categories', util.plural('category'))

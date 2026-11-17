@@ -56,7 +56,7 @@ M.actions = {
   roles = {
     desc = 'Roles and authorities the project uses',
     impl = function()
-      local root = require('java-tools.core.jdtls').root(vim.api.nvim_buf_get_name(0))
+      local root = require('java-tools.core.project').root_of(0)
       local found = require('java-tools.tools.spring.security.roles').of(root)
       local lines = { '# Roles', '' }
 

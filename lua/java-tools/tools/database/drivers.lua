@@ -217,6 +217,4 @@ function M.download(driver, cb)
   end)
 end
 
-M.is_driver_jar = is_driver_jar
-
 return M

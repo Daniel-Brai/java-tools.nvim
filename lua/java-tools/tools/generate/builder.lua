@@ -29,9 +29,10 @@ local M = {}
 ---@param file java-tools.java.File
 ---@param text string
 ---@param row integer 0-based
+---@param starts? integer[] Line starts of `text`, when the caller has them.
 ---@return java-tools.java.Type|nil
-function M.type_at(file, text, row)
-  local starts = scanner.line_starts(text)
+function M.type_at(file, text, row, starts)
+  starts = starts or scanner.line_starts(text)
   local first = starts[row + 1] or (#text + 1)
   local last = (starts[row + 2] or (#text + 2)) - 1
   local best
@@ -216,6 +217,25 @@ local function builder_code(t, fields, text, base, unit)
   return table.concat(out, '\n') .. '\n'
 end
 
+---Why the type found at the cursor can't get a builder.
+---@param t java-tools.java.Type|nil
+---@return string|nil
+function M.blocked(t)
+  if not t then
+    return 'Put the cursor in a class or record'
+  end
+
+  for _, nested in ipairs(t.types) do
+    if nested.name == 'Builder' then
+      return t.name .. ' already has a Builder'
+    end
+  end
+
+  if scanner.find(t.annotations, 'Builder') then
+    return t.name .. ' already has @Builder'
+  end
+end
+
 ---Edits that add a builder to the type around `row`, or why there can't be one.
 ---@param text string
 ---@param lines string[]
@@ -223,22 +243,12 @@ end
 ---@param opts java-tools.builder.Opts
 ---@return lsp.TextEdit[]|nil edits, string|nil reason
 function M.edits(text, lines, row, opts)
-  local file = scanner.scan(text)
   local starts = scanner.line_starts(text)
-  local t = M.type_at(file, text, row)
+  local t = M.type_at(scanner.scan(text), text, row, starts)
+  local reason = M.blocked(t)
 
-  if not t then
-    return nil, 'Put the cursor in a class or record'
-  end
-
-  for _, nested in ipairs(t.types) do
-    if nested.name == 'Builder' then
-      return nil, t.name .. ' already has a Builder'
-    end
-  end
-
-  if scanner.find(t.annotations, 'Builder') then
-    return nil, t.name .. ' already has @Builder'
+  if reason then
+    return nil, reason
   end
 
   if opts.lombok then

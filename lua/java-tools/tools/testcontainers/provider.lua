@@ -111,15 +111,23 @@ function M.hover(ctx)
 
   return function(done)
     docker.check(function(ok, err)
-      local state = { ok = ok, err = err }
+      local function answer(list)
+        local state = { ok = ok, err = err }
 
-      for _, r in ipairs(ok and trusted and docker.running(ctx.root) or {}) do
-        if r.name == docker.container_name(ctx.root, c.name) then
-          state.running = r
+        for _, r in ipairs(list or {}) do
+          if r.name == docker.container_name(ctx.root, c.name) then
+            state.running = r
+          end
         end
+
+        done(hover.markdown(c, supported, state))
       end
 
-      done(hover.markdown(c, supported, state))
+      if ok and trusted then
+        docker.running(ctx.root, answer)
+      else
+        answer {}
+      end
     end)
   end
 end

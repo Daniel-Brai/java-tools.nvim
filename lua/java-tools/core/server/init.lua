@@ -106,10 +106,10 @@ function M.diagnose_all(root)
     return
   end
 
-  local jdtls = require('java-tools.core.jdtls')
+  local project = require('java-tools.core.project')
 
   for buf in pairs(client.attached_buffers) do
-    if not root or jdtls.root(vim.api.nvim_buf_get_name(buf)) == root then
+    if not root or project.root(vim.api.nvim_buf_get_name(buf)) == root then
       schedule_diagnose(buf)
     end
   end

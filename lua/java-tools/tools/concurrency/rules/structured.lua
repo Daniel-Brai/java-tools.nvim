@@ -22,12 +22,20 @@ local ERROR, WARN = analysis.ERROR, analysis.WARN
 
 local M = {}
 
----Whether the file can mean java.util.concurrent.StructuredTaskScope.
----@param text string
+---Whether the file can mean java.util.concurrent.StructuredTaskScope. Only a file that names
+---the class is looked at, and the answer is kept for the other checks.
+---@param f java-tools.concurrency.File
 ---@return boolean
-local function imports_scope(text)
-  return text:find('java%.util%.concurrent%.StructuredTaskScope') ~= nil
-    or text:find('import%s+java%.util%.concurrent%.%*') ~= nil
+local function imports_scope(f)
+  if f.imports_scope == nil then
+    f.imports_scope = f:names().StructuredTaskScope ~= nil
+      and (
+        f.text:find('java.util.concurrent.StructuredTaskScope', 1, true) ~= nil
+        or f.text:find('import%s+java%.util%.concurrent%.%*') ~= nil
+      )
+  end
+
+  return f.imports_scope
 end
 
 ---The first token of a preview API the file uses, and which API it is. Imports and
@@ -35,18 +43,38 @@ end
 ---@param f java-tools.concurrency.File
 ---@return integer|nil, string|nil
 local function preview_use(f)
-  local structured = facts.needs_preview(facts.structured(f.major)) and imports_scope(f.text)
+  local structured = facts.needs_preview(facts.structured(f.major)) and imports_scope(f)
   local scoped = facts.needs_preview(facts.scoped_values(f.major))
 
-  for i, t in ipairs(f.toks) do
-    if t.t == 'ident' and not f:is(i - 1, '.') then
-      if structured and t.v == 'StructuredTaskScope' then
-        return i, t.v
-      elseif scoped and t.v == 'ScopedValue' and (f:is(i + 1, '.') or f:is(i + 1, '<')) then
-        return i, t.v
+  local first, api
+
+  local function consider(name, accepts)
+    for _, i in ipairs(f:positions(name)) do
+      if first and i > first then
+        return
+      end
+
+      if not f:is(i - 1, '.') and accepts(i) then
+        first, api = i, name
+
+        return
       end
     end
   end
+
+  if structured then
+    consider('StructuredTaskScope', function()
+      return true
+    end)
+  end
+
+  if scoped then
+    consider('ScopedValue', function(i)
+      return f:is(i + 1, '.') or f:is(i + 1, '<')
+    end)
+  end
+
+  return first, api
 end
 
 ---@param f java-tools.concurrency.File
@@ -98,17 +126,12 @@ end
 ---@param f java-tools.concurrency.File
 ---@param out table[]
 local function new_api_too_early(f, out)
-  if not f.major or f.major < 21 or facts.open_api(f.major) or not imports_scope(f.text) then
+  if not f.major or f.major < 21 or facts.open_api(f.major) or not imports_scope(f) then
     return
   end
 
-  for i = 1, #f.toks do
-    if
-      f:is(i, 'StructuredTaskScope')
-      and f:is(i + 1, '.')
-      and (f:is(i + 2, 'open') or f:is(i + 2, 'Joiner'))
-      and not f:is(i - 1, '.')
-    then
+  for _, i in ipairs(f:positions('StructuredTaskScope')) do
+    if f:is(i + 1, '.') and (f:is(i + 2, 'open') or f:is(i + 2, 'Joiner')) and not f:is(i - 1, '.') then
       out[#out + 1] = f:problem(
         i,
         i + 2,

@@ -8,6 +8,7 @@
 ---@brief ]]
 
 local util = require('java-tools.core.util')
+local watch = require('java-tools.core.watch')
 
 local M = {}
 
@@ -54,22 +55,26 @@ local function value_in(text)
 end
 
 ---Whether any configuration file mentions the property, and the first file that could take it.
+---Every Java file that is checked asks, so the answer is kept until a configuration file could
+---have changed.
 ---@param root string
 ---@return { set: boolean, enabled: boolean, target?: string }
 function M.read(root)
-  local files = config_files(root)
-  local out = { set = false, enabled = false, target = files[1] }
+  return watch.memo(root, 'concurrency.settings', function()
+    local files = config_files(root)
+    local out = { set = false, enabled = false, target = files[1] }
 
-  for _, path in ipairs(files) do
-    local v = value_in(util.file_text(path) or '')
+    for _, path in ipairs(files) do
+      local v = value_in(util.file_text(path) or '')
 
-    if v ~= nil then
-      out.set = true
-      out.enabled = out.enabled or v
+      if v ~= nil then
+        out.set = true
+        out.enabled = out.enabled or v
+      end
     end
-  end
 
-  return out
+    return out, files
+  end)
 end
 
 ---The edit that turns the property on in the first configuration file.

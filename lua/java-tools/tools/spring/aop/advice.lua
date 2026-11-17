@@ -295,12 +295,11 @@ local function self_calls(env)
   for _, entry in ipairs(env.entries) do
     -- In an interface's default methods `this` is the proxy itself, as in Spring Data
     -- repositories, so the calls do go through the advice.
-    local calls = entry.type.kind ~= 'interface' and own_calls(env, entry) or {}
+    local advised = entry.type.kind ~= 'interface' and advised_methods(env, entry.type) or {}
 
-    if #calls > 0 then
-      local advised = advised_methods(env, entry.type)
-
-      for _, call in ipairs(calls) do
+    -- Reading the bodies for calls costs a pass over them, so only a class with advised methods gets one.
+    if next(advised) then
+      for _, call in ipairs(own_calls(env, entry)) do
         for _, a in ipairs(advised[call.name] or {}) do
           if a.count == call.args then
             out[#out + 1] = {

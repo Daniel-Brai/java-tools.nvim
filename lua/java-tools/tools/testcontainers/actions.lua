@@ -169,10 +169,6 @@ local function start_all(root, containers, done)
   local up = {}
   local started = {}
 
-  for _, r in ipairs(docker.running(root) or {}) do
-    up[r.name] = true
-  end
-
   local function step(i)
     local c = containers[i]
 
@@ -204,7 +200,13 @@ local function start_all(root, containers, done)
     step(i + 1)
   end
 
-  step(1)
+  docker.running(root, function(list)
+    for _, r in ipairs(list or {}) do
+      up[r.name] = true
+    end
+
+    step(1)
+  end)
 end
 
 ---Tells where the containers that were just started can be reached.
@@ -212,21 +214,23 @@ end
 ---@param started java-tools.tc.Container[]
 ---@param ready boolean Whether they all said they accept connections.
 local function report(root, started, ready)
-  local lines = {}
+  docker.running(root, function(list)
+    local lines = {}
 
-  for _, r in ipairs(docker.running(root) or {}) do
-    for _, c in ipairs(started) do
-      if r.name == docker.container_name(root, c.name) then
-        table.insert(lines, describe(r))
+    for _, r in ipairs(list or {}) do
+      for _, c in ipairs(started) do
+        if r.name == docker.container_name(root, c.name) then
+          table.insert(lines, describe(r))
+        end
       end
     end
-  end
 
-  if #lines > 0 then
-    local head = ready and 'Containers are up and ready.' or 'Containers are up, but not all said they are ready yet.'
+    if #lines > 0 then
+      local head = ready and 'Containers are up and ready.' or 'Containers are up, but not all said they are ready yet.'
 
-    util.notify(head .. '\n' .. table.concat(lines, '\n'))
-  end
+      util.notify(head .. '\n' .. table.concat(lines, '\n'))
+    end
+  end)
 end
 
 ---Starts the containers of a test class or dev application.
