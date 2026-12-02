@@ -206,6 +206,9 @@ A tool can add actions, keys, jdtls bundles and settings. It can also answer com
 
 `make deps` installs the test tools, `make test` runs the specs, `make lint` checks the code and `make docs` rebuilds the help file.
 `make integration` runs the plugin against a real jdtls, and `make help` lists the rest.
+To run every spec with nothing skipped, fetch the jars the specs compile Java against once
+with `make test-deps`, then run `make test-all`. It also starts a real jdtls and asks OSV,
+so it needs `:Java install` done and a network.
 
 ## :stethoscope: Troubleshooting
 

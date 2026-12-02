@@ -6,12 +6,14 @@ ROCKS := luarocks --tree .luarocks --lua-version 5.1
 ENV := eval "$$($(ROCKS) path)" &&
 BIN := .luarocks/bin
 
-.PHONY: help deps test integration lint format format-check docs check
+.PHONY: help deps test-deps test integration test-all lint format format-check docs check
 
 help:
 	@echo 'make deps          install busted, nlua and luacheck into .luarocks'
 	@echo 'make test          run the specs'
 	@echo 'make integration   run the specs against a real jdtls (slow, about 1 GB)'
+	@echo 'make test-deps     fetch the jars the specs compile and run Java against'
+	@echo 'make test-all      every spec: the unit specs, real jdtls and the live OSV lookup'
 	@echo 'make lint          luacheck over lua, spec, plugin and scripts'
 	@echo 'make format        format with stylua'
 	@echo 'make format-check  check formatting without changing files'
@@ -28,6 +30,18 @@ test:
 
 integration:
 	$(ENV) JAVA_TOOLS_INTEGRATION=1 $(BIN)/busted --lua=$(BIN)/nlua spec/integration </dev/null
+
+# Needs Maven. Each jar is fetched once into ~/.m2.
+test-deps:
+	grep -v '^#' spec/deps.txt | while read -r jar; do \
+		MAVEN_OPTS=-Xmx256m mvn -q dependency:get -Dartifact=$$jar || exit 1; \
+	done
+
+# Needs jdtls and the Spring Boot server installed (:Java install), the jars of
+# `make test-deps`, network for OSV, and about 1 GB for jdtls.
+# The integration specs get their own Neovim, so the jdtls they start can't reach the others.
+test-all: test
+	$(ENV) JAVA_TOOLS_INTEGRATION=1 JAVA_TOOLS_LIVE=1 $(BIN)/busted --lua=$(BIN)/nlua spec/integration </dev/null
 
 lint:
 	$(ENV) $(BIN)/luacheck lua spec plugin scripts

@@ -1,0 +1,28 @@
+# Jars the specs compile and run generated Java against. `make test-deps` fetches them
+# into ~/.m2, so no spec is skipped for a missing jar.
+org.slf4j:slf4j-api:1.7.36
+org.slf4j:slf4j-api:2.0.17
+ch.qos.logback:logback-core:1.2.12
+ch.qos.logback:logback-classic:1.2.12
+ch.qos.logback:logback-core:1.5.18
+ch.qos.logback:logback-classic:1.5.18
+org.apache.logging.log4j:log4j-api:2.26.1
+org.apache.logging.log4j:log4j-core:2.26.1
+com.lmax:disruptor:4.0.0
+org.springframework:spring-core:5.3.31
+org.springframework:spring-jcl:5.3.31
+org.springframework:spring-beans:5.3.31
+org.springframework:spring-context:5.3.31
+org.springframework:spring-web:5.3.31
+org.springframework:spring-core:6.2.7
+org.springframework:spring-jcl:6.2.7
+org.springframework:spring-beans:6.2.7
+org.springframework:spring-context:6.2.7
+org.springframework:spring-web:6.2.7
+jakarta.servlet:jakarta.servlet-api:4.0.4
+jakarta.servlet:jakarta.servlet-api:6.0.0
+io.projectreactor:reactor-core:3.7.6
+org.reactivestreams:reactive-streams:1.0.4
+org.projectlombok:lombok:1.18.46
+org.mapstruct:mapstruct:1.6.2
+org.mapstruct:mapstruct-processor:1.6.2

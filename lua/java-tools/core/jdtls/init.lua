@@ -208,9 +208,18 @@ function M.enable()
   vim.lsp.enable(M.NAME)
 end
 
+-- How long jdtls gets to shut down by itself before it's stopped for good.
+M.STOP_GRACE_MS = 3000
+
 function M.stop()
   for _, c in ipairs(vim.lsp.get_clients { name = M.NAME }) do
     c:stop()
+
+    vim.defer_fn(function()
+      if not c:is_stopped() then
+        c:stop(true)
+      end
+    end, M.STOP_GRACE_MS)
   end
 end
 

@@ -126,6 +126,16 @@ local reported_import = {}
 
 ---@type table<string, lsp.Handler>
 M.handlers = {
+  -- jdtls keeps registering capabilities while it shuts down. Neovim's own handler asserts the
+  -- client still exists, so a late request would raise an error for every registration.
+  ['client/registerCapability'] = function(err, params, ctx)
+    if not vim.lsp.get_client_by_id(ctx.client_id) then
+      return vim.NIL
+    end
+
+    return vim.lsp.handlers['client/registerCapability'](err, params, ctx)
+  end,
+
   -- A build that fails to import leaves jdtls quiet, with only a log entry. The
   -- first such failure of a project becomes one short notification.
   ['window/logMessage'] = function(err, result, ctx)
