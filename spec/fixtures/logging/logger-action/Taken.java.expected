@@ -1,0 +1,15 @@
+package com.shop;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class Taken {
+
+    private static final Logger logger = LoggerFactory.getLogger(Taken.class);
+
+    private int log = 3;
+
+    int next() {
+        return log + 1;
+    }
+}

@@ -1,0 +1,21 @@
+package com.shop;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class Plain {
+
+    private static final Logger log = LoggerFactory.getLogger(Plain.class);
+
+    private final List<String> names;
+
+    public Plain(List<String> names) {
+        this.names = names;
+    }
+
+    public int count() {
+        return names.size();
+    }
+}

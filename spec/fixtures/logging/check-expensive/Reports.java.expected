@@ -1,0 +1,37 @@
+package com.shop;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class Reports {
+
+    private static final Logger log = LoggerFactory.getLogger(Reports.class);
+
+    public void show(Object order, Exception cause) {
+        log.atDebug()
+                .setMessage("Order {}")
+                .addArgument(() -> render(order))
+                .log();
+        log.atTrace()
+                .setMessage("Total {}")
+                .addArgument(() -> total(order, 2))
+                .log();
+        log.debug("Name {}", order.toString());
+        if (log.isDebugEnabled()) {
+            log.debug("Guarded {}", render(order));
+        }
+        log.atDebug()
+                .setMessage("Failed {}")
+                .addArgument(() -> render(order))
+                .setCause(cause)
+                .log();
+    }
+
+    String render(Object order) {
+        return String.valueOf(order);
+    }
+
+    int total(Object order, int factor) {
+        return factor;
+    }
+}

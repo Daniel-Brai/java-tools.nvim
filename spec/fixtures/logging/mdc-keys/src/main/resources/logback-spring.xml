@@ -1,0 +1,3 @@
+<configuration>
+    <property name="PATTERN" value="%d [%X{requestId}] [%X{orderNo:-}] [%X{traceId}] %msg%n"/>
+</configuration>

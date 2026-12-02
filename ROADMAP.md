@@ -55,6 +55,9 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 - [x] Run configurations with VM options, program args, env vars, profiles, JDK and working dir
 - [x] Run configurations imported from `.idea`
 - [x] `:Java run` on a Java file outside any Maven or Gradle build: reads whether it is a compact source file, has an instance main, uses `import module` or needs sibling files, and runs it on the JDK that fits (Java 11 source launcher, 21 to 24 preview with `--enable-preview --source`, 22 multi-file, 25 final, javac into the cache for older JDKs), or says which Java version it needs and why
+- [x] Run and Debug code lenses above every main (classic, instance or no-arg where the project's Java allows it, compact source file, `@SpringBootApplication`), read from the scan so they cost nothing
+- [x] Run from a lens or `<leader>jxp` at once with no picker, in the output split at the bottom, reused by the next run; click on the lens line or the gutter of the main to run it
+- [x] Debug the same targets (Spring Boot, plain mains, files outside a build compiled with `-g`) through nvim-dap, with breakpoint, conditional, logpoint, step over, into and out, continue, run to cursor, evaluate and terminate keys, values in nvim-dap-ui, nvim-dap-virtual-text or nvim-dap's own scopes
 - [x] Running apps panel with logs, stop and restart
 - [x] Groups that start several services together
 - [x] Coverage of main sources with line and branch signs, and a per-file report worst first
@@ -138,4 +141,7 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 
 - [x] Dockerfile, .dockerignore, compose services, Buildpacks images, containers panel
 - [x] Testcontainers: `@Container`, `@ServiceConnection`, `@DynamicPropertySource` and `TestXxxApplication` read from the index, checks by Boot version with fixes, hover, `up` and `down` with `docker run`, Kafka included, running containers as database datasources
-- [x] logback-spring.xml and log4j2 generation, log levels in config and live, completion in logging XML
+- [x] logback-spring.xml and log4j2-spring.xml (logback.xml and log4j2.xml outside Spring) with the MDC keys of the project and the trace ids in the pattern, log levels in config and live, completion in logging XML and of MDC keys in `%X{...}` and `MDC.get("...")`
+- [x] Synchronous or asynchronous logging chosen when a config is created, and converted both ways on one that exists, to give back the file it was: an `AsyncAppender` around each appender Logback loggers use (or only in prod), `AsyncLogger` and `AsyncRoot` or the all-async context selector in Log4j2 with the LMAX Disruptor added to and removed from the build, structured logging from Spring Boot 3.4 and logstash-logback-encoder before, Spring Boot from Logback to Log4j2
+- [x] MDC: a request id filter for the servlet stack (javax or jakarta) and WebFlux, a `TaskDecorator` with its `@Async` executor, a wrapper for Runnable, Callable and CompletableFuture
+- [x] SLF4J checks with quick fixes judged by the project's SLF4J: `{}` placeholders for `+` and `String.format`, placeholder counts, the exception as the last argument, costly debug arguments (fluent API from SLF4J 2, an `isDebugEnabled()` guard before), logger declarations, other logging APIs, `System.out` and `printStackTrace` with a logger added or `@Slf4j`

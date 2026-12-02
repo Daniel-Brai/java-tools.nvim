@@ -1,0 +1,15 @@
+package com.shop;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@RequiredArgsConstructor
+public class Reporter {
+
+    private final String name;
+
+    public void report(int count) {
+        log.info("Report {}: {}", name, count);
+    }
+}

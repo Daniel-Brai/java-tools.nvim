@@ -86,7 +86,9 @@ function M.context(before)
     local element = tail:match('^<([%w:_%-]+)')
     local attr, prefix = tail:match('([%w:_%-]+)%s*=%s*["\']([^"\']*)$')
 
-    if attr then
+    if attr and prefix:match('%%[-%.%d]*X{[%w_.%-]*$') then
+      return { kind = 'mdc', prefix = prefix:match('X{([%w_.%-]*)$') }
+    elseif attr then
       return { kind = 'attr', element = element, attr = attr, prefix = prefix }
     end
 
@@ -105,6 +107,12 @@ function M.context(before)
   local text = before:match('>([^<>]*)$') or ''
 
   if current == 'pattern' or current == 'Pattern' or current == 'PatternLayout' then
+    local key = text:match('%%[-%.%d]*X{([%w_.%-]*)$') or text:match('%%[-%.%d]*mdc{([%w_.%-]*)$')
+
+    if key then
+      return { kind = 'mdc', prefix = key }
+    end
+
     local word = text:match('%%[-%.%d]*([%w]*)$')
 
     if word then
@@ -125,48 +133,72 @@ function M.context(before)
   return { kind = 'text', parent = current, prefix = text:match('(%S*)$') or '' }
 end
 
----Java packages of a project, cached for a minute.
-local package_cache = {} ---@type table<string, { at: number, list: string[] }>
-
+---Java packages of a project, kept until its files could have changed.
 ---@param root string
 ---@return string[]
 function M.packages(root)
-  local cached = package_cache[root]
+  return require('java-tools.core.watch').memo(root, 'logging.packages', function()
+    local seen, list = {}, {}
 
-  if cached and os.time() - cached.at < 60 then
-    return cached.list
-  end
+    for _, dir in ipairs(require('java-tools.core.project').source_dirs(root, 'main')) do
+      for name, kind in vim.fs.dir(dir, { depth = 12 }) do
+        if kind == 'file' and name:match('%.java$') then
+          local pkg = vim.fs.dirname(name)
 
-  local seen, list = {}, {}
+          if pkg ~= '.' then
+            -- Every parent package is a logger name too.
+            local parts = vim.split(pkg:gsub('/', '.'), '.', { plain = true })
 
-  for _, dir in ipairs(require('java-tools.core.project').source_dirs(root, 'main')) do
-    for name, kind in vim.fs.dir(dir, { depth = 12 }) do
-      if kind == 'file' and name:match('%.java$') then
-        local pkg = vim.fs.dirname(name)
+            for i = 1, #parts do
+              local p = table.concat(parts, '.', 1, i)
 
-        if pkg ~= '.' then
-          pkg = pkg:gsub('/', '.')
-
-          -- Every parent package is a logger name too.
-          local parts = vim.split(pkg, '.', { plain = true })
-
-          for i = 1, #parts do
-            local p = table.concat(parts, '.', 1, i)
-
-            if not seen[p] then
-              seen[p] = true
-              table.insert(list, p)
+              if not seen[p] then
+                seen[p] = true
+                table.insert(list, p)
+              end
             end
           end
         end
       end
     end
+
+    table.sort(list)
+
+    return list, {}
+  end)
+end
+
+---The MDC keys of a project, and of the text being edited, as completion items.
+---@param ctx java-tools.server.Ctx
+---@return lsp.CompletionItem[]
+function M.mdc_items(ctx)
+  local mdc = require('java-tools.tools.logging.mdc')
+  local keys = vim.list_extend({}, mdc.keys(ctx.root))
+
+  for _, key in ipairs(mdc.in_text(ctx.text)) do
+    if not vim.list_contains(keys, key) then
+      keys[#keys + 1] = key
+    end
   end
 
-  table.sort(list)
-  package_cache[root] = { at = os.time(), list = list }
+  table.sort(keys)
 
-  return list
+  if require('java-tools.tools.logging.facts').of(ctx.root).tracing then
+    vim.list_extend(keys, { 'traceId', 'spanId' })
+  end
+
+  return vim.tbl_map(function(key)
+    return { label = key, kind = KIND.Variable, detail = 'MDC key', sortText = key }
+  end, keys)
+end
+
+---Keys inside `MDC.get("` and the like in Java.
+---@param ctx java-tools.server.Ctx
+---@return lsp.CompletionItem[]|nil
+function M.java_completion(ctx)
+  if ctx.before:match('MDC%.%a+%(%s*"[%w_.%-]*$') then
+    return M.mdc_items(ctx)
+  end
 end
 
 ---@param ctx java-tools.server.Ctx
@@ -191,7 +223,9 @@ function M.completion(ctx)
     })
   end
 
-  if c.kind == 'element' then
+  if c.kind == 'mdc' then
+    return M.mdc_items(ctx)
+  elseif c.kind == 'element' then
     for _, name in ipairs(M.LOGBACK_CHILDREN[c.parent] or M.LOGBACK_CHILDREN.configuration) do
       local snip = M.SNIPPETS[name]
       -- The `<` is already typed, so the snippet starts after it.

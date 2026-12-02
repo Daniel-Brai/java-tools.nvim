@@ -1,0 +1,12 @@
+<configuration>
+
+    <appender name="A" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder><pattern>%msg%n</pattern></encoder>
+    </appender>
+    <appender name="B" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder><pattern>%m%n</pattern></encoder>
+    </appender>
+
+    <root level="INFO"><appender-ref ref="A"/><appender-ref ref="B"/></root>
+
+</configuration>

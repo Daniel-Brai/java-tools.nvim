@@ -81,10 +81,10 @@ Each feature is a tool in its own folder under `lua/java-tools/tools/`, and the 
 | analysis | Error Prone, SpotBugs, PMD and Checkstyle findings as diagnostics, from the plugins your build already configures and run through Maven or Gradle. Suppress and docs code actions, quickfix list, setup for a build that has none |
 | jdk | Every JDK on your machine, the newest release and the LTS ones to install with SDKMAN, and the project's Java version |
 | test | Run the test under the cursor, a class, a package or everything, with results inline, a diff of failed assertions, rerun failed and coverage |
-| debug | nvim-dap for main classes and tests, attach to a JVM, hot swap on save |
+| debug | nvim-dap for main classes, source files and tests with a Debug lens above every main, breakpoint, step, run to cursor and evaluate keys, values in nvim-dap-ui or its own widgets, attach to a JVM, hot swap on save |
 | concurrency | Virtual threads, structured concurrency and scoped values judged by your Java version, CompletableFuture, `@Async` and Reactor checks with fixes, and a live view of an app's threads |
 | modern | Modern Java for your Java version, each with a fix that compiles: pattern matching, switch expressions and patterns, records, text blocks, sealed hierarchies, `isBlank`, `Stream.toList()`, and a whole-file "Modernize this file" |
-| run | Run configurations with VM options, env vars and profiles, groups that start several services, and import from `.idea`. A Java file outside a Maven or Gradle build runs as it is: a compact source file, an instance main, module imports and the files of its folder it uses, on the JDK whose Java version supports them (with the preview flags where it needs them) |
+| run | A Run and Debug code lens above every main (classic, instance, compact source file, `@SpringBootApplication`) that starts it at once in a terminal at the bottom, with a click on the lens and keys. Run configurations with VM options, env vars and profiles, groups that start several services, and import from `.idea`. A Java file outside a Maven or Gradle build runs as it is: a compact source file, an instance main, module imports and the files of its folder it uses, on the JDK whose Java version supports them (with the preview flags where it needs them) |
 | maven | A Maven panel, goals per module with errors in quickfix, Maven Central search and add, upgrades, conflicts with fixes |
 | gradle | The same for Gradle with Kotlin DSL, named version catalogs, task completion and wrapper upgrades, run on a JDK the wrapper supports |
 | deps | Known vulnerabilities from OSV as diagnostics on every dependency and plugin, transitive ones on the dependency that pulls them in, with a fix to the first release that has none. `:Java deps audit` for the whole project and `:Java deps licenses` for a license report with a deny list |
@@ -105,7 +105,7 @@ Each feature is a tool in its own folder under `lua/java-tools/tools/`, and the 
 | flyway | A schema built from your migrations, SQL completion, migrations generated from entity changes, live status |
 | liquibase | Changelogs with the same schema model, completion, generated change sets, live status and rollback |
 | database | Datasources read like Spring Boot reads them, schema browser, SQL console, data grid, Redis, H2 in a running app |
-| logging | logback-spring.xml and log4j2 generation, log levels, completion in logging XML |
+| logging | Logback and Log4j2 configs you can make asynchronous and synchronous again (`AsyncAppender`, `AsyncLogger` with the Disruptor), structured logging, MDC request id filter, `TaskDecorator` and wrapper, SLF4J checks with fixes that know your SLF4J version (placeholders, exceptions, fluent API, `System.out`), log levels, completion in logging XML and of MDC keys |
 | docker | Dockerfile, compose services, Buildpacks images, a containers panel |
 | testcontainers | Declared containers read from your code: `@ServiceConnection` and `@DynamicPropertySource` checks that know your Boot version, image tag and lifecycle checks with fixes, hover with ports and Spring properties, `:Java testcontainers up` and `down` with plain `docker run`, running containers listed in the database tool, and running `TestXxxApplication` |
 | xml | LemMinX for pom.xml and any XML with a schema |
@@ -113,6 +113,38 @@ Each feature is a tool in its own folder under `lua/java-tools/tools/`, and the 
 | migrate | OpenRewrite upgrades chosen from your versions: Boot 2 to 3 to 4, jakarta, Java, JUnit 5, Security, Hibernate. Dry run through your build, a diff review, apply per file |
 
 [ROADMAP.md](./ROADMAP.md) tracks what's done and what isn't yet.
+
+## :arrow_forward: Run and debug from the code
+
+Every runnable main shows "▶ Run" and "Debug" above it, like a play button: a `public static void main(String[])`, an instance or no-arg main where your project's Java allows it (25 and later, or 21 to 24 with preview enabled in the build), the main of a compact source file and a `@SpringBootApplication` class (on its class line).
+Run starts at once with no picker and opens the output in a terminal at the bottom. The cursor stays in the code, and the next run of the same app takes that window over.
+It uses the run configuration you have for that main, or makes one. Spring Boot and plain mains start with the classpath jdtls resolved, and a Java file outside a build runs on the JDK it needs.
+Debug starts the same target under [nvim-dap](https://github.com/mfussenegger/nvim-dap), including Spring Boot apps and files outside a build. nvim-dap is optional: without it everything else works and Debug says it is needed.
+When the program starts, [nvim-dap-ui](https://github.com/rcarriga/nvim-dap-ui) opens if you have it, else the scopes open in a sidebar, and both close when the session ends. [nvim-dap-virtual-text](https://github.com/theHamsta/nvim-dap-virtual-text) shows values beside the code when installed.
+
+Neovim draws code lenses as virtual lines. Click the lens line to run it (Run or Debug, by where you click), or click the sign or number column of the line of the main. Every other click works as before.
+Code lenses are turned on for Java buffers. Set `tools.run.lens = false` to keep them off and `tools.run.click = false` to leave the mouse alone.
+
+| Key | Action |
+| --- | --- |
+| `<leader>jxp` | Run the main under the cursor, or the first of the file |
+| `<leader>jxP` | Debug it |
+| `<leader>jdb` | Toggle a breakpoint |
+| `<leader>jdB` | Breakpoint with a condition |
+| `<leader>jdl` | Logpoint |
+| `<leader>jdc` | Continue |
+| `<leader>jdn` | Step over |
+| `<leader>jdi` | Step into |
+| `<leader>jdo` | Step out |
+| `<leader>jdr` | Run to cursor |
+| `<leader>jde` | Evaluate the word under the cursor, or the selection |
+| `<leader>jdu` | Show or hide the values |
+| `<leader>jdx` | End the session (`<leader>jxs` does too) |
+| `<leader>jdd` | Debug a main class from a picker |
+| `<leader>jda`, `<leader>jdh` | Attach to a JVM, hot swap |
+
+Every key moves or goes away: `keymaps['debug.step_over'] = '<F10>'`, `keymaps['run.play'] = '<F5>'`, `keymaps['debug.logpoint'] = false`.
+`xd` still debugs a configuration or main class from a picker.
 
 ## :gear: Configuration
 
@@ -124,6 +156,7 @@ vim.g.java_tools = {
   jdtls = {
     jvm_args = { '-Xmx4g' },
     settings = { java = { format = { enabled = true } } },
+    protobuf = 'generate', -- 'ask' (default), 'generate' or 'skip' for projects with .proto files
   },
   keymaps = {
     prefix = '<leader>j',
@@ -133,6 +166,7 @@ vim.g.java_tools = {
   tools = {
     format = { on_save = true },
     docker = { enabled = false },
+    run = { lens = true, click = true }, -- code lenses on Java buffers, clicking them
     spring = { memory = '2G' },
     gradle = { java_home = '~/.sdkman/candidates/java/21.0.9-tem' },
     maven = {

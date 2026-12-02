@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN" monitorInterval="30">
+
+    <Properties>
+        <Property name="LOG_DIR">${sys:LOG_PATH:-logs}</Property>
+        <Property name="APP">shop</Property>
+        <Property name="PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%t] [%X{requestId}] %c{1.} - %msg%n</Property>
+    </Properties>
+
+    <Appenders>
+        <Console name="CONSOLE" target="SYSTEM_OUT">
+            <PatternLayout pattern="%highlight{${PATTERN}}"/>
+        </Console>
+
+        <RollingFile name="FILE" fileName="${LOG_DIR}/${APP}.log"
+                     filePattern="${LOG_DIR}/${APP}.%d{yyyy-MM-dd}.%i.log.gz">
+            <PatternLayout pattern="${PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="10 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <SpringProfile name="dev | local | default">
+            <AsyncLogger name="com.shop" level="debug"/>
+        </SpringProfile>
+        <SpringProfile name="prod">
+            <AsyncLogger name="com.shop" level="info"/>
+        </SpringProfile>
+
+        <AsyncRoot level="info">
+            <AppenderRef ref="CONSOLE"/>
+            <AppenderRef ref="FILE"/>
+        </AsyncRoot>
+    </Loggers>
+
+</Configuration>

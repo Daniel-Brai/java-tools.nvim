@@ -31,6 +31,21 @@ function M.text_edits(ctx, edits)
   return out
 end
 
+---The workspace edit that applies offset edits to the buffer, with the imports they need.
+---@param ctx java-tools.server.Ctx
+---@param edits table[]
+---@param names? string[] Class names to import.
+---@return lsp.WorkspaceEdit
+function M.workspace_edit(ctx, edits, names)
+  local list = M.text_edits(ctx, edits)
+
+  if names and #names > 0 then
+    vim.list_extend(list, require('java-tools.java.imports').edits(ctx.lines, names, { root = ctx.root }))
+  end
+
+  return { changes = { [vim.uri_from_bufnr(ctx.buf)] = list } }
+end
+
 ---Whether two offset edits touch the same text. Inserting at an edge is no conflict.
 ---@param a table
 ---@param b table

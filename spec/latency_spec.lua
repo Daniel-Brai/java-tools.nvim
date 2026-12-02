@@ -324,6 +324,47 @@ describe('what is read from files that rarely change', function()
   end)
 end)
 
+describe('SQL completion in a migration', function()
+  ---Table names offered after `from` in the second migration of a project.
+  local function tables_offered(root)
+    local second = root .. '/src/main/resources/db/migration/V2__b.sql'
+    vim.cmd.edit(vim.fn.fnameescape(second))
+    vim.bo.filetype = 'sql'
+
+    local buf = vim.api.nvim_get_current_buf()
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { 'select * from ' })
+
+    local ctx = require('java-tools.core.server.context').of(vim.uri_from_bufnr(buf), { line = 0, character = 14 })
+    local labels = {}
+
+    for _, item in ipairs(require('java-tools.tools.flyway.provider').completion(ctx) or {}) do
+      labels[item.label] = true
+    end
+
+    return labels
+  end
+
+  it('sees the migrations before it, and notices one of them saved', function()
+    local root = vim.fn.tempname()
+    local migration = root .. '/src/main/resources/db/migration'
+
+    vim.fn.mkdir(migration, 'p')
+    vim.fn.writefile({ '<project><artifactId>spring-boot-starter-data-jpa</artifactId></project>' }, root .. '/pom.xml')
+    vim.fn.writefile({ 'create table alpha (id bigint primary key);' }, migration .. '/V1__a.sql')
+    vim.fn.writefile({ 'select 1;' }, migration .. '/V2__b.sql')
+
+    assert.is_true(tables_offered(root).alpha)
+
+    vim.cmd.edit(vim.fn.fnameescape(migration .. '/V1__a.sql'))
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'create table beta (id bigint primary key);' })
+    vim.cmd.write()
+
+    local offered = tables_offered(root)
+    assert.is_true(offered.beta)
+    assert.is_nil(offered.alpha)
+  end)
+end)
+
 describe('the index without polling', function()
   it('picks up files added and deleted outside Neovim when told to refresh', function()
     local root, at = project { ['Greeter.java'] = SERVICE }
@@ -436,5 +477,84 @@ describe('parsers on hostile input', function()
     assert.equals('nested too deeply', err)
     assert.is_true((vim.uv.hrtime() - started) / 1e6 < 2000)
     assert.is_table((yaml.parse(fixture.text('latency/nested.yaml'))))
+  end)
+end)
+
+describe('the logging checks', function()
+  local check = require('java-tools.tools.logging.check')
+  local analysis = require('java-tools.tools.concurrency.analysis')
+
+  ---A class with a few hundred methods that log, from the two fixtures.
+  ---@param methods integer
+  ---@return string
+  local function logging_class(methods)
+    local parts = { fixture.raw('latency/LoggingHead.java') }
+    local method = fixture.raw('latency/LoggingMethod.java')
+
+    for i = 1, methods do
+      parts[#parts + 1] = method:gsub('@N@', tostring(i))
+    end
+
+    return table.concat(parts) .. '}'
+  end
+
+  it('read no tokens of a buffer that has nothing to do with logging', function()
+    local _, at = project { ['Greeter.java'] = SERVICE }
+    local buf = open(at('Greeter.java'))
+    local ctx = server.ctx(vim.uri_from_bufnr(buf))
+
+    assert.same({}, check.diagnostics(ctx))
+    assert.is_nil(rawget(ctx, 'tokens'))
+    assert.is_nil(rawget(ctx, 'scan'))
+  end)
+
+  it('use the tokens and the scan the other providers share', function()
+    local _, at = project { ['Big.java'] = logging_class(3) }
+    local buf = open(at('Big.java'))
+    local ctx = server.ctx(vim.uri_from_bufnr(buf))
+
+    assert.is_true(#check.diagnostics(ctx) > 0)
+    assert.equals(ctx.tokens, require('java-tools.java.analysis').of(buf).tokens)
+    assert.equals(ctx.scan, require('java-tools.java.analysis').of(buf).scan)
+  end)
+
+  it('answer again for the same text without reading it again', function()
+    local _, at = project { ['Big.java'] = logging_class(3) }
+    local buf = open(at('Big.java'))
+    local new, reads = analysis.new, 0
+
+    analysis.new = function(...)
+      reads = reads + 1
+
+      return new(...)
+    end
+
+    local first = check.diagnostics(server.ctx(vim.uri_from_bufnr(buf)))
+    local again = check.diagnostics(server.ctx(vim.uri_from_bufnr(buf)))
+
+    analysis.new = new
+
+    assert.equals(1, reads)
+    assert.same(first, again)
+  end)
+
+  it('read a file of two thousand lines inside the budget of a keystroke', function()
+    local _, at = project { ['Big.java'] = logging_class(300) }
+    local buf = open(at('Big.java'))
+    local best = math.huge
+
+    -- The best of three texts, so a busy machine does not fail what is fast.
+    for round = 1, 3 do
+      vim.api.nvim_buf_set_lines(buf, 0, 0, false, { '// ' .. round })
+
+      local ctx = server.ctx(vim.uri_from_bufnr(buf))
+      local start = vim.uv.hrtime()
+      local found = check.diagnostics(ctx)
+
+      best = math.min(best, (vim.uv.hrtime() - start) / 1e6)
+      assert.equals(900, #found)
+    end
+
+    assert.is_true(best < 150, ('took %d ms'):format(best))
   end)
 end)

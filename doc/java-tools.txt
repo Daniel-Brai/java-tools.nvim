@@ -31,6 +31,7 @@ Set |g:java_tools| before the first Java buffer opens.        *g:java_tools*
         jvm_args = {},
         settings = { java = {} },   -- vscode-java settings names
         lombok = true,
+        protobuf = "ask",          -- or "generate" or "skip": jdtls offers Java for .proto files
       },
       keymaps = { prefix = "<leader>j", ["test.nearest"] = "<leader>tt" },
       tools = { format = { on_save = true }, docker = { enabled = false } },
@@ -113,8 +114,19 @@ DEBUG                                                       *java-tools.debug*
 Debug with nvim-dap
 
   attach                 da    Attach to a running JVM
+  breakpoint             db    Toggle a breakpoint
+  condition              dB    Breakpoint with a condition
+  continue               dc    Continue to the next breakpoint
+  evaluate               de    Evaluate the expression under the cursor or selected
   hotswap                dh    Hot swap changed classes into the debugged JVM
+  logpoint               dl    Breakpoint that logs a message
+  run_to_cursor          dr    Run to the cursor
   start                  dd    Debug a main class
+  step_into              di    Step into
+  step_out               do    Step out
+  step_over              dn    Step over
+  terminate              dx    End the debug session
+  ui                     du    Show or hide the debug values
 
 ------------------------------------------------------------------------------
 DECOMPILE                                               *java-tools.decompile*
@@ -266,11 +278,21 @@ Liquibase changelogs: schema model, completion, generated change sets
 ------------------------------------------------------------------------------
 LOGGING                                                   *java-tools.logging*
 
-Logback and Log4j2 configs, log levels, and completion in logging XML
+Async logging, MDC, SLF4J checks, and Logback and Log4j2 configs
 
+  async                  La    Make logging asynchronous: AsyncAppender or AsyncLogger
+  decorator              Lt    Add a TaskDecorator that carries the MDC into @Async
+  filter                 Lm    Add a filter that puts a request id in the MDC
+  fix                    Lf    Fix the logging problems of this file
+  json                   Lj    Log JSON with logstash-logback-encoder (before Spring Boot 3.4)
   level                  Ll    Set the log level of a package, in config and live
-  log4j2                       Create log4j2-spring.xml
-  logback                Lb    Create logback-spring.xml
+  log4j2                 L4    Create log4j2-spring.xml, synchronous or asynchronous
+  logback                Lb    Create logback-spring.xml, synchronous or asynchronous
+  logger                 Lg    Add a logger to this class
+  structured             LS    Turn on structured logging (Spring Boot 3.4+): ecs, logstash or gelf
+  switch                 Lx    Switch Spring Boot from Logback to Log4j2
+  sync                   Ls    Make logging synchronous again
+  wrapper                Lw    Add MdcWrapper for Runnable, Callable and CompletableFuture
 
 ------------------------------------------------------------------------------
 LOMBOK                                                     *java-tools.lombok*
@@ -328,13 +350,14 @@ Modern Java idioms for your Java version: patterns, switch expressions, records,
 ------------------------------------------------------------------------------
 NEW                                                           *java-tools.new*
 
-New projects: Spring Boot, Maven archetype, Gradle, plain Java
+New projects: Java with Maven or Gradle, Spring Boot, Maven archetype, plain Java
 
   application                  New project: Gradle application
   archetype                    New project: Maven archetype
+  java                         New project: Java project with Maven or Gradle: application, library or several modules
   library                      New project: Gradle library
   plain                        New project: Plain Java, with no build tool
-  project                nN    New project: Spring Boot, Maven archetype, Gradle app or library, plain Java
+  project                nN    New project: Java with Maven or Gradle, Spring Boot, Maven archetype, plain Java
   spring                       New project: Spring Boot, from the Initializr
 
 ------------------------------------------------------------------------------
@@ -373,6 +396,8 @@ Run configurations, running apps and their logs
   last                   xl    Run the last configuration again
   log                    xo    Log of the last app
   new                    xn    New run configuration
+  play                   xp    Run the main under the cursor
+  play_debug             xP    Debug the main under the cursor
   restart                xr    Restart the last app
   run                    xx    Run a configuration or main class
   stop                   xs    Stop a running app
@@ -557,7 +582,8 @@ XML completion, validation and docs through LemMinX
 STATUS LINE                                              *java-tools.statusline*
 
 `require("java-tools").statusline()` is empty outside Java projects and shows
-whether jdtls is starting, ready or failed.
+whether jdtls is starting, indexing, ready or failed. A big project is `indexing`
+while jdtls builds and indexes after the import, and `ready` when that is done.
 
 Keys in the tables above come after the prefix, <leader>j by default.
 
