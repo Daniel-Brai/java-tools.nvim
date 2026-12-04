@@ -100,21 +100,40 @@ local function candidates(buf, d, cb)
   end, buf)
 end
 
+-- A buffer with an import on its way. One at a time: each import moves the lines the
+-- next one was computed for.
+M.busy = {} ---@type table<integer, boolean>
+
+---Whether the buffer is still the text an edit was made for.
+---@param buf integer
+---@param tick integer
+---@return boolean
+local function current(buf, tick)
+  return vim.api.nvim_buf_is_valid(buf) and vim.b[buf].changedtick == tick
+end
+
+---Applies an import fix made for the buffer at `tick`. A fix for older text is dropped:
+---the next diagnostics run asks again with the new text.
 ---@param buf integer
 ---@param action lsp.CodeAction|lsp.Command
-local function apply(buf, action)
+---@param tick integer
+local function apply(buf, action, tick)
   local client = jdtls.client(buf)
 
-  if not client then
+  if not client or not current(buf, tick) then
     return
   end
 
   -- jdtls sends quick fixes without their edit and fills it in on codeAction/resolve.
   if not action.edit and not action.command and action.data then
+    M.busy[buf] = true
+
     ---@diagnostic disable-next-line: param-type-mismatch
     client:request('codeAction/resolve', action, function(err, resolved)
+      M.busy[buf] = nil
+
       if not err and resolved and (resolved.edit or resolved.command) then
-        apply(buf, resolved)
+        apply(buf, resolved, tick)
       end
     end, buf)
 
@@ -207,8 +226,8 @@ function M.resolve_all(buf, ask)
       state.names[name] = true
 
       candidates(buf, d, function(found)
-        -- The buffer may have moved on while jdtls answered.
-        if not vim.api.nvim_buf_is_valid(buf) or vim.b[buf].changedtick ~= tick then
+        -- The buffer may have moved on while jdtls answered, or another import is on its way.
+        if not current(buf, tick) or M.busy[buf] then
           return
         end
 
@@ -217,7 +236,7 @@ function M.resolve_all(buf, ask)
         choices[buf][name] = #found
 
         if #found == 1 then
-          apply(buf, found[1].action)
+          apply(buf, found[1].action, tick)
         elseif #found > 1 then
           hint(buf, d.lnum, name, #found)
 
@@ -235,14 +254,18 @@ end
 ---@param name string
 ---@param found java-tools.imports.Candidate[]
 function M.choose(buf, name, found)
+  local tick = vim.b[buf].changedtick
+
   vim.ui.select(found, {
     prompt = 'Import ' .. name .. ' from',
     format_item = function(c)
       return c.package .. '.' .. name
     end,
   }, function(c)
-    if c then
-      apply(buf, c.action)
+    if c and not current(buf, tick) then
+      require('java-tools.core.util').warn('The file changed while you picked. Import ' .. name .. ' again.')
+    elseif c then
+      apply(buf, c.action, tick)
     end
   end)
 end
@@ -255,11 +278,13 @@ function M.pick()
 
   for _, d in ipairs(unresolved(buf)) do
     if d.lnum == row and col >= d.col and col <= (d.end_col or d.col) then
+      local tick = vim.b[buf].changedtick
+
       candidates(buf, d, function(found)
         if #found == 0 then
           require('java-tools.core.util').warn('No class named ' .. name_of(buf, d) .. ' to import')
         elseif #found == 1 then
-          apply(buf, found[1].action)
+          apply(buf, found[1].action, tick)
         else
           M.choose(buf, name_of(buf, d), found)
         end

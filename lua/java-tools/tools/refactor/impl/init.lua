@@ -206,18 +206,37 @@ function M.organize_imports(buf)
     return
   end
 
+  local busy = require('java-tools.tools.imports.impl').busy
+
   async.run(function()
-    local params = M.params(buf)
-    local err, edit = async.request(client, 'java/organizeImports', params, buf)
+    busy[buf] = true
 
-    if err then
-      util.error('Organize imports: ' .. (err.message or vim.inspect(err)))
-      return
+    -- An edit made for older text would land on the wrong lines, so a file that changed
+    -- while jdtls worked is asked about again.
+    for _ = 1, 3 do
+      local tick = vim.b[buf].changedtick
+      local err, edit = async.request(client, 'java/organizeImports', M.params(buf), buf)
+
+      if err then
+        busy[buf] = nil
+        util.error('Organize imports: ' .. (err.message or vim.inspect(err)))
+        return
+      end
+
+      if not vim.api.nvim_buf_is_valid(buf) then
+        break
+      end
+
+      if vim.b[buf].changedtick == tick then
+        if edit then
+          vim.lsp.util.apply_workspace_edit(edit, 'utf-16')
+        end
+
+        break
+      end
     end
 
-    if edit then
-      vim.lsp.util.apply_workspace_edit(edit, 'utf-16')
-    end
+    busy[buf] = nil
   end)
 end
 
