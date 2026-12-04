@@ -56,7 +56,7 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 - [x] Run configurations imported from `.idea`
 - [x] `:Java run` on a Java file outside any Maven or Gradle build: reads whether it is a compact source file, has an instance main, uses `import module` or needs sibling files, and runs it on the JDK that fits (Java 11 source launcher, 21 to 24 preview with `--enable-preview --source`, 22 multi-file, 25 final, javac into the cache for older JDKs), or says which Java version it needs and why
 - [x] Run and Debug code lenses above every main (classic, instance or no-arg where the project's Java allows it, compact source file, `@SpringBootApplication`), read from the scan so they cost nothing
-- [x] Run from a lens or `<leader>jxp` at once with no picker, in the output split at the bottom, reused by the next run; click on the lens line or the gutter of the main to run it
+- [x] Run from a lens or `<leader>jxp` at once with no picker, in the output split at the bottom, reused by the next run; click on a lens at the end of the line to run it
 - [x] Debug the same targets (Spring Boot, plain mains, files outside a build compiled with `-g`) through nvim-dap, with breakpoint, conditional, logpoint, step over, into and out, continue, run to cursor, evaluate and terminate keys, values in nvim-dap-ui, nvim-dap-virtual-text or nvim-dap's own scopes
 - [x] Running apps panel with logs, stop and restart
 - [x] Groups that start several services together

@@ -59,6 +59,10 @@ function M.validate(cfg)
       true,
     },
     { 'keymaps', cfg.keymaps, { 'table', 'boolean' } },
+    { 'ui', cfg.ui, 'table' },
+    { 'ui.lenses', cfg.ui and cfg.ui.lenses, 'boolean' },
+    { 'ui.inlay_hints', cfg.ui and cfg.ui.inlay_hints, 'boolean' },
+    { 'ui.inline_hints', cfg.ui and cfg.ui.inline_hints, 'boolean' },
     { 'tools', cfg.tools, 'table' },
   }
 

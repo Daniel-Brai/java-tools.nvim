@@ -23,10 +23,8 @@
 ---stays in the code. The next run of the app takes the split over. Debug starts the same target
 ---under nvim-dap (see `java-tools.tools.debug`) and says nvim-dap is needed when it is missing.
 ---
----Neovim draws lenses as virtual lines, so a click on the lens line runs it (Run or Debug,
----by where you click), and so does a click in the sign or number column of a main. Other
----clicks are left alone. Code lenses are turned on for Java buffers. Options of the tool:
----`lens = false` keeps them off, `click = false` leaves the mouse alone.
+---The lenses sit at the end of the line, `▶ Run  Debug`, so the code never moves (see
+---`java-tools.lens`). A click on one runs it. `ui.lenses` and `:Java ui lenses` switch them.
 ---
 ---Actions, keys under the prefix:
 ---  `:Java run play`          x p  run the main under the cursor or of this file
@@ -135,9 +133,5 @@ M.server = {
     end,
   },
 }
-
-function M.setup()
-  require('java-tools.tools.run.play.click').setup()
-end
 
 return M

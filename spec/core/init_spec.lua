@@ -29,6 +29,7 @@ describe('config check', function()
       runtimes = 'auto',
       jdtls = { jvm_args = {}, settings = {}, root_markers = {}, workspace_dir = '/w', lombok = true },
       keymaps = { prefix = '<leader>j' },
+      ui = { lenses = true, inlay_hints = true, inline_hints = true },
       tools = {},
     }
   end
@@ -45,6 +46,20 @@ describe('config check', function()
     cfg = base()
     cfg.tools = { maven = { enabled = 'yes' } }
     assert.truthy(check.validate(cfg):find('tools.maven.enabled'))
+  end)
+
+  it('checks the ui switches', function()
+    local cfg = base()
+    cfg.ui.inline_hints = 'no'
+    assert.truthy(check.validate(cfg):find('ui.inline_hints'))
+
+    cfg = base()
+    cfg.ui = { lenses = 1 }
+    assert.truthy(check.validate(cfg):find('ui.lenses'))
+
+    cfg = base()
+    cfg.ui = false
+    assert.truthy(check.validate(cfg):find('ui'))
   end)
 end)
 

@@ -8,6 +8,7 @@
 ---@field trusted string[]|boolean
 ---@field jdtls java-tools.JdtlsConfig
 ---@field keymaps table<string, string|false>|false
+---@field ui { lenses: boolean, inlay_hints: boolean, inline_hints: boolean }
 ---@field tools table<string, table>
 
 ---@class java-tools.JdtlsConfig
@@ -53,6 +54,13 @@ local default_config = {
     prefix = '<leader>j',
   },
 
+  ui = {
+    lenses = true,
+    -- Parameter names inside calls crowd the code, so they wait until asked for.
+    inlay_hints = false,
+    inline_hints = true,
+  },
+
   tools = {},
 }
 
@@ -76,6 +84,11 @@ end
 
 if opts and opts.keymaps == false then
   config.keymaps = false
+end
+
+-- `tools.run.lens = false` was how to keep the code lenses off.
+if opts and opts.tools and opts.tools.run and opts.tools.run.lens == false and not (opts.ui and opts.ui.lenses) then
+  config.ui.lenses = false
 end
 
 local err = require('java-tools.config.check').validate(config)

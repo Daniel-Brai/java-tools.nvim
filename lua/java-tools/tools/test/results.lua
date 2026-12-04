@@ -100,7 +100,7 @@ function M.mark(r)
   local virt = { { ' ' .. icon[1], icon[2] } }
 
   if r.duration and r.status ~= 'running' then
-    table.insert(virt, { (' %dms'):format(math.floor(r.duration)), 'Comment' })
+    table.insert(virt, { (' %dms'):format(math.floor(r.duration)), require('java-tools.core.decor').HL })
   end
 
   if r.status == 'failed' and r.message then

@@ -161,11 +161,17 @@ end
 ---@param name string
 ---@param count integer
 local function hint(buf, row, name, count)
+  local decor = require('java-tools.core.decor')
+
+  if not decor.is('inline_hints') then
+    return
+  end
+
   local prefix = config.keymaps and config.keymaps.prefix or '<leader>j'
   local text = ('  import %s? %d choices, %sii'):format(name, count, prefix)
 
   pcall(vim.api.nvim_buf_set_extmark, buf, ns, row, 0, {
-    virt_text = { { text, 'DiagnosticHint' } },
+    virt_text = { { text, decor.HL } },
     virt_text_pos = 'eol',
   })
 end

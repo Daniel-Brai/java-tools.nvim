@@ -109,6 +109,7 @@ M.GROUPS = {
   t = 'Test',
   T = 'Testcontainers',
   u = 'Upgrade with OpenRewrite',
+  v = 'UI decorations',
   w = 'Flyway',
   W = 'Liquibase',
   x = 'Run and apps',

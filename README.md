@@ -84,7 +84,8 @@ Each feature is a tool in its own folder under `lua/java-tools/tools/`, and the 
 | debug | nvim-dap for main classes, source files and tests with a Debug lens above every main, breakpoint, step, run to cursor and evaluate keys, values in nvim-dap-ui or its own widgets, attach to a JVM, hot swap on save |
 | concurrency | Virtual threads, structured concurrency and scoped values judged by your Java version, CompletableFuture, `@Async` and Reactor checks with fixes, and a live view of an app's threads |
 | modern | Modern Java for your Java version, each with a fix that compiles: pattern matching, switch expressions and patterns, records, text blocks, sealed hierarchies, `isBlank`, `Stream.toList()`, and a whole-file "Modernize this file" |
-| run | A Run and Debug code lens above every main (classic, instance, compact source file, `@SpringBootApplication`) that starts it at once in a terminal at the bottom, with a click on the lens and keys. Run configurations with VM options, env vars and profiles, groups that start several services, and import from `.idea`. A Java file outside a Maven or Gradle build runs as it is: a compact source file, an instance main, module imports and the files of its folder it uses, on the JDK whose Java version supports them (with the preview flags where it needs them) |
+| run | `▶ Run  Debug` code lenses at the end of the line of every main (classic, instance, compact source file, `@SpringBootApplication`) that starts it at once in a terminal at the bottom, with a click on the lens and keys. Run configurations with VM options, env vars and profiles, groups that start several services, and import from `.idea`. A Java file outside a Maven or Gradle build runs as it is: a compact source file, an instance main, module imports and the files of its folder it uses, on the JDK whose Java version supports them (with the preview flags where it needs them) |
+| ui | One switch for what is drawn in Java buffers: code lenses (at the end of their line), inlay hints and the inline text of hint diagnostics, `:Java ui toggle` |
 | maven | A Maven panel, goals per module with errors in quickfix, Maven Central search and add, upgrades, conflicts with fixes |
 | gradle | The same for Gradle with Kotlin DSL, named version catalogs, task completion and wrapper upgrades, run on a JDK the wrapper supports |
 | deps | Known vulnerabilities from OSV as diagnostics on every dependency and plugin, transitive ones on the dependency that pulls them in, with a fix to the first release that has none. `:Java deps audit` for the whole project and `:Java deps licenses` for a license report with a deny list |
@@ -122,8 +123,10 @@ It uses the run configuration you have for that main, or makes one. Spring Boot 
 Debug starts the same target under [nvim-dap](https://github.com/mfussenegger/nvim-dap), including Spring Boot apps and files outside a build. nvim-dap is optional: without it everything else works and Debug says it is needed.
 When the program starts, [nvim-dap-ui](https://github.com/rcarriga/nvim-dap-ui) opens if you have it, else the scopes open in a sidebar, and both close when the session ends. [nvim-dap-virtual-text](https://github.com/theHamsta/nvim-dap-virtual-text) shows values beside the code when installed.
 
-Neovim draws code lenses as virtual lines. Click the lens line to run it (Run or Debug, by where you click), or click the sign or number column of the line of the main. Every other click works as before.
-Code lenses are turned on for Java buffers. Set `tools.run.lens = false` to keep them off and `tools.run.click = false` to leave the mouse alone.
+Code lenses sit at the end of the line they belong to, dim, in one text: `▶ Run  Debug  1 reference`. Neovim's own lens display puts them on lines above the code and pushes every declaration down, so java-tools draws them itself and the code never moves. The lenses of jdtls, Spring and the other tools of the plugin go through the same renderer, with Run and Debug first. Click a title to run it: `▶ Run`, `Debug`, a references count, `Send request`. Every other click works as before.
+Restyle the text with the `JavaToolsLens` highlight group (it links to `LspCodeLens`).
+
+`:Java ui toggle` (`<leader>jvv`) switches every decoration off and on again, in all Java buffers and in those you open later: the lenses, LSP inlay hints and the end-of-line text of the plugin's hint diagnostics, like the virtual threads hint (the diagnostics stay in the signs, `vim.diagnostic.open_float` and the quickfix list). `:Java ui lenses` (`<leader>jvl`), `:Java ui hints` (`<leader>jvh`) and `:Java ui inline` (`<leader>jvi`) switch one kind, and `on` or `off` after them sets it. `ui = { lenses = true, inlay_hints = false, inline_hints = true }` in the config sets where a session starts. Inlay hints start off, since parameter names inside calls crowd the code.
 
 | Key | Action |
 | --- | --- |
@@ -163,10 +166,10 @@ vim.g.java_tools = {
     ['test.nearest'] = '<leader>tt',
     ['maven.add'] = false,
   },
+  ui = { lenses = true, inlay_hints = false, inline_hints = true }, -- what is drawn in Java buffers, `:Java ui toggle`
   tools = {
     format = { on_save = true },
     docker = { enabled = false },
-    run = { lens = true, click = true }, -- code lenses on Java buffers, clicking them
     spring = { memory = '2G' },
     gradle = { java_home = '~/.sdkman/candidates/java/21.0.9-tem' },
     maven = {

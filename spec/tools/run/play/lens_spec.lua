@@ -37,7 +37,7 @@ describe('the Run and Debug lenses', function()
         return l.range.start.line
       end, found)
     )
-    -- Debug is a column after Run, which keeps Neovim's unstable sort from swapping them.
+    -- Debug is a column after Run, which keeps a sort by column from swapping them.
     assert.same(
       { 4, 5 },
       vim.tbl_map(function(l)

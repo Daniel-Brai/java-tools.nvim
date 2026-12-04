@@ -29,8 +29,7 @@ function M.code_lens(ctx)
       local pos = lsputil.pos(ctx.lines, m.row, (ctx.lines[m.row + 1]:find('%S') or 1) - 1)
       local args = { mains.target(ctx, m) }
 
-      -- Neovim sorts the lenses of a row by column, and that sort is not stable. Debug sits one
-      -- column after Run so that the order never changes.
+      -- Debug sits one column after Run, so a sort by column keeps the order.
       out[#out + 1] = {
         range = { start = pos, ['end'] = pos },
         command = { title = M.RUN_TITLE, command = M.RUN, arguments = args },

@@ -15,6 +15,7 @@
 ---    settings = { java = { format = { enabled = false } } },
 ---  },
 ---  keymaps = { prefix = '<leader>j' },
+---  ui = { inlay_hints = true },
 ---  tools = {
 ---    thymeleaf = { enabled = false },
 ---    maven = { offline = true },
@@ -44,6 +45,7 @@ vim.g.java_tools = vim.g.java_tools
 ---`true` trusts every project. See |java-tools.trust|.
 ---@field jdtls? java-tools.jdtls.Opts
 ---@field keymaps? java-tools.keymaps.Opts|false Buffer keys in Java buffers. `false` sets none.
+---@field ui? java-tools.ui.Opts What is drawn inside Java buffers. `:Java ui` switches it for the session.
 ---@field tools? table<string, java-tools.tool.Opts> Options per tool, by folder name. Every tool takes `enabled`.
 
 ---@class java-tools.install.Opts
@@ -72,6 +74,11 @@ vim.g.java_tools = vim.g.java_tools
 ---@field prefix? string Leader for every tool key. Default `<leader>j`.
 ---@field [string] string|false Set a key by `tool.action`, like `['test.nearest'] = '<leader>tt'`, for any action,
 ---or `false` to drop it.
+
+---@class java-tools.ui.Opts
+---@field lenses? boolean Code lenses of jdtls, the plugin and Spring, at the end of their line. Default true.
+---@field inlay_hints? boolean LSP inlay hints in Java buffers. Default false.
+---@field inline_hints? boolean End-of-line text of the plugin's HINT diagnostics. Default true.
 
 ---@class java-tools.tool.Opts
 ---@field enabled? boolean

@@ -574,6 +574,18 @@ Testcontainers: declared containers, checks, start and stop, database datasource
   up                     Tu    Start the containers of a test class or dev application
 
 ------------------------------------------------------------------------------
+UI                                                             *java-tools.ui*
+
+Switch code lenses, inlay hints and inline hints
+
+  hints                  vh    Switch inlay hints
+  inline                 vi    Switch inline text of hint diagnostics
+  lenses                 vl    Switch code lenses
+  off                          Switch every decoration off
+  on                           Switch every decoration on
+  toggle                 vv    Switch every decoration off, or on
+
+------------------------------------------------------------------------------
 XML                                                           *java-tools.xml*
 
 XML completion, validation and docs through LemMinX
