@@ -92,6 +92,7 @@ function M.spawn(app, env, cwd, argfile)
   app.buf = buf
 
   local partial = ''
+  local was_normal = vim.fn.mode() == 'n'
 
   local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
     app.job = vim.fn.jobstart(app.cmd, {
@@ -134,6 +135,8 @@ function M.spawn(app, env, cwd, argfile)
     })
   end)
 
+  M.keep_normal(was_normal)
+
   if not ok then
     app.job = 0
     util.error('Could not start ' .. app.name .. ': ' .. tostring(err))
@@ -167,6 +170,46 @@ local function window_of_last_run(app)
   end
 end
 
+---Undoes insert mode a `TermOpen` autocmd started for a terminal that runs in the
+---background. A common `TermOpen term://* startinsert` applies it to the window the user is
+---in, so typing a command would land in the code.
+---@param was_normal boolean Whether Neovim was in normal mode before the terminal started.
+function M.keep_normal(was_normal)
+  if not was_normal then
+    return
+  end
+
+  local function undo()
+    if vim.fn.mode() == 'i' and not M.in_terminal() then
+      vim.cmd.stopinsert()
+    end
+  end
+
+  vim.schedule(undo)
+
+  -- The terminal may start a moment later, so insert mode can come after the check above.
+  local id = vim.api.nvim_create_autocmd('ModeChanged', {
+    pattern = '*:i',
+    once = true,
+    callback = function()
+      vim.schedule(undo)
+    end,
+  })
+
+  vim.defer_fn(function()
+    pcall(vim.api.nvim_del_autocmd, id)
+  end, M.KEEP_NORMAL_MS)
+end
+
+-- How long after an app's terminal starts that insert mode is taken as the terminal's doing.
+M.KEEP_NORMAL_MS = 600
+
+---Whether the user is in a terminal buffer, where insert mode is theirs to keep.
+---@return boolean
+function M.in_terminal()
+  return vim.bo.buftype == 'terminal'
+end
+
 ---Shows the log terminal of an app in a split at the bottom. A run of an app that has a
 ---log window open takes that window over, and the cursor stays in the code.
 ---@param app java-tools.run.App
@@ -194,13 +237,17 @@ function M.show(app)
     return
   end
 
-  vim.cmd('botright split')
-  vim.api.nvim_win_set_buf(0, app.buf)
-  vim.api.nvim_win_set_height(0, math.max(10, math.floor(vim.o.lines * 0.3)))
-  vim.cmd('normal! G')
-  vim.cmd('wincmd p')
-  -- A TermOpen autocmd may have started insert mode. The code window must not keep it.
-  vim.cmd.stopinsert()
+  -- Opened without entering it: entering a terminal fires BufEnter, and a common
+  -- `BufEnter term://*` startinsert would carry insert mode back into the code.
+  local win = vim.api.nvim_open_win(app.buf, false, {
+    split = 'below',
+    win = -1,
+    height = math.max(10, math.floor(vim.o.lines * 0.3)),
+  })
+
+  vim.api.nvim_win_call(win, function()
+    vim.cmd('normal! G')
+  end)
 end
 
 return M

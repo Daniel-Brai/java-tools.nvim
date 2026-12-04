@@ -218,6 +218,11 @@ function M.watch()
     else
       M.close_sidebar()
     end
+
+    -- Values of the last stop would stay in the code after the program ends.
+    pcall(function()
+      require('nvim-dap-virtual-text.virtual_text').clear_virtual_text()
+    end)
   end
 
   dap.listeners.before.event_terminated[LISTENER] = close

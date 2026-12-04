@@ -87,6 +87,104 @@ describe('the log window of an app', function()
     vim.cmd('silent only')
   end)
 
+  describe('after a TermOpen autocmd starts insert mode', function()
+    local stopped, restores
+
+    ---Insert mode as a TermOpen `startinsert` leaves it, in a terminal or in the code.
+    local function insert_in(terminal)
+      restores = {
+        support.stub(spawn, {
+          KEEP_NORMAL_MS = 50,
+          in_terminal = function()
+            return terminal
+          end,
+        }),
+        support.stub(vim.fn, {
+          mode = function()
+            return 'i'
+          end,
+        }),
+        support.stub(vim.cmd, {
+          stopinsert = function()
+            stopped = stopped + 1
+          end,
+        }),
+      }
+    end
+
+    local function settle()
+      vim.wait(100, function()
+        return false
+      end)
+
+      for _, restore in ipairs(restores) do
+        restore()
+      end
+    end
+
+    before_each(function()
+      stopped = 0
+    end)
+
+    it('leaves insert mode the user was already in', function()
+      insert_in(false)
+      spawn.keep_normal(false)
+      settle()
+
+      assert.equal(0, stopped)
+    end)
+
+    it('leaves insert mode in a terminal the user is in', function()
+      insert_in(true)
+      spawn.keep_normal(true)
+      settle()
+
+      assert.equal(0, stopped)
+    end)
+
+    it('ends insert mode that starts a moment after the terminal', function()
+      insert_in(false)
+      spawn.keep_normal(true)
+      vim.wait(20, function()
+        return false
+      end)
+
+      local before = stopped
+      vim.api.nvim_exec_autocmds('ModeChanged', { pattern = 'n:i' })
+      settle()
+
+      assert.is_true(stopped > before)
+    end)
+
+    it('ends insert mode that started by itself in the code', function()
+      insert_in(false)
+      spawn.keep_normal(true)
+      settle()
+
+      assert.equal(1, stopped)
+    end)
+  end)
+
+  it('never enters the log, so a BufEnter autocmd on terminals cannot fire', function()
+    local entered = 0
+    local group = vim.api.nvim_create_augroup('spawn_spec_enter', { clear = true })
+
+    vim.api.nvim_create_autocmd('BufEnter', {
+      group = group,
+      callback = function(ev)
+        if ev.buf ~= vim.api.nvim_win_get_buf(code) then
+          entered = entered + 1
+        end
+      end,
+    })
+
+    spawn.show(app(1, 'Shop'))
+    vim.api.nvim_del_augroup_by_id(group)
+
+    assert.equal(0, entered)
+    assert.equal(code, vim.api.nvim_get_current_win())
+  end)
+
   it('opens at the bottom and leaves the cursor in the code', function()
     spawn.show(app(1, 'Shop'))
 

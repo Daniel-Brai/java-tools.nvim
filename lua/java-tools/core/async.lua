@@ -95,7 +95,22 @@ end
 ---@param opts table
 ---@return T|nil
 function M.select(items, opts)
-  return M.await(vim.ui.select, items, opts)
+  -- Pickers like Telescope answer from inside their insert-mode prompt mapping. Going on
+  -- once that mapping is done, in normal mode, keeps a file the caller opens next out of
+  -- insert mode.
+  local picked = M.await(function(list, o, cb)
+    vim.ui.select(list, o, function(choice)
+      vim.schedule(function()
+        if vim.fn.mode() == 'i' then
+          vim.cmd.stopinsert()
+        end
+
+        cb(choice)
+      end)
+    end)
+  end, items, opts)
+
+  return picked
 end
 
 ---Waits for `vim.ui.input` inside a coroutine.

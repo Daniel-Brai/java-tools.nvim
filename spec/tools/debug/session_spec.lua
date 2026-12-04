@@ -195,6 +195,23 @@ describe('the debug keys', function()
       }
     end)
 
+    it('clears the values nvim-dap-virtual-text left in the code when the program ends', function()
+      local cleared = 0
+
+      restores[#restores + 1] = support.modules {
+        ['nvim-dap-virtual-text.virtual_text'] = {
+          clear_virtual_text = function()
+            cleared = cleared + 1
+          end,
+        },
+      }
+
+      session.watch()
+      dap.listeners.before.event_terminated['java-tools.debug.ui']()
+
+      assert.equal(1, cleared)
+    end)
+
     it('opens nvim-dap-ui when the program starts and closes it when it ends', function()
       session.watch()
       dap.listeners.after.event_initialized['java-tools.debug.ui']()
