@@ -122,44 +122,75 @@ function M.fixed(rule, text, java, opts)
   return M.apply(text, problems[1].fix.edits)
 end
 
----Compiles `text` with `javac --release`.
+---The newest JDK found, when it can compile for `release`. The java on PATH can be older,
+---like the Java 17 of a CI runner that has newer JDKs installed beside it.
+---@param release integer
+---@return java-tools.Jdk|nil
+local function jdk_for(release)
+  local newest = require('java-tools.core.runtimes').find()[1]
+
+  return newest and newest.major >= release and newest or nil
+end
+
+---Marks the running spec pending, which ends it. Busted only gives `pending` to the spec
+---function itself, so this takes it from there, two calls up. Callers must not tail call it.
+---@param release integer
+local function no_jdk(release)
+  getfenv(3).pending(('no JDK %d or newer installed'):format(release))
+end
+
+---Compiles `text` with `javac --release` of `jdk`.
+---@param jdk java-tools.Jdk
 ---@param text string
 ---@param release integer
 ---@param file? string Name of the file, the first class of the source by default.
 ---@return boolean ok, string errors, string dir
-function M.javac(text, release, file)
+local function javac(jdk, text, release, file)
   local dir = vim.fn.tempname()
   local path = ('%s/%s.java'):format(dir, file or select(2, main_class(text)))
 
   vim.fn.mkdir(dir, 'p')
   vim.fn.writefile(vim.split(text, '\n'), path)
 
-  local cmd = { 'javac', '-J-Xmx256m', '--release', tostring(release), '-d', dir, path }
+  local cmd = { jdk.path .. '/bin/javac', '-J-Xmx256m', '--release', tostring(release), '-d', dir, path }
   local done = vim.system(cmd, { text = true }):wait()
 
   return done.code == 0, done.stderr or '', dir
 end
 
----Asserts that `text` compiles on `release`.
+---Asserts that `text` compiles on `release`. The spec is pending when no JDK can compile for it.
 ---@param text string
 ---@param release integer
 ---@param file? string
 function M.compiles(text, release, file)
-  local ok, errors = M.javac(text, release, file)
+  local jdk = jdk_for(release)
+
+  if not jdk then
+    no_jdk(release)
+  end
+
+  local ok, errors = javac(jdk, text, release, file)
 
   assert.is_true(ok, errors .. '\n' .. text)
 end
 
----Compiles `text`, runs its first class and gives what it printed.
+---Compiles `text`, runs its first class and gives what it printed. The spec is pending when no
+---JDK can compile for `release`.
 ---@param text string
 ---@param release integer
 ---@return string
 function M.run(text, release)
-  local ok, errors, dir = M.javac(text, release)
+  local jdk = jdk_for(release)
+
+  if not jdk then
+    no_jdk(release)
+  end
+
+  local ok, errors, dir = javac(jdk, text, release)
 
   assert.is_true(ok, errors)
 
-  local cmd = { 'java', '-Xmx64m', '-XX:TieredStopAtLevel=1', '-cp', dir, (main_class(text)) }
+  local cmd = { jdk.java, '-Xmx64m', '-XX:TieredStopAtLevel=1', '-cp', dir, (main_class(text)) }
 
   return vim.system(cmd, { text = true }):wait().stdout
 end
