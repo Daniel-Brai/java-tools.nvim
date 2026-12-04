@@ -63,6 +63,25 @@ end
 
 ---Opens the form.
 ---@param meta table Initializr metadata
+---The newest Java version Initializr offers that is installed here, so the project runs at
+---once. Nil when none of them is.
+---@param meta table Initializr metadata.
+---@return string|nil
+function M.java_default(meta)
+  local runtimes = require('java-tools.core.runtimes')
+  local best
+
+  for _, v in ipairs(meta.javaVersion.values) do
+    local major = tonumber(v.id)
+
+    if major and runtimes.jdk(major) and (not best or major > tonumber(best)) then
+      best = v.id
+    end
+  end
+
+  return best
+end
+
 ---@param opts { mode: 'new'|'add', req?: table, on_generate: fun(state: java-tools.initializr.State) }
 function M.open(meta, opts)
   local req = {
@@ -79,16 +98,7 @@ function M.open(meta, opts)
     dependencies = {},
   }
 
-  -- The newest JDK installed is the sensible default when Initializr offers it.
-  local jdk = require('java-tools.core.runtimes').jdk()
-
-  if jdk then
-    for _, v in ipairs(meta.javaVersion.values) do
-      if tonumber(v.id) == jdk.major then
-        req.javaVersion = v.id
-      end
-    end
-  end
+  req.javaVersion = M.java_default(meta) or req.javaVersion
 
   req = vim.tbl_extend('force', req, opts.req or {})
 
