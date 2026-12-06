@@ -11,6 +11,9 @@
 ---  changed: it is read at once with `size`, `get`, `stream` and the like, or it is kept
 ---  in a local variable that is only read the same way. `toList()` returns an unmodifiable
 ---  list. Files that use Reactor are left alone, since `Flux.collect` has no `toList`.
+---  `new Locale(language)`, `new Locale(language, country)` and the three argument form become
+---  `Locale.of(...)` (Java 19, where the constructors are deprecated). A file that imports
+---  another `Locale` than the one of `java.util` is left alone.
 ---@brief ]]
 
 local code = require('java-tools.tools.modern.code')
@@ -156,6 +159,23 @@ local function to_list(f, k)
   end
 end
 
+---`new Locale(...)` with one to three arguments, at the `Locale` token `k`.
+---@param f java-tools.concurrency.File
+---@param k integer
+---@return table|nil
+local function locale(f, k)
+  local close = f:is(k - 1, 'new') and f:is(k + 1, '(') and f:pair(k + 1)
+  local count = close and #f:args(k + 1) or 0
+  local imported = f.text:match('import%s+([%w_.]+)%.Locale%s*;')
+
+  if count >= 1 and count <= 3 and (not imported or imported == 'java.util') then
+    return code.hint(f, k - 1, close, 'locale-of', 'Locale.of() replaces the deprecated constructor', {
+      title = 'Use Locale.of()',
+      edits = { f:replace(k - 1, k + 1, 'Locale.of(') },
+    })
+  end
+end
+
 ---@param f java-tools.concurrency.File
 ---@return table[]
 function M.check(f)
@@ -163,6 +183,7 @@ function M.check(f)
   local blanks = facts.supported('is_blank', f.major, f.preview)
   local optionals = facts.supported('optional_is_empty', f.major, f.preview)
   local lists = facts.supported('stream_to_list', f.major, f.preview)
+  local locales = facts.supported('locale_of', f.major, f.preview)
 
   for name in pairs(REACTIVE) do
     lists = lists and not f:names()[name]
@@ -177,6 +198,8 @@ function M.check(f)
       found = empty(f, k)
     elseif t.t == 'ident' and t.v == 'collect' and lists then
       found = to_list(f, k)
+    elseif t.t == 'ident' and t.v == 'Locale' and locales then
+      found = locale(f, k)
     end
 
     out[#out + 1] = found or nil

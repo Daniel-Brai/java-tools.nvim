@@ -91,6 +91,28 @@ describe('Stream.toList', function()
   end)
 end)
 
+describe('Locale.of', function()
+  local text = fixture.text('modern/small/LocaleConstructors.java')
+
+  it('is not offered below Java 19, or for another Locale class', function()
+    assert.same({}, check('small', text, 17))
+    assert.same({}, check('small', fixture.text('modern/small/LocaleOther.java'), 21))
+  end)
+
+  it('replaces the constructors of one, two and three arguments and compiles', function()
+    local problems = check('small', text, 19)
+
+    assert.equal(3, #problems)
+
+    local result = apply_all(text, problems)
+
+    assert.is_truthy(result:find('return Locale.of("en");', 1, true))
+    assert.is_truthy(result:find('return Locale.of("en", "US");', 1, true))
+    assert.is_truthy(result:find('return Locale.of("en", "US", "POSIX");', 1, true))
+    compiles(result, 19)
+  end)
+end)
+
 describe('collection factories', function()
   local text = fixture.text('modern/small/Factories.java')
 

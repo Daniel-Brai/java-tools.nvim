@@ -17,12 +17,18 @@
 ---  Sealed classes: preview in 15 and 16, final in 17 (JEP 409).
 ---  Pattern matching for switch: preview in 17 to 20, final in 21 (JEP 441).
 ---  Record patterns: preview in 19 and 20, final in 21 (JEP 440).
+---  Sequenced collections and `Math.clamp`: final in 21 (JEP 431).
+---  Unnamed variables: preview in 21 (JEP 443), final in 22 (JEP 456).
+---  `Locale.of`: 19.
+---
+---A feature may have only a `preview`, with no `final` yet. It then counts only when the
+---build enables preview.
 ---@brief ]]
 
 local M = {}
 
 ---@class java-tools.modern.Feature
----@field final integer First release where it is final.
+---@field final? integer First release where it is final, nil while it is only a preview.
 ---@field preview? integer First release where it was a preview.
 
 ---@type table<string, java-tools.modern.Feature>
@@ -39,6 +45,10 @@ M.FEATURES = {
   sealed = { final = 17, preview = 15 },
   switch_patterns = { final = 21, preview = 17 },
   record_patterns = { final = 21, preview = 19 },
+  sequenced = { final = 21 },
+  math_clamp = { final = 21 },
+  unnamed = { final = 22, preview = 21 },
+  locale_of = { final = 19 },
 }
 
 ---Whether `feature` can be written on Java `major`.
@@ -53,7 +63,11 @@ function M.supported(feature, major, preview)
     return false
   end
 
-  return major >= f.final or (preview and f.preview ~= nil and major >= f.preview)
+  if f.final and major >= f.final then
+    return true
+  end
+
+  return preview == true and f.preview ~= nil and major >= f.preview
 end
 
 return M

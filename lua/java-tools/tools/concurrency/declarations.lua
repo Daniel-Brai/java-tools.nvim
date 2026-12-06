@@ -58,12 +58,14 @@ return function(File)
     return out
   end
 
-  ---The type `name` was last declared with before token `at`, so a name that other
-  ---methods declare with other types still resolves.
+  ---Where the type `name` was last declared with before token `at` is written: the token of
+  ---the type name and the `<` of its type arguments, when it has some. Declarations whose
+  ---type name `accept` refuses are passed over.
   ---@param name string
   ---@param at integer
-  ---@return string|nil
-  function File:type_before(name, at)
+  ---@param accept fun(type: string): boolean
+  ---@return integer|nil type, integer|nil open
+  function File:declaration(name, at, accept)
     for k = at - 1, 2, -1 do
       local nxt = self.toks[k + 1]
 
@@ -73,7 +75,7 @@ return function(File)
         and nxt.t == 'op'
         and (nxt.v == ';' or nxt.v == '=' or nxt.v == ',' or nxt.v == ')' or nxt.v == ':')
       then
-        local before = k - 1
+        local before, open = k - 1, nil
 
         if self:is(before, '>') then
           local depth = 0
@@ -88,16 +90,30 @@ return function(File)
             before = before - 1
           end
 
+          open = before
           before = before - 1
         end
 
         local ty = self:name(before)
 
-        if ty and ty:match('^%u') then
-          return ty
+        if ty and accept(ty) then
+          return before, open
         end
       end
     end
+  end
+
+  ---The type `name` was last declared with before token `at`, so a name that other
+  ---methods declare with other types still resolves.
+  ---@param name string
+  ---@param at integer
+  ---@return string|nil
+  function File:type_before(name, at)
+    local ty = self:declaration(name, at, function(text)
+      return text:match('^%u') ~= nil
+    end)
+
+    return ty and self:name(ty) or nil
   end
 
   ---Token indexes of every identifier, by name, in file order.

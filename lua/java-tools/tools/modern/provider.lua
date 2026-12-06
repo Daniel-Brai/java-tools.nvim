@@ -14,7 +14,20 @@
 
 local analysis = require('java-tools.tools.concurrency.analysis')
 
-local RULES = { 'instanceof', 'switch', 'patterns', 'records', 'textblock', 'var', 'sealed', 'small', 'literals' }
+local RULES = {
+  'instanceof',
+  'switch',
+  'patterns',
+  'records',
+  'textblock',
+  'var',
+  'sealed',
+  'small',
+  'literals',
+  'sequenced',
+  'clamp',
+  'unnamed',
+}
 
 ---Whether the `var` hint is turned on in the config.
 ---@return boolean

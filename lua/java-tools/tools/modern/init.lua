@@ -16,10 +16,14 @@
 ---  - interfaces and abstract classes with every implementation in the file, switched
 ---    over by case, as sealed hierarchies (17)
 ---  - `isBlank` (11), `List.of` and `Map.of` for literals (9), `Stream.toList()` for a list
----    nobody changes (16), `Optional.isEmpty()` (11)
+---    nobody changes (16), `Optional.isEmpty()` (11), `Locale.of` (19)
+---  - `getFirst`, `getLast`, `removeFirst` and `removeLast` for lists (21)
+---  - `Math.clamp` for a `max` around a `min` (21)
+---  - `_` for a catch or lambda parameter nobody uses (22, or 21 with preview)
 ---
 ---The code action "Modernize this file" applies every fix that is safe everywhere. Records,
----sealed hierarchies and `var` are left out of it, because they change more than a line.
+---sealed hierarchies and `var` are left out of it, because they change more than a line, and so
+---are the list methods, which throw another exception on an empty list.
 ---
 ---Config:
 ---  `tools.modern.var = true`  suggest `var`

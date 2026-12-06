@@ -21,6 +21,17 @@ describe('what each Java release allows', function()
     assert.is_false(facts.supported('var', nil, true))
   end)
 
+  it('copes with a feature that is only a preview', function()
+    facts.FEATURES.only_preview = { preview = 21 }
+
+    assert.is_false(facts.supported('only_preview', 21, false))
+    assert.is_false(facts.supported('only_preview', 20, true))
+    assert.is_true(facts.supported('only_preview', 21, true))
+    assert.is_true(facts.supported('only_preview', 25, true))
+
+    facts.FEATURES.only_preview = nil
+  end)
+
   it('offers nothing when the project has no Java version', function()
     assert.same({}, check('instanceof', CAST, nil))
   end)
