@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.0](https://github.com/Daniel-Brai/java-tools.nvim/compare/v0.1.0...v0.2.0) (2026-12-06)
+
+
+### Features
+
+* flight recordings, heap dumps and jvm flag presets ([8a15609](https://github.com/Daniel-Brai/java-tools.nvim/commit/8a15609de41e43621e71dbd172b88bb1c4ca4daf))
+* java.time rewrites for date, calendar and formatter ([4098224](https://github.com/Daniel-Brai/java-tools.nvim/commit/4098224ef482df8011ffb67c7ca1b0fb3632dbb3))
+* javadoc skeletons ([d6cf39b](https://github.com/Daniel-Brai/java-tools.nvim/commit/d6cf39ba8e35416021e02ff072bf008dc50a475f))
+* mockito fields, test snippets and failure jumps ([2313a3b](https://github.com/Daniel-Brai/java-tools.nvim/commit/2313a3b275a00ba0b1718a38b100ad2d3108aebc))
+* optional, map, iterator and boolean fixes in the ssr catalog ([0ea30dd](https://github.com/Daniel-Brai/java-tools.nvim/commit/0ea30dd5529c16cb64ca0a1f49ba2b96619aec06))
+* sequenced, clamp, unnamed and locale checks ([17b5b64](https://github.com/Daniel-Brai/java-tools.nvim/commit/17b5b645535b3e74e3584dd96540d2a0be58999e))
+
+
+### Bug Fixes
+
+* read the type of locals and parameters from jdtls hovers ([a5a544f](https://github.com/Daniel-Brai/java-tools.nvim/commit/a5a544f6782848f291b65d7acf7e92da14a8a132))
+
 ## 0.1.0 (2026-12-04)
 
 
