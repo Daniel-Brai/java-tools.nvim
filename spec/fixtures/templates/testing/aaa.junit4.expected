@@ -1,0 +1,11 @@
+@Test
+public void ${1:name}() {
+	// Arrange
+	$2
+
+	// Act
+	$3
+
+	// Assert
+	$0
+}

@@ -1,0 +1,31 @@
+package com.acme.shop;
+
+import java.util.List;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import com.acme.billing.PaymentClient;
+import com.acme.stock.Warehouse;
+
+@RunWith(MockitoJUnitRunner.class)
+public class OrderServiceTest {
+    @Mock
+    private OrderRepository orders;
+
+    @Mock
+    private PaymentClient paymentClient;
+
+    @Mock
+    private List<Warehouse> warehouses;
+
+    @InjectMocks
+    private OrderService orderService;
+
+    @Test
+    public void works() {
+    }
+}

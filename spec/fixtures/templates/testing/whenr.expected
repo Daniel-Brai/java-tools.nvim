@@ -1,0 +1,1 @@
+when(${1:mock}.${2:call()}).thenReturn(${3:value});$0

@@ -6,6 +6,7 @@
 ---a recipe is only a name and the artifacts that hold it.
 ---@brief ]]
 
+local libs = require('java-tools.tools.test.libs')
 local version = require('java-tools.core.version')
 
 local M = {}
@@ -28,17 +29,6 @@ local SPRING = { 'rewrite-spring', 'rewrite-migrate-java' }
 local function boot_minor(p)
   local parsed = version.parse(p.spring_boot)
   return parsed and parsed.minor or 0
-end
-
----Whether the build names JUnit 4 and the project has not moved to JUnit 6 either.
----@param p java-tools.Project
----@return boolean
-local function junit4(p)
-  local found = p.text:find('<artifactId>junit</artifactId>', 1, true)
-    or p.text:find('junit:junit', 1, true)
-    or p.text:find('junit-vintage', 1, true)
-
-  return found ~= nil and (p.versions.junit or 0) < 6
 end
 
 ---The Java release of the build, nil when it names none.
@@ -160,7 +150,7 @@ M.CATALOG = {
     desc = 'Annotations, assertions, rules and runners become their Jupiter equivalents',
     recipe = 'org.openrewrite.java.testing.junit5.JUnit4to5Migration',
     artifacts = { 'rewrite-testing-frameworks' },
-    fits = junit4,
+    fits = libs.junit4,
   },
   {
     id = 'static',

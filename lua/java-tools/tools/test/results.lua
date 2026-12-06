@@ -127,21 +127,15 @@ function M.reset(keys)
   end
 end
 
----Finds the project file of a class, from known test locations or the source folders.
+---The file of a class in the project's source folders of `kinds`.
 ---@param class string
 ---@param root string
+---@param kinds string[]
 ---@return string|nil
-function M.file_of(class, root)
-  local outer = class:gsub('%$.*$', '')
-  local loc = M.locations[outer]
+function M.in_sources(class, root, kinds)
+  local rel = class:gsub('%$.*$', ''):gsub('%.', '/') .. '.java'
 
-  if loc then
-    return vim.uri_to_fname(loc.uri)
-  end
-
-  local rel = outer:gsub('%.', '/') .. '.java'
-
-  for _, kind in ipairs { 'test', 'main' } do
+  for _, kind in ipairs(kinds) do
     for _, dir in ipairs(require('java-tools.core.project').source_dirs(root, kind)) do
       local p = vim.fs.joinpath(dir, rel)
 
@@ -150,6 +144,20 @@ function M.file_of(class, root)
       end
     end
   end
+end
+
+---Finds the project file of a class, from known test locations or the source folders.
+---@param class string
+---@param root string
+---@return string|nil
+function M.file_of(class, root)
+  local loc = M.locations[class:gsub('%$.*$', '')]
+
+  if loc then
+    return vim.uri_to_fname(loc.uri)
+  end
+
+  return M.in_sources(class, root, { 'test', 'main' })
 end
 
 ---Publishes failure diagnostics and fills the quickfix list.

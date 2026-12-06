@@ -1,0 +1,3 @@
+org.opentest4j.AssertionFailedError: expected: <1> but was: <0>
+	at org.junit.jupiter.api.AssertionUtils.fail(AssertionUtils.java:55)
+	at com.acme.CartTest.checkoutWithPrices(CartTest.java:16)

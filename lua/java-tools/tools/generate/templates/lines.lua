@@ -15,6 +15,8 @@ local M = {}
 ---@field persistence? string `jakarta` or `javax`.
 ---@field subject? string Simple name of the class a test or repository is about.
 ---@field subject_kind? 'controller'|'repository'|'service'|'plain' Shapes the test template.
+---@field junit4? boolean The project writes JUnit 4 tests. Only the Mockito service test follows it.
+---@field deps? java-tools.generate.Dep[] Constructor parameters of the subject, which become Mockito fields.
 ---@field id_type? string Id type of a repository's entity. Default Long.
 ---@field boot_major? integer Spring Boot major version. Test slice packages moved in Boot 4, so an unknown version
 ---keeps the older ones that Boot 2 and 3 share.

@@ -10,12 +10,15 @@
 ---  itar                   indexed loop over the nearest array
 ---  ifn inn                if the nearest variable is null, is not null
 ---  thr todo               throw new ..., a TODO comment
+---  ate atx                AssertJ: isEqualTo, assertThatThrownBy (test sources, with AssertJ)
+---  whenr ver              Mockito: when().thenReturn(), verify() (test sources, with Mockito)
 ---
 ---In a class body:
 ---  psvm                   main method
 ---  psf psfs psfi prsf     constants
 ---  getm postm putm delm   Spring MVC handler methods
----  test before ptest      JUnit 5 test, setup method, parameterized test
+---  test before ptest      JUnit test, setup method, parameterized test (not on JUnit 4)
+---  aaa                    test with Arrange, Act and Assert sections, in the project's JUnit
 ---  log                    a logger, or @Slf4j when the project uses Lombok
 ---
 ---jdtls brings its own (sysout, fori, foreach, main, ...), so those aren't repeated.
@@ -32,6 +35,8 @@ local M = {}
 ---@field class_row integer|nil 0-based row of the enclosing class declaration.
 ---@field lines string[]
 ---@field test_source boolean The file is under a test source folder.
+---@field uses table<string, boolean> What the project depends on, like `mockito`.
+---@field flavour 'junit4'|'junit5' The JUnit the project's tests are written with.
 ---@field java integer|nil Java major of the project.
 
 ---@class java-tools.templates.Template
@@ -39,6 +44,7 @@ local M = {}
 ---@field where 'statement'|'class'
 ---@field desc string
 ---@field tests? boolean Only offered in test sources, where JUnit is on the classpath.
+---@field needs? string A project feature, like `assertj`, that the template is only offered with.
 ---@field body fun(env: java-tools.templates.Env): string|nil, string[]|nil, lsp.TextEdit[]|nil snippet, imports, extra
 ---edits
 
@@ -233,8 +239,12 @@ M.LIST = {
     prefix = 'test',
     where = 'class',
     tests = true,
-    desc = 'JUnit 5 test method',
-    body = function()
+    desc = 'JUnit test method',
+    body = function(env)
+      if env.flavour == 'junit4' then
+        return '@Test\npublic void ${1:name}() {\n\t$0\n}', { 'org.junit.Test' }
+      end
+
       return '@Test\nvoid ${1:name}() {\n\t$0\n}', { 'org.junit.jupiter.api.Test' }
     end,
   },
@@ -242,8 +252,12 @@ M.LIST = {
     prefix = 'before',
     where = 'class',
     tests = true,
-    desc = 'JUnit 5 @BeforeEach method',
-    body = function()
+    desc = 'JUnit @BeforeEach method, @Before on JUnit 4',
+    body = function(env)
+      if env.flavour == 'junit4' then
+        return '@Before\npublic void ${1:setUp}() {\n\t$0\n}', { 'org.junit.Before' }
+      end
+
       return '@BeforeEach\nvoid ${1:setUp}() {\n\t$0\n}', { 'org.junit.jupiter.api.BeforeEach' }
     end,
   },
@@ -252,7 +266,11 @@ M.LIST = {
     where = 'class',
     tests = true,
     desc = 'Parameterized test with @CsvSource',
-    body = function()
+    body = function(env)
+      if env.flavour == 'junit4' then
+        return nil
+      end
+
       return '@ParameterizedTest\n@CsvSource({\n\t"${1:input}, ${2:expected}",\n})\nvoid ${3:name}(${4:String input}, '
         .. '${5:String expected}) {\n\t$0\n}',
         { 'org.junit.jupiter.params.ParameterizedTest', 'org.junit.jupiter.params.provider.CsvSource' }
@@ -281,6 +299,9 @@ M.LIST = {
     end,
   },
 }
+
+-- Test snippets, for test sources only.
+vim.list_extend(M.LIST, require('java-tools.tools.test.templates').LIST)
 
 -- Templates of the concurrency tool, written for the project's Java.
 vim.list_extend(M.LIST, require('java-tools.tools.concurrency.templates').LIST)

@@ -34,6 +34,7 @@ local M = {}
 
 ---@class java-tools.Key
 ---@field [1] string Key after the prefix, like `tn`.
+---@field absolute? boolean `[1]` is the whole key, like `]t`, and no prefix goes before it.
 ---@field [2] string Action name.
 ---@field mode? string|string[] Default `n`.
 ---@field ft? string[] Filetypes. The action's, or java.

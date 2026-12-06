@@ -1,0 +1,1 @@
+assertThat(${1:actual}).isEqualTo(${2:expected});$0

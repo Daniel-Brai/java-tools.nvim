@@ -16,9 +16,13 @@
 ---  `:Java generate new {kind} {name}`  a new file: class, interface, enum, record,
 ---                                annotation, exception, controller, rest-controller,
 ---                                service, repository, entity, configuration or test
+---  `:Java generate javadoc`      a doc comment skeleton for the method, constructor, class or
+---                                record under the cursor, with @param, @return and @throws
+---                                to fill in. Java 23 and later write Markdown /// comments.
 ---  `:Java generate test`         a test for the class in this buffer, shaped by what it is
 ---                                (@WebMvcTest for controllers, @DataJpaTest for
----                                repositories, Mockito for services)
+---                                repositories, Mockito for services, with a @Mock field for each
+---                                constructor parameter)
 ---
 ---Names for new files: `Foo` goes in the current package, `.web.Foo` below it,
 ---`com.acme.Foo` anywhere. Lombok projects get Lombok annotations.
@@ -118,6 +122,12 @@ M.actions = {
       return {}
     end,
   },
+  javadoc = {
+    desc = 'Doc comment skeleton for the declaration under the cursor',
+    impl = function()
+      require('java-tools.tools.generate.javadoc').run()
+    end,
+  },
   test = {
     desc = 'New test for the class in this buffer',
     impl = function(args)
@@ -139,6 +149,7 @@ M.keys = {
   { 'gb', 'builder' },
   { 'gn', 'new' },
   { 'gt', 'test' },
+  { 'gj', 'javadoc' },
 }
 
 M.server = {

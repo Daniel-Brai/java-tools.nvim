@@ -15,6 +15,9 @@
 ---
 ---`:Java test compare` opens expected and actual of a failed assertion as a diff.
 ---
+---`]t` and `[t` jump to the next and previous failed test of the buffer. `:Java test source` opens the
+---code the last failure ran into, the innermost frame of its stack trace in your main sources.
+---
 ---Set `tools.test.runner = 'build'` to run through `mvn test -Dtest=...` or
 ---`gradle test --tests ...` instead.
 ---@brief ]]
@@ -111,6 +114,24 @@ M.actions = {
       require('java-tools.tools.test.results').clear()
     end,
   },
+  ['next-failed'] = {
+    desc = 'Next failed test in this file',
+    impl = function()
+      require('java-tools.tools.test.failures').jump(1)
+    end,
+  },
+  ['prev-failed'] = {
+    desc = 'Previous failed test in this file',
+    impl = function()
+      require('java-tools.tools.test.failures').jump(-1)
+    end,
+  },
+  source = {
+    desc = 'Jump to the project code the last failure ran into',
+    impl = function()
+      require('java-tools.tools.test.failures').jump_to_source()
+    end,
+  },
   ['goto'] = {
     desc = 'Jump between a class and its test, offering to create the test',
     impl = function()
@@ -138,6 +159,9 @@ M.keys = {
   { 'ts', 'stop' },
   { 'tx', 'clear' },
   { 'tg', 'goto' },
+  { 'tj', 'source' },
+  { ']t', 'next-failed', absolute = true },
+  { '[t', 'prev-failed', absolute = true },
 }
 
 function M.health()

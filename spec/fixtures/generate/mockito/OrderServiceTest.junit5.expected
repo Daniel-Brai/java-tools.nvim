@@ -1,0 +1,33 @@
+package com.acme.shop;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.acme.billing.PaymentClient;
+import com.acme.stock.Warehouse;
+
+@ExtendWith(MockitoExtension.class)
+class OrderServiceTest {
+    @Mock
+    private OrderRepository orders;
+
+    @Mock
+    private PaymentClient paymentClient;
+
+    @Mock
+    private List<Warehouse> warehouses;
+
+    @InjectMocks
+    private OrderService orderService;
+
+    @Test
+    void works() {
+    }
+}

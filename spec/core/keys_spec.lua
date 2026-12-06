@@ -71,3 +71,50 @@ describe('keymaps from the config', function()
     assert.equal('<leader>jxx', by['run.run'])
   end)
 end)
+
+describe('keys that are not under the prefix', function()
+  local restores
+
+  local TOOL = {
+    name = 'test',
+    keys = { { ']t', 'next', absolute = true }, { 'tt', 'run' } },
+    actions = {
+      next = { desc = 'Next', impl = function() end },
+      run = { desc = 'Run', impl = function() end },
+    },
+  }
+
+  local function with(keymaps)
+    restores = {
+      support.stub(config, { keymaps = keymaps }),
+      support.stub(tools, {
+        all = function()
+          return { TOOL }
+        end,
+      }),
+    }
+
+    local by = {}
+
+    for _, k in ipairs(keys.key_list()) do
+      by[k.id] = k.lhs
+    end
+
+    return by
+  end
+
+  after_each(function()
+    for _, restore in ipairs(restores) do
+      restore()
+    end
+  end)
+
+  it('stays as it is with any prefix', function()
+    assert.same({ ['test.next'] = ']t', ['test.run'] = '<M-r>tt' }, with { prefix = '<M-r>' })
+  end)
+
+  it('moves when the config names it, and drops when set to false', function()
+    assert.same({ ['test.next'] = '<F7>', ['test.run'] = '<leader>jtt' }, with { ['test.next'] = '<F7>' })
+    assert.same({ ['test.run'] = '<leader>jtt' }, with { ['test.next'] = false })
+  end)
+end)

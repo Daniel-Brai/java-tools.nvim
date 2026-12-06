@@ -12,6 +12,7 @@ local M = {
   parse_name = name.parse_name,
   package_of_path = name.package_of_path,
   path_for = name.path_for,
+  constructor_deps = require('java-tools.tools.generate.templates.deps').of,
 }
 
 ---@type table<string, fun(o: java-tools.generate.Opts): string[]>

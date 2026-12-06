@@ -1,0 +1,5 @@
+java.lang.IllegalStateException: empty cart
+	at java.util.Objects.requireNonNull(Objects.java:233)
+	at com.acme.Pricing.total(Pricing.java:9)
+	at com.acme.Cart.checkout(Cart.java:12)
+	at com.acme.CartTest.checkoutOfAnEmptyCart(CartTest.java:11)

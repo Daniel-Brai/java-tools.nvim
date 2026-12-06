@@ -94,11 +94,12 @@ function M.create(kind, name)
     local facts = project.of(buf)
     local root = facts.root
     local test = kind == 'test'
-    local subject, subject_kind
+    local subject, subject_kind, text
 
     if test then
       subject = vim.fn.fnamemodify(path, ':t:r')
-      subject_kind = templates.subject_kind(util.buf_text(buf))
+      text = util.buf_text(buf)
+      subject_kind = templates.subject_kind(text)
     end
 
     local default = test and subject ~= '' and (subject .. 'Test') or nil
@@ -138,6 +139,7 @@ function M.create(kind, name)
     end
 
     local boot_major = facts.versions.boot
+    local deps = subject_kind == 'service' and templates.constructor_deps(text, subject, { pkg = p, root = root })
     local lines = templates.render(kind, {
       pkg = p,
       cls = cls,
@@ -146,6 +148,8 @@ function M.create(kind, name)
       persistence = facts.versions.jakarta and 'jakarta' or 'javax',
       subject = test and subject ~= '' and subject or nil,
       subject_kind = subject_kind,
+      deps = deps or nil,
+      junit4 = require('java-tools.tools.test.libs').flavour(facts) == 'junit4',
       boot_major = boot_major,
     })
 

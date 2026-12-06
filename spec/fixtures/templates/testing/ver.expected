@@ -1,0 +1,1 @@
+verify(${1:mock}).${2:call()};$0

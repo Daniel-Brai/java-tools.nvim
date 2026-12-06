@@ -39,6 +39,7 @@ local M = {}
 ---@field type string
 ---@field annotations java-tools.java.Annotation[]
 ---@field modifiers table<string, boolean>
+---@field initialized? boolean The field is set where it is declared.
 ---@field row integer
 ---@field col integer
 ---@field s integer
@@ -50,6 +51,7 @@ local M = {}
 ---@field annotations java-tools.java.Annotation[]
 ---@field modifiers table<string, boolean>
 ---@field constructor boolean
+---@field generics? string[] Names of the type parameters declared before the type or name.
 ---@field row integer
 ---@field col integer
 ---@field s integer

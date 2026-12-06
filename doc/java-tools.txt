@@ -197,6 +197,7 @@ Generate constructors, accessors, toString, equals, overrides and new files
   delegate               gd    Generate delegate methods
   equals                 ge    Generate equals() and hashCode()
   getters                gG    Generate getters
+  javadoc                gj    Doc comment skeleton for the declaration under the cursor
   menu                   gg    Every generate action for the cursor
   new                    gn    New Java file like a class, record, controller, entity or test
   override               go    Override or implement methods
@@ -575,9 +576,12 @@ Run, debug and navigate tests
   goto                   tg    Jump between a class and its test, offering to create the test
   last                   tl    Run the last test run again
   nearest                tt    Run the test under the cursor
+  next-failed            ]t    Next failed test in this file
   output                 to    Output of the test under the cursor
   package                tp    Run the tests of this package
+  prev-failed            [t    Previous failed test in this file
   results                tr    Show the results panel
+  source                 tj    Jump to the project code the last failure ran into
   stop                   ts    Stop the running tests
 
 ------------------------------------------------------------------------------

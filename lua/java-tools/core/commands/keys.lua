@@ -43,7 +43,7 @@ function M.key_list()
 
         if lhs ~= false then
           table.insert(list, {
-            lhs = lhs or (prefix .. key[1]),
+            lhs = lhs or (key.absolute and key[1] or (prefix .. key[1])),
             id = id,
             desc = action.desc,
             rhs = M.plug(tool.name, key[2]),

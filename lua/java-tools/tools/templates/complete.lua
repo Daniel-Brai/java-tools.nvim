@@ -116,19 +116,27 @@ local function live_items(ctx, where, word)
   local range =
     { start = lsputil.pos(ctx.lines, ctx.row, ctx.col - #word), ['end'] = lsputil.pos(ctx.lines, ctx.row, ctx.col) }
   local class_name, class_row = enclosing_class(ctx)
+  local project = require('java-tools.core.project').get(ctx.root)
   local env = {
     vars = where == 'statement' and context.variables(ctx.lines, ctx.row) or {},
-    lombok = require('java-tools.core.project').get(ctx.root).uses.lombok == true,
+    lombok = project.uses.lombok == true,
+    uses = project.uses,
+    flavour = require('java-tools.tools.test.libs').flavour(project),
     class_name = class_name,
     class_row = class_row,
     lines = ctx.lines,
     test_source = (ctx.path or ''):find('/src/test/', 1, true) ~= nil,
-    java = require('java-tools.core.version').java(require('java-tools.core.project').get(ctx.root).java_version),
+    java = require('java-tools.core.version').java(project.java_version),
   }
   local items = {}
 
   for _, t in ipairs(require('java-tools.tools.templates.live').LIST) do
-    if t.where == where and vim.startswith(t.prefix, word) and (not t.tests or env.test_source) then
+    if
+      t.where == where
+      and vim.startswith(t.prefix, word)
+      and (not t.tests or env.test_source)
+      and (not t.needs or env.uses[t.needs])
+    then
       local snippet, names, extra = t.body(env)
 
       if snippet then

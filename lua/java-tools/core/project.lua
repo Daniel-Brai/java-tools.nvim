@@ -55,7 +55,9 @@ M.FEATURES = {
   docker_compose = { 'spring-boot-docker-compose' },
   modulith = { 'spring-modulith' },
   junit = { 'junit' },
-  mockito = { 'mockito' },
+  -- spring-boot-starter-test ships Mockito and AssertJ.
+  mockito = { 'mockito', 'spring-boot-starter-test' },
+  assertj = { 'assertj', 'spring-boot-starter-test' },
   devtools = { 'spring-boot-devtools' },
   aop = { 'spring-boot-starter-aop', 'spring-aop', 'aspectjweaver', 'spring-boot-starter-aspectj' },
 }
