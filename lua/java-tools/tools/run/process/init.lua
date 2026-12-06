@@ -111,6 +111,8 @@ function M.start(cfg, root, opts)
     return
   end
 
+  require('java-tools.tools.jvm.lint_on_run').check(cfg, root)
+
   local running = M.find(cfg.name)
 
   if running then

@@ -1,0 +1,8 @@
+jdk.GCPhasePause {
+  startTime = 13:40:03.068 (2026-12-06)
+  duration = 4.07 ms
+  gcId = 3
+  name = "GC Pause"
+  eventThread = "VM Thread" (osThreadId = 550717)
+}
+

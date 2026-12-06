@@ -1,0 +1,12 @@
+4242:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:         52113        4382160  [B (java.base@21.0.5)
+   2:         41208        1318656  java.lang.String (java.base@21.0.5)
+   3:          9804         941184  java.lang.Class (java.base@21.0.5)
+   4:         30211         724800  [Ljava.lang.Object; (java.base@21.0.5)
+   5:         12044         578112  com.acme.shop.Order
+   6:          3310         264800  [[I (java.base@21.0.5)
+   7:          1500          48000  [Lcom.acme.shop.Item;
+   8:           900          21600  [C (java.base@21.0.5)
+Total        151090        8279312

@@ -1,0 +1,20 @@
+jdk.GCPhasePause {
+  startTime = 10:14:01.120
+  duration = 3.21 ms
+  gcId = 1
+  name = "GC Pause"
+}
+
+jdk.GCPhasePause {
+  startTime = 10:14:09.502
+  duration = 12.5 ms
+  gcId = 2
+  name = "GC Pause"
+}
+
+jdk.GCPhasePause {
+  startTime = 10:14:10.001
+  duration = 0.8 s
+  gcId = 3
+  name = "GC Pause"
+}

@@ -1,0 +1,3 @@
+4242:
+ ZHeap           used 28M, capacity 64M, max capacity 8192M
+ Metaspace       used 3290K, committed 4864K, reserved 1056768K

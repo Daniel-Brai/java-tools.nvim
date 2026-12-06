@@ -1,0 +1,4 @@
+551889:
+ZHeap            used 22M, capacity 64M, max capacity 64M
+ Cache           42M (5)
+  size classes   2M (1), 4M (3), 16M (1)

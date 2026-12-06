@@ -1,0 +1,5 @@
+4242 com.acme.shop.ShopApplication
+6001 jdk.compiler/com.sun.tools.javac.Main -d /tmp/out Busy.java
+6002 jdk.jfr/jdk.jfr.internal.tool.Main summary rec.jfr
+6003 com.sun.tools.javac.launcher.SourceLauncher Busy.java
+6004 jdk.jcmd/sun.tools.jcmd.JCmd -l

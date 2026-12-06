@@ -32,6 +32,14 @@ function M.maven(maven)
     or validate('tools.maven.licenses.deny', licenses and licenses.deny, 'table', true)
 end
 
+---The options of the jvm tool.
+---@param jvm table
+---@return string|nil err
+function M.jvm(jvm)
+  return validate('tools.jvm.hprof_viewer', jvm.hprof_viewer, { 'string', 'table' }, true)
+    or validate('tools.jvm.lint_on_run', jvm.lint_on_run, 'boolean', true)
+end
+
 ---@param cfg java-tools.Config
 ---@return string|nil err Nil when the config is valid.
 function M.validate(cfg)
@@ -92,6 +100,7 @@ function M.validate(cfg)
     local err = validate('tools.' .. name, tool, 'table')
       or validate('tools.' .. name .. '.enabled', tool.enabled, 'boolean', true)
       or (name == 'maven' and M.maven(tool))
+      or (name == 'jvm' and M.jvm(tool))
 
     if err then
       return err

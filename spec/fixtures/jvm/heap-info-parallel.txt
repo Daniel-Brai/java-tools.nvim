@@ -1,0 +1,5 @@
+4242:
+ PSYoungGen      total 76288K, used 3932K [0x000000076ab00000, 0x0000000770000000)
+  eden space 65536K, 6% used [0x000000076ab00000,0x000000076aed7000)
+ ParOldGen       total 175104K, used 1024K [0x00000006c0000000, 0x00000006cab00000)
+ Metaspace       used 3290K, capacity 4496K, committed 4864K, reserved 1056768K

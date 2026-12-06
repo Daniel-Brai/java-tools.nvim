@@ -1,0 +1,3 @@
+551775:
+garbage-first heap   total reserved 65536K, committed 65536K, used 9145K [0x00000000fc000000, 0x0000000100000000)
+ region size 1024K, 6 young (6144K), 5 survivors (5120K)

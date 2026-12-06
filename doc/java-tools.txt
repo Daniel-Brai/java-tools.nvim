@@ -259,6 +259,22 @@ JPA, Hibernate and Spring Data: queries, inspections, generators
   sql-log                pl    Log the SQL of a running app and flag N+1 selects
 
 ------------------------------------------------------------------------------
+JVM                                                           *java-tools.jvm*
+
+Flight recordings, heap dumps and VM flag checks for running apps
+
+  dumps                  Jv    Open a heap dump with the viewer
+  gc_log                 Jg    Add GC logging to a run configuration
+  heap_dump              Jm    Dump the heap of a running JVM
+  histogram              Jh    Top 50 classes by memory of a running JVM
+  lint                   Jl    Check the VM options of a run configuration for stale flags
+  oom                    Jp    Toggle the out of memory options of a run configuration
+  record                 Jr    Start a flight recording on a running JVM
+  record_dump            Jd    Save the flight recording to .java-tools/jfr
+  record_stop            Js    Save the flight recording and end it
+  recordings             Jo    Open a flight recording as a summary
+
+------------------------------------------------------------------------------
 LIQUIBASE                                               *java-tools.liquibase*
 
 Liquibase changelogs: schema model, completion, generated change sets

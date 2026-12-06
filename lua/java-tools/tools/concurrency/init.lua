@@ -89,24 +89,10 @@ M.actions = {
       end, args)[1])
 
       require('java-tools.core.async').run(function()
-        local jvms = require('java-tools.core.async').await(require('java-tools.tools.concurrency.threads').jvms, root)
+        pid = require('java-tools.core.jvms').pick(root, 'JVM to dump', pid)
 
         if not pid then
-          local jvm = require('java-tools.core.ui').pick_one(jvms, 'JVM to dump', function(j)
-            return j.label
-          end, true)
-
-          if not jvm then
-            if #jvms == 0 then
-              require('java-tools.core.util').warn(
-                'No running JVM found. Start the app with :Java run run, or start java yourself.'
-              )
-            end
-
-            return
-          end
-
-          pid = jvm.pid
+          return
         end
 
         dump(root, pid, float)

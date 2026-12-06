@@ -1,0 +1,3 @@
+4242 com.acme.shop.ShopApplication
+5150 org.gradle.launcher.daemon.bootstrap.GradleDaemon 8.10
+6001 jdk.jcmd/sun.tools.jcmd.JCmd -l

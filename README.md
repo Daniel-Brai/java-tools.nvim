@@ -73,6 +73,11 @@ coverage marks the lines that ran. Debugging goes through
 [nvim-dap](https://github.com/mfussenegger/nvim-dap). Values show in
 [nvim-dap-ui](https://github.com/rcarriga/nvim-dap-ui) when you have it.
 
+A running app can be recorded with Java Flight Recorder, summarised in a buffer, and its heap
+can be dumped after a check of how big it is (`:Java jvm`, keys under `<leader>jJ`). Run
+configurations get presets for out of memory dumps and GC logs, and a lint for VM flags the
+project's Java has removed.
+
 | Key | Does |
 | --- | --- |
 | `<leader>jxp` | Run the main under the cursor |
