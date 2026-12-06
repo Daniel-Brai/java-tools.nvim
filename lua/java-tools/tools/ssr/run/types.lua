@@ -44,7 +44,8 @@ function M.type_from_hover(hover)
     return nil
   end
 
-  code = vim.split(code, '\n', { plain = true })[1]
+  -- Locals and parameters add their owner: `Optional<String> name - com.acme.Service.find(String)`.
+  code = vim.split(code, '\n', { plain = true })[1]:gsub('%s+%-%s+.*$', '')
 
   -- Drop annotations and modifiers, then take what comes before the name.
   local MODS = {

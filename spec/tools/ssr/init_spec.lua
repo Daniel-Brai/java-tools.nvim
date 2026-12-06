@@ -87,6 +87,11 @@ describe('ssr matching', function()
     assert.equal('user.getName().trim()', found[1].binds.x)
   end)
 
+  it('takes the whole expression for a variable that ends the template', function()
+    local found = find('ok = $x$', 'ok = base + extra(1);')
+    assert.equal('base + extra(1)', found[1].binds.x)
+  end)
+
   it('keeps an expression inside its operator', function()
     local found = find('$a$ == $s$', 'if (valid && name == "x" || admin) {}', { s = { regex = '^".*"$' } })
     assert.equal('name', found[1].binds.a)
@@ -202,6 +207,29 @@ describe('ssr type checks', function()
     assert.equal('Optional<Company>', types.type_from_hover(hover('Optional<Company> com.x.Repo.findById(Long id)')))
     assert.equal('String', types.type_from_hover(hover('private final String name')))
     assert.equal('Map<String, List<Integer>>', types.type_from_hover(hover('Map<String, List<Integer>> counts')))
+  end)
+end)
+
+describe('ssr type hovers from jdtls', function()
+  local types = require('java-tools.tools.ssr.run.types')
+
+  local function type_of(code)
+    local hover = { contents = { { language = 'java', value = code }, 'Source: *[types](file:///x/Samples.java#14)*' } }
+
+    return types.type_from_hover(hover)
+  end
+
+  it('reads a local or a parameter with the method that owns it', function()
+    assert.equal('Optional<String>', type_of('Optional<String> nickLocal - com.example.types.Samples.locals()'))
+    assert.equal('byte[]', type_of('byte[] dataParam - com.example.types.Samples.parameters(Optional<String>, byte[])'))
+    assert.equal('boolean', type_of('boolean readyLocal - com.example.types.Samples.locals()'))
+    assert.equal('File', type_of('File fileParam - com.example.types.Samples.parameters(Optional<String>, File)'))
+  end)
+
+  it('reads a field and the result of a method', function()
+    assert.equal('ConcurrentHashMap<String, Integer>', type_of('ConcurrentHashMap<String, Integer> hitsField'))
+    assert.equal('Map<String, Integer>', type_of('Map<String, Integer> com.example.types.Samples.counts()'))
+    assert.equal('Set<String>', type_of('Set<String> java.util.Map.keySet()'))
   end)
 end)
 

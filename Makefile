@@ -28,8 +28,13 @@ deps:
 test:
 	$(ENV) $(BIN)/busted --lua=$(BIN)/nlua spec </dev/null
 
+# Each integration spec file gets its own Neovim, so the jdtls one starts and stops can't reach the next.
+INTEGRATION = for spec in spec/integration/*_spec.lua; do \
+		$(ENV) $(BIN)/busted --lua=$(BIN)/nlua "$$spec" </dev/null || exit 1; \
+	done
+
 integration:
-	$(ENV) JAVA_TOOLS_INTEGRATION=1 $(BIN)/busted --lua=$(BIN)/nlua spec/integration </dev/null
+	export JAVA_TOOLS_INTEGRATION=1 && $(INTEGRATION)
 
 # Needs Maven. Each jar is fetched once into ~/.m2.
 test-deps:
@@ -39,9 +44,8 @@ test-deps:
 
 # Needs jdtls and the Spring Boot server installed (:Java install), the jars of
 # `make test-deps`, network for OSV, and about 1 GB for jdtls.
-# The integration specs get their own Neovim, so the jdtls they start can't reach the others.
 test-all: test
-	$(ENV) JAVA_TOOLS_INTEGRATION=1 JAVA_TOOLS_LIVE=1 $(BIN)/busted --lua=$(BIN)/nlua spec/integration </dev/null
+	export JAVA_TOOLS_INTEGRATION=1 JAVA_TOOLS_LIVE=1 && $(INTEGRATION)
 
 lint:
 	$(ENV) $(BIN)/luacheck lua spec plugin scripts
