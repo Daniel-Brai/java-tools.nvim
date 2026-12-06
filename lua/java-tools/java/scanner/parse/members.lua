@@ -12,6 +12,7 @@ local bodies = require('java-tools.java.scanner.parse.bodies')
 
 local is, rowcol, skip_group = cursor.is, cursor.rowcol, cursor.skip_group
 local prefix, parse_type, type_list, scan_body = annotations.prefix, types.parse_type, types.type_list, bodies.scan_body
+local type_params = types.type_params
 
 local M = {}
 
@@ -133,7 +134,8 @@ end
 ---@param anns java-tools.java.Annotation[]
 ---@param mods table<string, boolean>
 ---@param tk java-tools.java.Token
-local function parse_constructor(st, decl, anns, mods, tk)
+---@param generics? string[] Type parameters declared before the name.
+local function parse_constructor(st, decl, anns, mods, tk, generics)
   local row, col = rowcol(st, tk)
   st.p = st.p + 1
   local m = {
@@ -145,12 +147,19 @@ local function parse_constructor(st, decl, anns, mods, tk)
     row = row,
     col = col,
     s = tk.s,
+    generics = generics,
     returns = {},
     model = {},
+    throws = {},
   }
 
   while st.p <= st.n and not is(st, '{') and not is(st, ';') and not is(st, '}') do
-    st.p = st.p + 1
+    if is(st, 'throws') then
+      st.p = st.p + 1
+      m.throws = type_list(st)
+    else
+      st.p = st.p + 1
+    end
   end
 
   finish_method(st, decl, m)
@@ -163,7 +172,8 @@ end
 ---@param mods table<string, boolean>
 ---@param ty string
 ---@param name java-tools.java.Token
-local function parse_method(st, decl, anns, mods, ty, name)
+---@param generics? string[] Type parameters declared before the type.
+local function parse_method(st, decl, anns, mods, ty, name, generics)
   local row, col = rowcol(st, name)
   st.p = st.p + 1
   local m = {
@@ -176,6 +186,7 @@ local function parse_method(st, decl, anns, mods, ty, name)
     row = row,
     col = col,
     s = name.s,
+    generics = generics,
     returns = {},
     model = {},
     throws = {},
@@ -239,7 +250,7 @@ local function parse_fields(st, decl, anns, mods, ty)
     end
 
     local r, c = rowcol(st, nm)
-    decl.fields[#decl.fields + 1] = {
+    local field = {
       name = nm.v,
       type = ty,
       annotations = anns,
@@ -248,6 +259,7 @@ local function parse_fields(st, decl, anns, mods, ty)
       col = c,
       s = nm.s,
     }
+    decl.fields[#decl.fields + 1] = field
     st.p = st.p + 1
 
     while is(st, '[') and is(st, ']', 1) do
@@ -255,6 +267,7 @@ local function parse_fields(st, decl, anns, mods, ty)
     end
 
     if is(st, '=') then
+      field.initialized = true
       skip_initializer(st)
     end
 
@@ -276,14 +289,18 @@ end
 ---@param anns java-tools.java.Annotation[]
 ---@param mods table<string, boolean>
 local function parse_member(st, decl, anns, mods)
+  local generics
+
   if is(st, '<') then
+    local from = st.p
     skip_group(st, '<', '>')
+    generics = type_params(st, from, st.p)
   end
 
   local tk = st.toks[st.p]
 
   if tk and tk.t == 'ident' and tk.v == decl.name and is(st, '(', 1) then
-    return parse_constructor(st, decl, anns, mods, tk)
+    return parse_constructor(st, decl, anns, mods, tk, generics)
   end
 
   local ty = parse_type(st)
@@ -291,7 +308,7 @@ local function parse_member(st, decl, anns, mods)
 
   if ty and name and name.t == 'ident' then
     if is(st, '(', 1) then
-      parse_method(st, decl, anns, mods, ty, name)
+      parse_method(st, decl, anns, mods, ty, name, generics)
     else
       parse_fields(st, decl, anns, mods, ty)
     end
