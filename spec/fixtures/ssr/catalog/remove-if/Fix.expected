@@ -1,0 +1,28 @@
+package com.acme.jobs;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+public class ExpiredFix {
+
+    void inCondition(List<Job> jobs) {
+        jobs.removeIf(item -> item.expired());
+    }
+
+    void asArgument(List<Job> jobs, Cleaner cleaner) {
+        jobs.removeIf(item -> cleaner.dirty(item));
+    }
+
+    void inVariable(List<Job> jobs) {
+        jobs.removeIf(job -> job.expired() && job.age() > 3);
+    }
+
+    void whileLoop(List<Job> jobs) {
+        jobs.removeIf(item -> !item.running());
+    }
+
+    void fromAMap(Map<String, Job> byName) {
+        byName.values().removeIf(job -> job.expired());
+    }
+}

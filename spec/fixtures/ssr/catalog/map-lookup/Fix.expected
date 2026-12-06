@@ -1,0 +1,44 @@
+package com.acme.stats;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class CountersFix {
+
+    private static final int FALLBACK = -1;
+
+    private final Map<String, Integer> counts = new HashMap<>();
+    private final Map<String, Long> bytes = new HashMap<>();
+    private final Map<String, List<String>> groups = new HashMap<>();
+
+    int literalDefault(String key) {
+        return counts.getOrDefault(key, 0);
+    }
+
+    int constantDefault(String key) {
+        int found = counts.getOrDefault(key, FALLBACK);
+        return found;
+    }
+
+    void count(String word) {
+        counts.merge(word, 1, Integer::sum);
+    }
+
+    void countBytes(String word) {
+        bytes.merge(word, 1L, Long::sum);
+    }
+
+    void countBytesInt(String word) {
+        bytes.merge(word, 1L, Long::sum);
+    }
+
+    void group(String key, String value) {
+        groups.computeIfAbsent(key, k -> new ArrayList<>()).add(value);
+    }
+
+    void groupWithoutBraces(String key, String value) {
+        groups.computeIfAbsent(key, k -> new ArrayList<>()).add(value);
+    }
+}

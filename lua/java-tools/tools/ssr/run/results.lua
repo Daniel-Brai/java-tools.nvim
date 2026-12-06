@@ -5,6 +5,9 @@ local util = require('java-tools.core.util')
 
 local M = {}
 
+local QF_TYPE = { error = 'E', warning = 'W', info = 'I', hint = 'N' }
+local HL = { error = 'DiagnosticError', warning = 'DiagnosticWarn', info = 'DiagnosticInfo', hint = 'DiagnosticHint' }
+
 function M.relpath(root, path)
   if vim.startswith(path, root .. '/') then
     return path:sub(#root + 2)
@@ -28,6 +31,7 @@ function M.to_quickfix()
       items[#items + 1] = {
         filename = r.path,
         lnum = r.row + 1,
+        type = QF_TYPE[r.severity],
         col = r.col + 1,
         text = vim.split(r.text, '\n', { plain = true })[1]
           .. (r.replacement and ('  =>  ' .. r.replacement:gsub('\n', ' ')) or ''),
@@ -76,8 +80,9 @@ function M.panel()
 
           children[#children + 1] = {
             text = (r.excluded and '- ' or '') .. (r.row + 1) .. ': ' .. line,
-            hl = r.excluded and 'Comment' or nil,
-            detail = (r.unchecked and '(type not checked) ' or '')
+            hl = r.excluded and 'Comment' or HL[r.severity],
+            detail = (r.severity and ('[' .. r.severity .. '] ') or '')
+              .. (r.unchecked and '(type not checked) ' or '')
               .. (r.replacement and ('=> ' .. vim.split(r.replacement, '\n', { plain = true })[1]) or ''),
             data = r,
             action = function()

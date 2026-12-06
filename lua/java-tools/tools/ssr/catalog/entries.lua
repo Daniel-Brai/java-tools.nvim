@@ -2,16 +2,26 @@
 ---
 ---@brief [[
 ---The list of built-in inspections, each with the structural templates that find the code
----and, when there is one, the template that rewrites it.
+---and, when there is one, the template that rewrites it. The first ones are here, the themed
+---groups live in the files named at the end of the list.
 ---@brief ]]
 
 local edits = require('java-tools.tools.ssr.catalog.edits')
 local hooks = require('java-tools.tools.ssr.catalog.hooks')
 
+---@alias java-tools.ssr.Severity 'hint'|'info'|'warning'|'error'
+
+---A level, or a table from the Java major a level starts at to the level, 0 being every older Java.
+---@alias java-tools.ssr.SeveritySpec java-tools.ssr.Severity|table<integer, java-tools.ssr.Severity>
+
 ---@class java-tools.ssr.Rule
 ---@field search string
----@field replace? string
+---@field replace? string|fun(binds: table<string, string>): string A template, or a function of the matches.
 ---@field constraints? table<string, java-tools.ssr.Constraint>
+---@field severity? java-tools.ssr.SeveritySpec Overrides the entry's.
+---@field since? integer The Java major it needs. The rule stays out on older or unknown projects.
+---@field filter? fun(m: table): boolean Drops a match. Gets the same table as the entry's filter, plus `prev` and
+---`next`, the tokens around the match.
 
 ---@class java-tools.ssr.Entry
 ---@field id string
@@ -20,13 +30,14 @@ local hooks = require('java-tools.tools.ssr.catalog.hooks')
 ---@field rules java-tools.ssr.Rule[]
 ---@field scope? 'main'|'test'|'all' Which sources it looks at. All by default.
 ---@field types? boolean Needs jdtls for type constraints.
+---@field severity? java-tools.ssr.SeveritySpec How serious a finding is. None by default.
 ---@field filter? fun(m: table): boolean
 ---@field post? fun(text: string, info: table): string
 
 local STRING_LITERAL = { regex = [[^".*"$]] }
 
 ---@type java-tools.ssr.Entry[]
-return {
+local entries = {
   {
     id = 'string-equals-empty',
     name = 'equals("") instead of isEmpty()',
@@ -204,3 +215,12 @@ return {
     },
   },
 }
+
+for _, group in ipairs { 'optional', 'maps', 'iteration', 'booleans', 'platform' } do
+  local more = require('java-tools.tools.ssr.catalog.' .. group)
+
+  -- A file gives one entry or a list of them.
+  vim.list_extend(entries, more.id and { more } or more)
+end
+
+return entries

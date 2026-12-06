@@ -1,0 +1,53 @@
+package com.acme.users;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class NicknameFix {
+
+    private static final String DEFAULT_NAME = "anonymous";
+
+    String literal(Optional<String> nickname) {
+        return nickname.orElse("anonymous");
+    }
+
+    String constant(Optional<String> nickname) {
+        String shown = nickname.orElse(DEFAULT_NAME);
+        return shown;
+    }
+
+    String field(Settings settings) {
+        return settings.nickname.orElse("none");
+    }
+
+    Path lazyCall(Optional<Path> home) {
+        return home.orElseGet(() -> defaultHome());
+    }
+
+    List<String> lazyNew(Optional<List<String>> tags) {
+        List<String> shown = tags.orElseGet(() -> new ArrayList<>());
+        return shown;
+    }
+
+    String lazyConcat(Optional<String> nickname, String suffix) {
+        return nickname.orElseGet(() -> DEFAULT_NAME + suffix);
+    }
+
+    void consumer(Optional<User> user) {
+        user.ifPresent(value -> notify(value));
+    }
+
+    void methodOnValue(Optional<User> user, Clock clock) {
+        user.ifPresent(value -> value.touch(clock));
+    }
+
+    void consumerWithoutBraces(Optional<User> user) {
+        user.ifPresent(value -> notify(value));
+    }
+
+    void methodOnValueWithoutBraces(Optional<User> user, Clock clock) {
+        user.ifPresent(value -> value.touch(clock));
+    }
+}

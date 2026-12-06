@@ -1,8 +1,14 @@
 ---@mod java-tools.tools.ssr.run.state the last search
 
+---@class java-tools.ssr.JobRule
+---@field pattern java-tools.ssr.Pattern
+---@field replace? string|fun(binds: table<string, string>): string
+---@field filter? fun(m: table): boolean
+---@field severity? java-tools.ssr.Severity
+
 ---@class java-tools.ssr.Job
 ---@field name string
----@field rules { pattern: java-tools.ssr.Pattern, replace?: string }[]
+---@field rules java-tools.ssr.JobRule[]
 ---@field scope string file, package, module or project
 ---@field sources? 'main'|'test'|'all'
 ---@field filter? fun(m: table): boolean
@@ -21,6 +27,7 @@
 ---@field text string The matched code.
 ---@field replacement? string
 ---@field excluded? boolean
+---@field severity? java-tools.ssr.Severity
 
 ---@class java-tools.ssr.Last
 ---@field job java-tools.ssr.Job

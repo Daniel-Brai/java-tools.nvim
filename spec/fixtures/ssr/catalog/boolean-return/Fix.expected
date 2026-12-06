@@ -1,0 +1,48 @@
+package com.acme.checks;
+
+public class ChecksFix {
+
+    boolean braces(int a) {
+        return a > 3;
+    }
+
+    boolean noBraces(String s) {
+        return s.isEmpty();
+    }
+
+    boolean fallsThrough(int a, int b) {
+        return a > 3 && b < 2;
+    }
+
+    boolean fallsThroughNoBraces(int a) {
+        return a > 3;
+    }
+
+    boolean invertedCall(String s) {
+        return !s.isEmpty();
+    }
+
+    boolean invertedOperator(int a) {
+        return !(a > 3);
+    }
+
+    boolean invertedNegation(String s) {
+        return s.isEmpty();
+    }
+
+    boolean invertedNegatedOperator(int a, int b) {
+        return !(!(a > 3) && b < 2);
+    }
+
+    boolean invertedFallsThrough(int a) {
+        return !(a > 3);
+    }
+
+    boolean invertedFallsThroughCall(String s) {
+        return !s.isEmpty();
+    }
+
+    boolean compare(boolean ready, boolean done) {
+        return ready && !done;
+    }
+}

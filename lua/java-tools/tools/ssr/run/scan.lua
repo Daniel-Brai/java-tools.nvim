@@ -12,8 +12,8 @@ local M = {}
 
 local SLICE_MS = 8
 
----Text of the method around token `i`: the nearest block whose `{` follows a
----parameter list of something that is not a control statement.
+---Text of the method around token `i`, from its parameter list to its closing brace: the
+---nearest block whose `{` follows a parameter list of something that is not a control statement.
 local CONTROL =
   { ['if'] = true, ['for'] = true, ['while'] = true, ['switch'] = true, ['catch'] = true, ['synchronized'] = true }
 
@@ -28,14 +28,22 @@ local function enclosing_method(ctx, i)
       depth = depth + 1
     elseif t.v == '{' then
       if depth == 0 then
-        local p = toks[j - 1]
+        -- A throws clause sits between the parameter list and the brace.
+        local k = j - 1
 
-        if p and p.v == ')' and ctx.partner[j - 1] then
-          local before = toks[ctx.partner[j - 1] - 1]
+        while toks[k] and toks[k].v ~= 'throws' and (toks[k].t == 'ident' or toks[k].v == '.' or toks[k].v == ',') do
+          k = k - 1
+        end
+
+        local close = toks[k] and toks[k].v == 'throws' and k - 1 or j - 1
+        local p = toks[close]
+
+        if p and p.v == ')' and ctx.partner[close] then
+          local before = toks[ctx.partner[close] - 1]
 
           if before and before.t == 'ident' and not CONTROL[before.v] then
-            local close = ctx.partner[j] or #toks
-            return ctx.text:sub(toks[j].s, toks[close].e)
+            local last = ctx.partner[j] or #toks
+            return ctx.text:sub(toks[ctx.partner[close]].s, toks[last].e)
           end
         elseif p and (p.t == 'ident' and (p.v == 'class' or p.v == 'interface' or p.v == 'enum')) then
           break
@@ -49,7 +57,7 @@ local function enclosing_method(ctx, i)
   return ''
 end
 
----What a filter gets for a match.
+---What a filter gets for a match: `prev` and `next` are the tokens around it.
 local function match_info(ctx, m)
   local binds = {}
 
@@ -62,6 +70,8 @@ local function match_info(ctx, m)
     binds = binds,
     file_text = ctx.text,
     method = enclosing_method(ctx, m.s),
+    prev = ctx.toks[m.s - 1] and ctx.toks[m.s - 1].v or '',
+    next = ctx.toks[m.e + 1] and ctx.toks[m.e + 1].v or '',
   }
 end
 
@@ -100,8 +110,17 @@ function M.scan(job, files, done)
             ctx = ctx or engine.context(text)
 
             for _, m in ipairs(engine.find_all(ctx, rule.pattern)) do
-              if not job.filter or job.filter(match_info(ctx, m)) then
+              local info = (job.filter or rule.filter or type(rule.replace) == 'function') and match_info(ctx, m)
+
+              if not info or ((not job.filter or job.filter(info)) and (not rule.filter or rule.filter(info))) then
                 local row, col = util.offset_to_pos(text, ctx.toks[m.s].s)
+                local replacement
+
+                if type(rule.replace) == 'function' then
+                  replacement = rule.replace(info.binds)
+                elseif rule.replace then
+                  replacement = engine.render(rule.replace, ctx, m)
+                end
 
                 results[#results + 1] = {
                   path = path,
@@ -111,7 +130,8 @@ function M.scan(job, files, done)
                   row = row,
                   col = col,
                   text = engine.span_text(ctx, m.s, m.e),
-                  replacement = rule.replace and engine.render(rule.replace, ctx, m) or nil,
+                  replacement = replacement,
+                  severity = rule.severity,
                 }
               end
             end

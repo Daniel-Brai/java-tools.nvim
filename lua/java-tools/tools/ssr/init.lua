@@ -15,7 +15,10 @@
 ---
 ---A catalog of inspections comes built in: field injection to
 ---constructor injection, == on strings, Optional.get() without a check, empty
----catch blocks, JUnit 4 asserts to AssertJ and more. Your own templates are saved.
+---catch blocks, JUnit 4 asserts to AssertJ, Optional, Map and boolean tidy-ups, Iterator
+---loops to removeIf, new URL(spec) and calls that depend on the default charset.
+---Fixes that need a type ask jdtls and a rule that needs a newer Java stays out
+---on older projects. Your own templates are saved.
 ---
 ---Results open in a panel and the quickfix list. `r` in the panel replaces, after a
 ---diff preview. `x` leaves a match out.
@@ -85,14 +88,10 @@ end
 ---Runs a catalog entry.
 ---@param entry java-tools.ssr.Entry
 local function run_entry(entry)
-  local engine = require('java-tools.tools.ssr.engine')
-  local rules = {}
-
-  for _, r in ipairs(entry.rules) do
-    rules[#rules + 1] = { pattern = engine.parse(r.search, r.constraints), replace = r.replace }
-  end
-
   local path = origin()
+  local root = require('java-tools.core.jdtls').root(path)
+  local java = require('java-tools.core.version').java(require('java-tools.core.project').get(root).java_version)
+  local rules = require('java-tools.tools.ssr.catalog').rules(entry, java)
 
   require('java-tools.tools.ssr.run').start {
     name = entry.name,
@@ -102,7 +101,7 @@ local function run_entry(entry)
     filter = entry.filter,
     post = entry.post,
     origin = path,
-    root = require('java-tools.core.jdtls').root(path),
+    root = root,
   }
 end
 

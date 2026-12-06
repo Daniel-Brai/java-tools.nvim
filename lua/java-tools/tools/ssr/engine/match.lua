@@ -87,7 +87,14 @@ function M.match_at(ctx, pat, start)
 
     local next_lit = items[pi + 1] and items[pi + 1].lit
 
-    for _, c in ipairs(spans.candidates(ctx, v, ti)) do
+    local candidates = spans.candidates(ctx, v, ti)
+
+    -- A template that ends in an expression takes all of it, `a + b` and not just `a`.
+    if not items[pi + 1] and v.kind == 'expr' and v.max == 1 then
+      candidates = vim.iter(candidates):rev():totable()
+    end
+
+    for _, c in ipairs(candidates) do
       local e = c.e
       local nt = toks[e + 1]
 
