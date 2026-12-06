@@ -27,6 +27,9 @@ local RULES = {
   'sequenced',
   'clamp',
   'unnamed',
+  'time',
+  'calendar',
+  'formatter',
 }
 
 ---Whether the `var` hint is turned on in the config.

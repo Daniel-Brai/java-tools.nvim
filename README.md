@@ -55,7 +55,8 @@ Search reaches every class in your code and its libraries. Library sources open 
 jump around in, decompiled when there's no source jar.
 
 The modern Java checks know your Java version. Records, pattern matching, text blocks and
-sealed types get suggested only where they compile, each with a fix. The concurrency checks know
+sealed types get suggested only where they compile, each with a fix. Old `Date`, `Calendar` and
+`SimpleDateFormat` code becomes java.time only where it behaves the same. The concurrency checks know
 virtual threads, structured concurrency and Reactor. Findings from Error Prone, SpotBugs, PMD
 and Checkstyle show up as you work.
 

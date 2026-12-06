@@ -37,6 +37,7 @@ M.FEATURES = {
   is_blank = { final = 11 },
   optional_is_empty = { final = 11 },
   collection_factories = { final = 9 },
+  java_time = { final = 8 },
   stream_to_list = { final = 16 },
   switch_expression = { final = 14, preview = 12 },
   text_blocks = { final = 15, preview = 13 },

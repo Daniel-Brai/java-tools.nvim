@@ -20,10 +20,16 @@
 ---  - `getFirst`, `getLast`, `removeFirst` and `removeLast` for lists (21)
 ---  - `Math.clamp` for a `max` around a `min` (21)
 ---  - `_` for a catch or lambda parameter nobody uses (22, or 21 with preview)
+---  - legacy dates as java.time (8), only where the behaviour stays the same: `new Date().getTime()`
+---    as `System.currentTimeMillis()`, a local `Date` that is only read or compared as an
+---    `Instant`, a local `Calendar` that is only read as a `LocalDate` or `LocalDateTime`, and
+---    a `SimpleDateFormat` that only formats as a thread safe `DateTimeFormatter`. Anything
+---    that reaches a method, a field, a lambda or `java.sql` stays as it is
 ---
 ---The code action "Modernize this file" applies every fix that is safe everywhere. Records,
----sealed hierarchies and `var` are left out of it, because they change more than a line, and so
----are the list methods, which throw another exception on an empty list.
+---sealed hierarchies, `var` and the java.time rewrites of locals are left out of it, because
+---they change more than a line, and so are the list methods, which throw another exception on
+---an empty list.
 ---
 ---Config:
 ---  `tools.modern.var = true`  suggest `var`
