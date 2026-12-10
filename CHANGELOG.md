@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Daniel-Brai/java-tools.nvim/compare/v0.2.0...v0.3.0) (2026-12-10)
+
+
+### Features
+
+* debug-time sql capture, replay and plans per database ([7fb1ed5](https://github.com/Daniel-Brai/java-tools.nvim/commit/7fb1ed5118397d57dfc8073c74e354cc4b4feae6))
+
 ## [0.2.0](https://github.com/Daniel-Brai/java-tools.nvim/compare/v0.1.0...v0.2.0) (2026-12-06)
 
 
