@@ -97,16 +97,35 @@ DATABASE                                                 *java-tools.database*
 Database browser, SQL console and Redis, from your Spring config
 
   add                    qa    Add a database connection
+  analyze                qE    Run the statement under the cursor and show its measured plan
   cancel                 qx    Cancel the running query
   connect                qc    Connect to a datasource
   console                qq    Open the SQL or Redis console of a datasource
   disconnect             qd    Disconnect a datasource
+  explain                qe    Show the plan of the statement under the cursor
   h2                     q2    Reach the in-memory H2 of the running app
   history                qh    Insert an earlier statement of this datasource
   redis                  qk    Open the Redis key browser
   remove                       Remove a saved database connection
   run                    qr    Run the SQL statement under the cursor or the selection
   schema                 qs    Open the database schema browser
+
+Plans                                             *java-tools.database.plans*
+
+The plan uses what each database offers:
+
+  PostgreSQL      EXPLAIN, and EXPLAIN (ANALYZE, BUFFERS) measured
+  MySQL           EXPLAIN FORMAT=TREE from 8.0.16, and EXPLAIN ANALYZE from 8.0.18
+  MariaDB         EXPLAIN, and ANALYZE measured
+  H2              EXPLAIN, and EXPLAIN ANALYZE measured
+  HSQLDB          EXPLAIN PLAN FOR, with no measured plan
+  SQLite          EXPLAIN QUERY PLAN, with no measured plan
+  Oracle          DBMS_XPLAN.DISPLAY, and DISPLAY_CURSOR measured
+  SQL Server      SHOWPLAN_TEXT, and STATISTICS PROFILE measured
+
+A measured plan runs the statement, so it is only for statements that read.
+Oracle measured plans need SELECT_CATALOG_ROLE, or SELECT on V$SESSION,
+V$SQL and V$SQL_PLAN_STATISTICS_ALL.
 
 ------------------------------------------------------------------------------
 DEBUG                                                       *java-tools.debug*
@@ -250,6 +269,8 @@ JPA                                                           *java-tools.jpa*
 
 JPA, Hibernate and Spring Data: queries, inspections, generators
 
+  capture                pc    Record the SQL of the app under the debugger, or stop
+  capture-view           pC    Show the statements of the running or last capture
   ddl                    pD    Show the CREATE TABLE of an entity
   dto                    pd    Create a DTO, record or projection from an entity
   entities               pe    Entities, attributes and relations
@@ -258,6 +279,28 @@ JPA, Hibernate and Spring Data: queries, inspections, generators
   repository             pr    Create a Spring Data repository for an entity
   run                    pq    Run the JPQL or derived query method under the cursor
   sql-log                pl    Log the SQL of a running app and flag N+1 selects
+
+Capture                                               *java-tools.jpa.capture*
+
+Start it while the app runs under the debugger, on Hibernate 5.6 to 7.
+It records every statement with its values, time, rows and the code that ran it.
+Nothing stops, and the editor stays where it is.
+Repeated selects in one transaction are flagged N+1 from the third run on.
+The app must run on this machine, so a debugger attached to another host is refused.
+
+Keys in the capture view:
+
+  <CR>  values and frames      r  run again in the SQL console
+  gd    go to the place        R  run the repository method as JPQL
+  e     plan                   E  measured plan, for reads only
+  n     only N+1 selects       p  pause or resume
+  C     clear                  S  stop capturing
+  q     close                  ?  list these keys
+
+Replay writes the values as literals of the database the app uses.
+A statement that may write asks before it runs again.
+A value with no literal, a string cut short say, stops the replay and says which.
+The app keeps at most 16384 records waiting and drops the rest, counted.
 
 ------------------------------------------------------------------------------
 JVM                                                           *java-tools.jvm*

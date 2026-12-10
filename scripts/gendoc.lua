@@ -36,6 +36,11 @@ local function section(tool, prefixed)
     table.insert(out, '')
   end
 
+  if tool.help then
+    vim.list_extend(out, tool.help)
+    table.insert(out, '')
+  end
+
   prefixed[#prefixed + 1] = tool.name
 
   return out

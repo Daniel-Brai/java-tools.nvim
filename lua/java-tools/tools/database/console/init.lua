@@ -9,6 +9,7 @@
 ---  <CR> (visual) run the selection, statement by statement
 ---  <C-c>         cancel the running query
 ---  <prefix>qh    pick from the history of this datasource
+---  <prefix>qe    the plan of the statement under the cursor, qE the measured one
 ---
 ---Statements run one after the other, and the last result set shows. A failing
 ---statement stops the rest. After CREATE, ALTER or DROP the completion catalog reloads.
@@ -28,6 +29,7 @@ M.run_text = run.run_text
 M.run_current = run.run_current
 M.run_range = run.run_range
 M.cancel = run.cancel
+M.explain = run.explain
 M.history_add = history.history_add
 M.history = history.history
 

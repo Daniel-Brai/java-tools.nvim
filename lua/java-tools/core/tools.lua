@@ -57,6 +57,7 @@ local M = {}
 ---@field parent? string The tool whose folder this one sits in.
 ---@field tools? string[] Tools in subfolders of this one, like `security` in tools/spring/security.
 ---@field desc string
+---@field help? string[] Lines the help file shows after the actions.
 ---@field enabled_by_default? boolean Default true.
 ---@field actions? table<string, java-tools.Action>
 ---@field default? string Action `:Java {tool}` runs when no action is named.

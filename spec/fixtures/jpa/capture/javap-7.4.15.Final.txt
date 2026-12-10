@@ -1,0 +1,39 @@
+Compiled from "LogicalConnectionManagedImpl.java"
+public class org.hibernate.resource.jdbc.internal.LogicalConnectionManagedImpl extends org.hibernate.resource.jdbc.internal.AbstractLogicalConnectionImplementor {
+  private final transient org.hibernate.resource.jdbc.spi.JdbcSessionOwner jdbcSessionOwner;
+  private org.hibernate.engine.jdbc.spi.SqlExceptionHelper getExceptionHelper();
+    Code:
+       0: aload_0
+       1: getfield      #7                  // Field jdbcSessionOwner:Lorg/hibernate/resource/jdbc/spi/JdbcSessionOwner;
+       4: invokeinterface #98,  1           // InterfaceMethod org/hibernate/resource/jdbc/spi/JdbcSessionOwner.getSqlExceptionHelper:()Lorg/hibernate/engine/jdbc/spi/SqlExceptionHelper;
+       9: areturn
+    LineNumberTable:
+      line 82: 0
+    LocalVariableTable:
+      Start  Length  Slot  Name   Signature
+          0      10     0  this   Lorg/hibernate/resource/jdbc/internal/LogicalConnectionManagedImpl;
+
+  private java.sql.Connection acquireConnectionIfNeeded();
+    Code:
+       0: aload_0
+       1: getfield      #102                // Field physicalConnection:Ljava/sql/Connection;
+       4: ifnonnull     19
+       7: aload_0
+       8: aload_0
+       9: invokevirtual #106                // Method acquire:()Ljava/sql/Connection;
+      12: putfield      #102                // Field physicalConnection:Ljava/sql/Connection;
+      15: aload_0
+      16: invokevirtual #109                // Method afterAcquire:()V
+      19: aload_0
+      20: getfield      #102                // Field physicalConnection:Ljava/sql/Connection;
+      23: areturn
+    LineNumberTable:
+      line 86: 0
+      line 87: 7
+      line 88: 15
+      line 90: 19
+    LocalVariableTable:
+      Start  Length  Slot  Name   Signature
+          0      24     0  this   Lorg/hibernate/resource/jdbc/internal/LogicalConnectionManagedImpl;
+
+}

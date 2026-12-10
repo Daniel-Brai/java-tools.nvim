@@ -19,6 +19,8 @@
 ---  qc  connect  pick a datasource and open its console
 ---  qr  run      run the statement under the cursor, or the selection
 ---  qx  cancel   cancel the running query
+---  qe  explain  the plan of the statement under the cursor, or the selection
+---  qE  analyze  the measured plan, for statements that read
 ---  qh  history  earlier statements of this datasource
 ---  qk  redis    the Redis key browser
 ---  qa  add      add a connection
@@ -39,6 +41,24 @@
 
 local M = {
   desc = 'Database browser, SQL console and Redis, from your Spring config',
+  help = {
+    'Plans                                             *java-tools.database.plans*',
+    '',
+    'The plan uses what each database offers:',
+    '',
+    '  PostgreSQL      EXPLAIN, and EXPLAIN (ANALYZE, BUFFERS) measured',
+    '  MySQL           EXPLAIN FORMAT=TREE from 8.0.16, and EXPLAIN ANALYZE from 8.0.18',
+    '  MariaDB         EXPLAIN, and ANALYZE measured',
+    '  H2              EXPLAIN, and EXPLAIN ANALYZE measured',
+    '  HSQLDB          EXPLAIN PLAN FOR, with no measured plan',
+    '  SQLite          EXPLAIN QUERY PLAN, with no measured plan',
+    '  Oracle          DBMS_XPLAN.DISPLAY, and DISPLAY_CURSOR measured',
+    '  SQL Server      SHOWPLAN_TEXT, and STATISTICS PROFILE measured',
+    '',
+    'A measured plan runs the statement, so it is only for statements that read.',
+    'Oracle measured plans need SELECT_CATALOG_ROLE, or SELECT on V$SESSION,',
+    'V$SQL and V$SQL_PLAN_STATISTICS_ALL.',
+  },
 }
 
 local function state()
@@ -114,6 +134,20 @@ M.actions = {
     ft = { 'sql' },
     impl = function()
       require('java-tools.tools.database.console').cancel(vim.api.nvim_get_current_buf())
+    end,
+  },
+  explain = {
+    desc = 'Show the plan of the statement under the cursor',
+    ft = { 'sql' },
+    impl = function(_, opts)
+      require('java-tools.tools.database.console').explain(vim.api.nvim_get_current_buf(), opts, false)
+    end,
+  },
+  analyze = {
+    desc = 'Run the statement under the cursor and show its measured plan',
+    ft = { 'sql' },
+    impl = function(_, opts)
+      require('java-tools.tools.database.console').explain(vim.api.nvim_get_current_buf(), opts, true)
     end,
   },
   history = {
@@ -192,6 +226,8 @@ M.keys = {
   { 'qc', 'connect', ft = SQL },
   { 'qr', 'run', mode = { 'n', 'x' }, ft = { 'sql' } },
   { 'qx', 'cancel', ft = { 'sql' } },
+  { 'qe', 'explain', mode = { 'n', 'x' }, ft = { 'sql' } },
+  { 'qE', 'analyze', mode = { 'n', 'x' }, ft = { 'sql' } },
   { 'qh', 'history', ft = { 'sql' } },
   { 'qk', 'redis', ft = SQL },
   { 'qa', 'add', ft = SQL },

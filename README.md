@@ -108,6 +108,11 @@ JPQL inside `@Query` gets completion and errors, and Spring Data method names ge
 type. The JPQL console runs the query under your cursor through Hibernate. You see the rows and
 the SQL it made. An SQL log points out N+1 selects request by request.
 
+While you debug, the capture records each statement the app runs with its values, its time and
+the line of your code behind it, and flags N+1 selects, without stopping the app or moving your
+editor. Any statement runs again in the SQL console with its values filled in, or shows its plan
+the way that database explains one.
+
 Flyway and Liquibase migrations can come straight from your entity changes. The database browser
 has an SQL console and a grid you can edit. MapStruct mappers get checked while you type, the
 way the processor would at build time.

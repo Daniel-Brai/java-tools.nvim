@@ -21,10 +21,36 @@
 ---  run         Run the JPQL or derived method under the cursor <leader>jpq
 ---              in the grid, with the SQL Hibernate generates
 ---  sql-log     Restart an app with SQL logging and flag N+1    <leader>jpl
+---  capture     Record the SQL of the app under the debugger,   <leader>jpc
+---              with values, time and place, and flag N+1
+---  capture-view The statements of the running or last capture <leader>jpC
 ---@brief ]]
 
 local M = {
   desc = 'JPA, Hibernate and Spring Data: queries, inspections, generators',
+  help = {
+    'Capture                                               *java-tools.jpa.capture*',
+    '',
+    'Start it while the app runs under the debugger, on Hibernate 5.6 to 7.',
+    'It records every statement with its values, time, rows and the code that ran it.',
+    'Nothing stops, and the editor stays where it is.',
+    'Repeated selects in one transaction are flagged N+1 from the third run on.',
+    'The app must run on this machine, so a debugger attached to another host is refused.',
+    '',
+    'Keys in the capture view:',
+    '',
+    '  <CR>  values and frames      r  run again in the SQL console',
+    '  gd    go to the place        R  run the repository method as JPQL',
+    '  e     plan                   E  measured plan, for reads only',
+    '  n     only N+1 selects       p  pause or resume',
+    '  C     clear                  S  stop capturing',
+    '  q     close                  ?  list these keys',
+    '',
+    'Replay writes the values as literals of the database the app uses.',
+    'A statement that may write asks before it runs again.',
+    'A value with no literal, a string cut short say, stops the replay and says which.',
+    'The app keeps at most 16384 records waiting and drops the rest, counted.',
+  },
 }
 
 local function provider()
@@ -91,6 +117,18 @@ M.actions = {
       require('java-tools.tools.jpa.console').run()
     end,
   },
+  capture = {
+    desc = 'Record the SQL of the app under the debugger, or stop',
+    impl = function()
+      require('java-tools.tools.jpa.capture').toggle()
+    end,
+  },
+  ['capture-view'] = {
+    desc = 'Show the statements of the running or last capture',
+    impl = function()
+      require('java-tools.tools.jpa.capture').show()
+    end,
+  },
   ['sql-log'] = {
     desc = 'Log the SQL of a running app and flag N+1 selects',
     impl = function()
@@ -115,6 +153,8 @@ M.keys = {
   { 'pg', 'goto', ft = { 'java', 'sql' } },
   { 'pq', 'run' },
   { 'pl', 'sql-log' },
+  { 'pc', 'capture' },
+  { 'pC', 'capture-view' },
 }
 
 M.server = {

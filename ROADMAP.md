@@ -120,6 +120,9 @@ What java-tools.nvim covers for Java, Spring Boot, JPA and the builds around the
 - [x] H2 inside a running app through its console or a TCP server
 - [x] JPQL console: run a `@Query`, `createQuery`, named query or derived Spring Data method through Hibernate, parameters in one form, rows in the database grid, the generated SQL beside them
 - [x] N+1 detection: SQL logging for a run of the run tool, statements grouped by request, repeated selects by id flagged with entity and place
+- [x] Debug-time capture: every statement of the app under the debugger with values, time, rows and place, N+1 flags, from Hibernate 5.6 to 7, nothing stopped
+- [x] Replay of a captured statement in the SQL console, its values written as that database's literals, or of its repository method in the JPQL console
+- [x] Plans of a statement per database, plain and measured: EXPLAIN and EXPLAIN ANALYZE, Oracle's DBMS_XPLAN with DISPLAY_CURSOR, SQL Server's SHOWPLAN and STATISTICS PROFILE
 - [x] Liquibase through Maven and Gradle, run live: update, status, rollback, checksum mismatches, setup for both builds
 
 ## Web

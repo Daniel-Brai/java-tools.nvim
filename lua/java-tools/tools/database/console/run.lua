@@ -178,6 +178,39 @@ function M.run_range(buf, line1, line2)
   M.run_text(buf, table.concat(lines, '\n'))
 end
 
+---Shows the plan of the statement under the cursor, or of the selected lines.
+---@param buf integer
+---@param opts? { range?: integer, line1?: integer, line2?: integer }
+---@param analyze boolean
+function M.explain(buf, opts, analyze)
+  local db = vim.b[buf].java_tools_db
+  local src = db and state.find(db.root, db.id)
+
+  if not src then
+    util.warn('Not a database console. Open one with :Java database console')
+    return
+  end
+
+  local text
+
+  if opts and opts.range == 2 then
+    text = table.concat(vim.api.nvim_buf_get_lines(buf, opts.line1 - 1, opts.line2, false), '\n')
+  else
+    local s = sql.at(vim.api.nvim_buf_get_lines(buf, 0, -1, false), vim.api.nvim_win_get_cursor(0)[1] - 1)
+    text = s and s.text
+  end
+
+  if not text or vim.trim(text) == '' then
+    return
+  end
+
+  M.connect(db.root, src, function(ok)
+    if ok then
+      require('java-tools.tools.database.console.plan').show(db.root, src, text, { analyze = analyze })
+    end
+  end)
+end
+
 ---Cancels the running query of a console.
 ---@param buf integer
 function M.cancel(buf)
